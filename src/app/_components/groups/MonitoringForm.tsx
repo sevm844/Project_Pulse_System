@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { approveMonitoringRow, fetchMonitoringForm, saveMonitoringForm, signMonitoringRow, type MonitoringFormData } from "../../_lib/advisers";
 import { deleteSignature, fetchSignature, saveSignature, signatureDataUrl } from "../../_lib/certificates";
+import RemoveIconButton from "../RemoveIconButton";
 import { errorMessage } from "../../_lib/groups";
 import { formatTime } from "../../_lib/defenses";
 import { formatDate } from "../../_lib/requirements";
@@ -168,9 +169,7 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void uploadSignature(event)} className="hidden" />
             </label>
             {signature && (
-              <button type="button" onClick={() => void removeSignature()} className="text-xs font-semibold text-[#b42318] hover:underline">
-                Remove
-              </button>
+              <RemoveIconButton label="Remove signature" onClick={() => void removeSignature()} />
             )}
             {!signature && <span className="text-xs text-amber-700">Upload your signature before you {role === "Adviser" ? "approve" : "sign"} a row.</span>}
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import GrammarianShell from "../_components/GrammarianShell";
 import CertificateList from "../../_components/certificates/CertificateList";
+import RemoveIconButton from "../../_components/RemoveIconButton";
 import ManuscriptExportDialog from "../../_components/manuscript/ManuscriptExportDialog";
 import {
   deleteSignature,
@@ -133,9 +134,7 @@ export default function GrammarianCertificatesPage() {
                 <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => void upload(event)} className="hidden" />
               </label>
               {signature && (
-                <button type="button" disabled={busy} onClick={() => void removeSignature()} className="rounded-full border border-[#dfe8df] px-4 py-2 text-xs font-semibold text-[#d04545] hover:bg-red-50 disabled:opacity-50">
-                  Remove
-                </button>
+                <RemoveIconButton label="Remove signature" disabled={busy} onClick={() => void removeSignature()} />
               )}
             </div>
           </div>

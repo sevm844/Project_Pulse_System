@@ -9,6 +9,7 @@ import DashboardCard from "../../../_components/DashboardCard";
 import { apiFetch } from "../../../_lib/api";
 import { DEFENSE_RECOMMENDATIONS, todayInManila, type ApiDefense } from "../../../_lib/defenses";
 import { deleteSignature, fetchSignature, saveSignature, signatureDataUrl } from "../../../_lib/certificates";
+import RemoveIconButton from "../../../_components/RemoveIconButton";
 import { errorMessage } from "../../../_lib/groups";
 import { getStoredUserName } from "../../../_utils/authStorage";
 import { hasRubric, isFinalRubric, RUBRIC_MAX, rubricComplete, rubricTotal, submitRubric, type Ratings } from "../../../_lib/rubric";
@@ -217,9 +218,7 @@ export default function PanelistRubricPage() {
                   <input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} className="hidden" />
                 </label>
                 {signature && (
-                  <button type="button" onClick={() => void removeSignature()} className="text-xs font-semibold text-[#b42318] hover:underline">
-                    Remove
-                  </button>
+                  <RemoveIconButton label="Remove signature" onClick={() => void removeSignature()} />
                 )}
                 {!signature && <span className="text-xs text-[#9aa59e]">No signature yet: the form will print with a blank line to sign by hand.</span>}
               </div>
