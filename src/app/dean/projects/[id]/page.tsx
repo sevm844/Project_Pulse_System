@@ -14,7 +14,6 @@ import CertificateList from "../../../_components/certificates/CertificateList";
 import GroupAdvisers from "../../../_components/groups/GroupAdvisers";
 import MonitoringForm from "../../../_components/groups/MonitoringForm";
 import ManuscriptHistory from "../../../_components/manuscript/ManuscriptHistory";
-import SimilarityReports from "../../../_components/manuscript/SimilarityReports";
 import { ProgressTracker } from "../../../_components/progress/ProgressViews";
 import { useProgress } from "../../../_components/progress/useProgress";
 import { apiFetch } from "../../../_lib/api";
@@ -227,13 +226,12 @@ export default function DeanProjectProfilePage() {
               <>
                 <p className="mt-1 text-sm text-[#7b877f]">Each version the group submitted, with who saved it and when. Drafts stay private until submitted.</p>
                 <div className="mt-4 space-y-4">
-                  <SimilarityReports projectId={group.project.project_id} canUpload />
                   <ManuscriptHistory projectId={group.project.project_id} canReview showActivity plainDownload group={group} />
                 </div>
               </>
             ) : (
               <p className="mt-1 text-sm leading-6 text-[#7b877f]">
-                The manuscript is your subject from the Alpha stage. You will see it here, with the similarity report, once the group passes its Proposal Defense. Until then the progress above shows where the group stands.
+                The manuscript is your subject from the Alpha stage. You will see it here once the group passes its Proposal Defense. The similarity report is on the Manuscripts page. Until then the progress above shows where the group stands.
               </p>
             )}
           </Card>
