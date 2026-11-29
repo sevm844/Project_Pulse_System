@@ -1,80 +1,76 @@
 # Project Pulse: user acceptance testing checklists
 
-Thank you for testing the system. It takes about 20 to 30 minutes.
-
-> **Note:** the demo data and the process changed (classes with join codes, the Dean has his own subject, no Dean endorsement step). The demo now has five teams named by their stage: see `docs/DEMO_GUIDE.md`. The tasks below still use the older demo and are being rewritten.
+Thank you for testing the system. It takes about 30 to 45 minutes. This is **demo data**: you cannot break anything that matters.
 
 **How to test**
 
 1. Log in with the email for your role (below) and the password your facilitator gave you.
-2. Go through the tasks for your role. Try them as you would in real life, and do not worry about breaking something: this is
-   demo data.
-3. If something is broken, confusing or great, press **Feedback** (top right of every page) and tell us. It records the page you were on.
-4. Mark each task: **✔** worked and was clear, **~** worked but was confusing, **✘** did not work.
-5. At the end, press **Feedback → Rate the system** and answer the ten statements.
+2. Go through the tasks for your role, in order. Try them as you would in real life. Say out loud what you expect before you press a button.
+3. Mark each task: **OK** worked and was clear, **~** worked but was confusing, **X** did not work.
+4. If something is broken, confusing or great, press **Feedback** (top right of every page) and tell us. It records the page you were on.
+5. At the end, press **Feedback > Rate the system** and answer the ten statements.
+
+Tasks marked **core** are the ones the system must do well; do those first. Who the demo people are and what each team shows is in `DEMO_GUIDE.md`.
 
 ---
 
 ## Student
 
-Emails: `uat-student1@uat.test` (Alpha leader), `uat-student4@uat.test` (Beta), `uat-student6@uat.test` (Gamma), `uat-student7@uat.test` (Delta)
+Use **Felix** (`uat-felix@uat.test`, Team 4, leader) or **Gina** (`uat-gina@uat.test`) for most tasks. **Ana** is in Team 1 (title proposal), **Ella** in Team 3 (Proposal Defense today), **Lara** in Team 6, **Hana** has no group.
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. On the dashboard, find which phase your group is in and what to do next. | | |
-| 2 | Open **Requirements**. Find the **Title Proposal** (under **Pending** when a title is already waiting) and read your adviser's instructions. | | |
-| 3 | (Student 1) Propose a new title for your group. See it appear in your list as "Pending". | | |
-| 4 | (Student 1) Open **Chapter 1 draft**. Try to upload a file that is *not* allowed (for example a picture). Read the message. | | |
-| 5 | (Student 1) Upload a PDF for Chapter 1 draft. See the status change to "Under review". | | |
-| 6 | Open **Documents**. Preview your PDF, then download it. | | |
-| 7 | (Student 7) Open **System architecture diagram**. Read your adviser's remarks and send a new link. | | |
-| 8 | (Student 6) Open **Defense**. Find the date, time, room and panel of your proposal defense. Then scroll to **Defense schedule**: can you read the schedule of every group of your adviser? Is your own group easy to spot? Download it as a PDF. | | |
-| 9 | Open **Chat** and send a message to your group or your adviser. | | |
-| 10 | Open **Notifications**. Can you tell what each one is about, and open it? | | |
-| 11 | Open **My Project** and find your team members (the **Team** tab). Then open the **Timeline** tab: find what is overdue, what is due soon, and where "Today" sits. | | |
-| 12 | (Student 1) Open **Manuscript** (it opens on a home screen: press **Capstone manuscript** under **Official manuscript**). Write or paste a few paragraphs, make a chapter title and a heading, change a font and size, and add a table. Watch the **page count** under the page and the **page bubble** ("3 of 7") beside the scrollbar while you scroll. | | |
-| 13 | (Student 1) Press the **Versions** button at the top of the manuscript. Open **Comments** on Version 1, read your adviser's comments and reply to one. Press **Compare** to see what changed between your two versions. | | |
-| 14 | (Student 1) Press **Submit version**, add a note, and see it join the list. | | |
-| 15 | (Student 1) Press **Export PDF / Word**: keep the title page, table of contents and page numbers, then download **both** files and open them. Are the title page and numbers right? | | |
-| 16 | (Student 1) Once a title of yours is approved, read the **Next step** line under **Requirements, Title Proposal**, and open the **Forms** tab: is the letter for interview there to download? Did you get a notice if your adviser reminded you? | | |
-| 17 | (Student 7) After the Grammarian has issued the certificate, open **My Project → Overview**: find the **Certificate of Editing/Originality**, press **View**, then download it as **PDF**. (Student 1 has none yet: the card should not appear.) | | |
-| 18 | (Student 1) After the Dean uploads a similarity report for UAT Alpha, open **Manuscript**. Press **Versions**; the report is at the top of that panel. View it and download it. Is it clear what to do next? | | |
-| 19 | Open **Requirements** and press the **Forms** tab. Read who each form is from, then download one and open it. You should see the Dean's forms and your own adviser's forms, and no Upload button. | | |
-| 20 | (Student 1) Open **Manuscript**, press **Blank document**, change its name and type a few lines. Press **← All documents** and find it in the list. | | |
-| 21 | (Students 1 and 2 at the same time, on two computers) Open the same blank document and type together. Do you see each other's coloured cursor and the line "<name> is also editing now"? Is all the text kept on both screens? | | |
-| 22 | In that document press **Share** and tick your adviser. Ask the adviser to find it (Manuscripts → Show versions → **Other documents shared with you**). Then untick it. | | |
-| 23 | Share a document with your adviser, then press **Reviews → Send for review** (add a note). Keep typing, then press **Reviews** again: Copy 1 should be what you had when you sent it. When your adviser has commented, press **Open comments** and reply. Do you also see the decision (Approved / Needs changes) and its note? | | |
-| 24 | In the official manuscript try the **zoom** box and **Full screen** under the page (press Esc to leave). Does the page count stay the same? | | |
-| 25 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | Log in as Felix. On the dashboard find which phase your group is in and what the next step is. | | |
+| 2 | core | Open **Requirements**. Read the tabs: Assignments, Pending, Completed, Forms, Consultation. Open **System architecture diagram**, read your adviser's remarks and send a new link. See it move to **Pending**. | | |
+| 3 | core | Open **Final manuscript** (the Dean's assignment). Are the instructions clear about what to hand in? | | |
+| 4 | | (As **Ana**, Team 1) Open the **Title Proposal**. Write a new title in the proposal editor: use bold, a bullet list, then send it. Find it in your list as "Pending" with your name and the time. | | |
+| 5 | core | Open **My Project**. Find your team, the **Timeline** (what is overdue, what is due soon, where "Today" sits) and the progress through the phases. | | |
+| 6 | core | On **My Project > Capstone Monitoring Form**: type the team cover (team name, members, title) and the milestones of the Alpha row, then **Save**. Try to change what you saved: it should refuse. | | |
+| 7 | core | Open **Manuscript**. Press **Capstone manuscript** (the official one). Write a few paragraphs, make a heading, change a font and size, add a table. Watch the page count and the page bubble ("3 of 7") beside the scrollbar. | | |
+| 8 | | (With **Gina**, on a second computer) Open the same manuscript and type together. Do you see each other's coloured cursor and "<name> is also editing now"? Is every word kept on both screens? | | |
+| 9 | core | Press **Submit version**, add a note, and see it join the list. Press **Version history**: can you see who edited and when, and what each edit changed? | | |
+| 10 | | Press **Share with my advisers**. Press it again at once: it should tell you to wait. | | |
+| 11 | | Read the Dean's comment on Version 1 and reply to it. Press **Compare** on two versions. | | |
+| 12 | | Press **Export PDF / Word**, keep the title page, contents and page numbers, download both files and open them. Are the title page and numbers right? | | |
+| 13 | | Press **Blank document**, name it, type a few lines, go back to **All documents** and find it. Press **Share** and tick the adviser, then untick it. | | |
+| 14 | core | Open **Requirements > Consultation**. (**Ella**, Team 3: open her empty form.) Press **Add a consultation**: pick the date, tick who came, write the matter and remarks. Watch the character counter. Save, then change the line with **Edit** and remove one with the trash icon. | | |
+| 15 | core | Send the consultation form to your adviser (**Send to my adviser**). Read the line under the form: who will sign it? Try to add another line: it should refuse. Press **Take it back** and change it, then send it again. | | |
+| 16 | | Fill all 7 lines with long sentences. Is **Start another form** offered? Download the PDF: is it one page with room for the signatures? | | |
+| 17 | core | Open **Defense**. Find the date, time, room and panel of your next defense. Scroll to **Defense schedule**: can you read your adviser's schedule and spot your own group? Download it as a PDF. | | |
+| 18 | | Open **Documents**. Search for a file, preview a PDF, download the whole group as a ZIP. | | |
+| 19 | core | Open **Chat**. Send a message to your group. Does the page tell you when messaging is closed? | | |
+| 20 | core | Open **Notifications**. Can you tell what each one is about? Press one: does it open the exact thing? | | |
+| 21 | | Open **Profile**: change your picture and your password (the strength meter should guide you). | | |
+| 22 | | (As **Hana**, no group) Log in. What does the page tell you? Is it clear what happens next? | | |
+| 23 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 
 ---
 
 ## Adviser
 
-Emails: `uat-adviser1@uat.test` (groups Alpha and Beta), `uat-adviser2@uat.test` (groups Gamma and Delta)
+Use **Adviser Santos** (`uat-adviser-santos@uat.test`: AppDev adviser of Teams 1 and 2, Capstone adviser of Team 4), **Adviser Cruz** (`uat-adviser-cruz@uat.test`: Teams 3 to 6) and **Adviser Mendoza** (`uat-adviser-mendoza@uat.test`: Technical adviser).
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. On the dashboard, see where each of your groups is. | | |
-| 2 | Open **Requirements → Title Proposal**. (Adviser 1) Approve one title, ask for changes on another, reject a third. | | |
-| 3 | (Adviser 1) In **Title Proposal**, approve the title of **UAT Alpha**, then press **Remind the group** under **Letter for interview** (it only sends the students a reminder to do the letter from the **Forms** tab; nothing is attached). Press it again right away: it should say you already reminded the group. UAT Beta is already with the Dean: see where that shows. | | |
-| 4 | Edit the Title Proposal: write your own instructions and choose which sections it is for. | | |
-| 5 | Create a **new requirement**: give it a title, instructions, a due date and one section only. | | |
-| 6 | In the same form, limit the file types to PDF only, set a size limit and attach a template file. | | |
-| 7 | (Adviser 2) Open **System architecture diagram** and **Final manuscript**. Review a submission: approve or ask for revision. | | |
-| 8 | Open **Documents**. Find a student's file and preview it. | | |
-| 9 | Open **Assigned Groups**. See each group's members and phase. Try the "Make leader" action on a group (this changes the demo group's leader). | | |
-| 10 | (Adviser 1) Open **Defense → Schedule defense**. Pick the defense, press **Fill the schedule** with a first day, a venue and a panel, and watch the groups get their times. Open the Start list of the second group: is it only offered the time the first group did not use? Pick your own Start and End for a group: does the length appear by itself? Fix it, press **Schedule all**, then change a room in the **Scheduled** tab and **Save changes**. Press **Print / Save as PDF**. (Adviser 2: look at the same page and see why UAT Delta is greyed out.) | | |
-| 11 | On the dashboard, find **Groups that need attention**. Which of your groups is behind, and why? | | |
-| 12 | In **Assigned Groups**, press **Show timeline** on a group and read its deadlines. | | |
-| 13 | (Adviser 1) In **Assigned Groups**, open **UAT Alpha** and press **Show manuscript versions**. Press **Review** on Version 1: select some words and leave a comment on them. | | |
-| 14 | Press **Compare versions** and see what UAT Alpha changed after your comments. Is it clear which of your comments were acted on? Mark one comment **resolved**. | | |
-| 15 | (Adviser 2) In **Assigned Groups**, once the certificate for UAT Delta is issued, find it under that group and open it. Does UAT Alpha (Adviser 1) show none? | | |
-| 16 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
-| 17 | (Adviser who has UAT Gamma) Open **Defenses**. After the panelists evaluate UAT Gamma, record the Proposal Defense result yourself. | | |
-| 18 | Open **Requirements → Forms**, press **Upload a form** and put up a form for your students (for example the letter for interview). A student of yours should see it; a student of another adviser should not. | | |
-| 19 | Open **Manuscripts → Show versions** on a group. If its students shared a document with you, find **Other documents shared with you** and press **Read now** (read only). | | |
-| 20 | On a document a group shared with you press **Reviews → Open and review** on its copy. Select words and press **+ Comment**; try **Decide → Needs changes** without a note (it should refuse) and then with one; later choose **Approve**. Mark a comment **Resolved**, then reopen it. | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | (Santos) Log in. On the dashboard see where each group is and what needs your attention. | | |
+| 2 | core | (Santos) Open **Requirements > Title Proposal** of Team 1. Open the title row, read the proposal. Approve one title, ask for changes on another, reject a third. | | |
+| 3 | core | (Santos) After a title is approved press **Remind the group**; press it again at once: it should say you already did. For **Team 2** press **Start the client consultation**, then choose the one title to defend. | | |
+| 4 | | (Santos) Create a **new assignment** for one section only: title, instructions, due date, allowed file types, a size limit, a template file. | | |
+| 5 | core | (Santos) Review a submission (**Project vision statement** of Team 2): approve, or ask for revision. | | |
+| 6 | core | (Cruz) Open **Defense**. Find Team 3's defense today. After the panel has scored it, **Record the result**. | | |
+| 7 | | (Cruz) Press **Schedule defense**. Fill the schedule for a few groups at once (first day, times, room, panel). Pick one group's own Start and End. Press **Schedule all**, then change a room in the Scheduled tab and **Save changes**. **Print / Save as PDF**. | | |
+| 8 | core | (Santos) Open **Defense > Capstone Monitoring Forms**, open Team 4. Is the Alpha row open for your approval without a defense date? Upload your signature and approve the row. Is the Beta row open only after that? | | |
+| 9 | core | (Santos) Open **Requirements > Consultation**. Team 4's form is waiting. Open it and read it. Press **Return to the students** with a note, then (after the students send it again) **Upload signature** and **Sign this form**. Is it clear that it went on to the Dean? | | |
+| 10 | | (Santos) Sign a form **without** uploading a signature first: the form should be signed and the printed paper should have a blank line. | | |
+| 11 | | (Santos) Open **Manuscripts**. Open Team 4's versions, read the Dean's comment, write your own comment as Capstone adviser. Can you find a Decide button? (You should not.) | | |
+| 12 | | (Mendoza) Open **Manuscripts** and the Monitoring Form of Team 4 or Team 5. You read and comment, you do not decide. | | |
+| 13 | | (Cruz) Open **Assigned Groups**. Team 4 is still in your list, marked "AppDev Adviser - Proposal stage only" (its Capstone and Technical advisers were named). What can you read and what can you not do? Is the later-stage message clear? | | |
+| 14 | | (Santos) Press **Create Group**. Choose the academic year, the course and a section of **that course**: does the section list follow the course? Pick students (Hana, Ivan), set the leader with the star icon. | | |
+| 15 | | (Santos) Press **Import the student list** and upload a small .xlsx or .csv (Student Number, Full Name "Last, First", Course, Section). Read the preview, then confirm. Undo the batch. | | |
+| 16 | | **Requirements > Forms**: upload a form for your students. A student of yours should see it; a student of another adviser should not. | | |
+| 17 | core | Open **Notifications**. Press a notice: does it open the exact assignment, group or defense? | | |
+| 18 | | Open **Documents**: search a file, preview it, download. | | |
+| 19 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 
 ---
 
@@ -82,40 +78,45 @@ Emails: `uat-adviser1@uat.test` (groups Alpha and Beta), `uat-adviser2@uat.test`
 
 Email: `uat-dean@uat.test`
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. On **Projects**, find what needs your attention. | | |
-| 2 | Open **UAT Beta**. Read the approved titles (the group brings its letter for interview, from the Forms tab, to your office: the real sign-off is on the printed paper). Then sign off with notes, or **return it to the adviser** with a note. | | |
-| 3 | On a project's page, find the overall progress through all phases. | | |
-| 4 | Open **Defenses** and open **UAT Gamma**. It is a Proposal Defense, so its adviser records the result (the group stays with the adviser until then); you should see a note saying so, not a form. | | |
-| 5 | Open **Requirements** and **Documents** and look through what groups submitted. | | |
-| 6 | Open **Administration → Users**. Find a demo account. | | |
-| 7 | Open **Administration → Audit Logs**. Find what happened today. | | |
-| 8 | Open **Reports**. Can you find a list of all groups and their stage? On the dashboard, find **Groups at Risk** and open one to see its timeline. | | |
-| 9 | Open **Feedback**. Read what testers sent and mark one as Resolved. | | |
-| 10 | Open **Projects → UAT Alpha → Manuscript**. Press **Upload report**, choose any PDF (as if it came from Turnitin), add a note and press **Send to the group**. Then press **Review** on a version: is the whole screen easy to read page by page? | | |
-| 11 | Open **Projects → UAT Alpha → Manuscript**. Press **Compare versions** (Version 1 and 2): can you see what was added (green) and removed (red), who edited and when? Use **Show only changes** and **Next**. | | |
-| 12 | Press **Review** on Version 1: read the adviser's comments, add one of your own on some words, and mark one resolved. Then press **Download** and save the version as a Word file. | | |
-| 13 | Open **Certificates**. The list offers only groups that passed their Final Defense; the demo groups have not, so tick **Show other groups too**, choose **UAT Delta** (a warning says it is an exception), press **View manuscript** to read it, then send it to the Grammarian (choose the version and write a note). See it as "Waiting for the Grammarian". | | |
-| 14 | When the Grammarian has issued the certificate, find it under **Certificates** as "Passed: certificate received". Open it, then download it as PDF and Word. If she returned the group instead, read her remarks and send it again. | | |
-| 15 | Open **Defenses → Schedule defense** and read the note about the order. Try to schedule an **Alpha Defense** for UAT Gamma before its Proposal Defense is passed: it should be refused with a clear message. | | |
-| 16 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
-| 17 | Open **Requirements → Forms**, press **Upload a form** and put up a form for every student (for example the milestone monitoring form). Check that a student can download it, then remove it. | | |
-| 18 | Open **Manuscripts → Show versions** on a group. If its students shared a document with the Dean and sent a copy, press **Reviews → Open and review** and write a comment. You can comment but there is no **Decide** button (only the adviser decides). | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | Log in. On the dashboard find the **Groups at Risk** and open one to see its timeline. | | |
+| 2 | core | Open **Projects**. The list opens on the current term: change it to "All terms". Open Team 4's profile: progress, timeline, titles, members. | | |
+| 3 | core | Open **Defenses**. Open Team 6's Final Defense (today). After the panelists have scored, read each **View rubric** (two papers, comments, signature). **Record the result**. | | |
+| 4 | core | On Team 4's **Capstone Monitoring Form** (Defenses or its profile): after the Capstone adviser approved the Alpha row, press **Sign (Passed)** (upload your signature first) or **No signature (Failed)**. Is it clear what each button does to the group? | | |
+| 5 | core | **Defenses > Schedule defense**: try to schedule a **Beta Defense** for Team 4 before its Alpha Defense has been held, and a **Final Defense** for Team 2: both should be refused with a clear message about the order. | | |
+| 6 | core | Open **Manuscripts**. Open Team 4. Read Version 1, the comments, **Compare** two versions. Press **Upload report** (any PDF, as if from Turnitin) and send it to the group. | | |
+| 7 | core | On Version 1 press **Needs Changes** without a note (it should refuse), then with one. Later, when Felix has submitted a newer version (see Together, D), **Approve** it. | | |
+| 8 | | Open **Version history** on Team 4's manuscript: is the day-by-day list clear? Press **Show changes**. | | |
+| 9 | core | Open **Requirements > Consultation**. Team 5's form waits for you. Open it. **Upload signature** and press **Note this form**. Is your signature and the date on both the Department Chairperson and Dean/Director lines? Download the PDF and the Word file. | | |
+| 10 | | **Return** a different form to the students with a note. | | |
+| 11 | core | Open **Certificates**. Send Team 5's manuscript to the Grammarian (choose the version, write a note). See it as "Waiting for the Grammarian". | | |
+| 12 | | When the Grammarian has issued the certificate, find it under Certificates and download it. | | |
+| 13 | core | Open **Administration > Users**. Search a person, tick **Also acts as** for an adviser (for example Grammarian), press **Email link** for a password. Look for Delete on a person who has history: it should not be offered (disable instead). | | |
+| 14 | core | Open **Administration > Audit Logs**: find what happened today. Open **Email Check**: what does it tell you? | | |
+| 15 | | Open **Administration > Groups**: change a group's adviser. Close a group with a reason (and reopen it). | | |
+| 16 | | Open **Reports**: can you find every group and its stage? **Export CSV**. | | |
+| 17 | | **Requirements > Forms**: upload a form for every student, check a student can open it, then remove it. | | |
+| 18 | | Open **Feedback**: read what testers sent and mark one Resolved. | | |
+| 19 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 
 ---
 
 ## Panelist
 
-Emails: `uat-panelist1@uat.test` (chair), `uat-panelist2@uat.test`, `uat-panelist3@uat.test`
+Emails: `uat-panelist-ramos@uat.test` (chair), `uat-panelist-torres@uat.test`, `uat-panelist-bautista@uat.test`
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. Find the defense you are assigned to (UAT Gamma, today). | | |
-| 2 | Click the defense to open it. Read one of the group's approved documents. | | |
-| 3 | Press **Fill in the rubric**. Is the **Proposal Defense Rubric** like the paper form (the course in the title, group name, date and members filled in)? Click one box for each criterion: does the total add up by itself? Write your comments, upload your signature, choose your recommendation and **Submit my rubric**. | | |
-| 4 | Open your rubric again and change a rating, then **Update my rubric**. Press **Print / Save as PDF** and compare it with the paper form. | | |
-| 5 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | Log in. On the dashboard find today's defenses and the countdown to the next one. | | |
+| 2 | core | Open **Defenses**. Open Team 3's **Proposal Defense** (today). Read one of the group's approved documents. | | |
+| 3 | core | Press **Fill in the rubric**. Is the **Proposal Defense Rubric** like the paper form? Click one box for each criterion: does the total add up by itself? Write your comments, **Upload signature**, choose your recommendation and **Submit my rubric**. | | |
+| 4 | | Open your rubric again, change a rating and **Update my rubric**. Press **Print / Save as PDF** and compare it with the paper form. | | |
+| 5 | core | Open Team 6's **Final Defense** (today). **Fill in the rubric**: there are two papers, Oral Presentation and Final Documentation, each with its own comments and its own signature line. Rate every criterion (1 to 3). Does each paper show its own total? | | |
+| 6 | | Press **Print / Save as PDF** on the Final rubric: is each paper on its own page, with the logo? | | |
+| 7 | | Open **Manuscripts**: you read only (no comment buttons) for groups you will panel. | | |
+| 8 | | Open **Forms**, **Messages**, **Notifications**. | | |
+| 9 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 
 ---
 
@@ -123,19 +124,17 @@ Emails: `uat-panelist1@uat.test` (chair), `uat-panelist2@uat.test`, `uat-panelis
 
 Email: `uat-grammarian@uat.test`
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. Open the **review queue** and find the Final manuscript. | | |
-| 2 | Open the document. Approve it, or ask for fixes with remarks. | | |
-| 3 | Check that the group would see your remarks. | | |
-| 4 | Open **Manuscripts**. Find **UAT Delta** and show its versions. | | |
-| 5 | Press **Review** on Version 1. Read the two grammar comments, then select other words and leave your own comment. Mark one of your comments resolved. Can you resolve the adviser's comment, if there is one? (You should not be able to.) | | |
-| 6 | Open **Certificates**. After the Dean sends you UAT Delta's final manuscript (see the Dean's task), it appears under **Waiting for you**. Press **Download manuscript**: do you get the group's paper as a Word document you could check elsewhere? | | |
-| 7 | Upload your signature. Press **Prepare certificate** and look at the form: is it like the university's F-RPO-09? Click a bold highlighted part (the title, authors, degree or a date) and correct it. Can you change the fixed wording here? (You should not.) | | |
-| 8 | Press **Issue certificate**, then download it as **PDF** and **Word**. Open both: are the logo, wording, your signature and the group's details right? It goes to the Dean, and the group, its adviser and the Dean's Secretary can read it too. | | |
-| 9 | Press **Edit the certificate form**: it is your form. Change the revision number and save it as a new version. Try to remove a bold field from the wording: it should refuse. | | |
-| 10 | Ask the Dean to send the manuscript again, then press **Did not pass**, write your remarks and return it. | | |
-| 11 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | Log in. Open **Manuscripts**. Find Team 5 and open its versions. | | |
+| 2 | core | Press **Review** on Version 1. Read the two grammar comments, select other words and leave your own comment. Mark one of your comments resolved. (If the Dean has left a comment, check that you cannot resolve it.) | | |
+| 3 | core | Open **Certificates**. Team 5's manuscript is **Waiting for you**. Press **Download manuscript**: do you get the group's paper as a Word document you could check elsewhere? | | |
+| 4 | core | Upload your signature. Press **Prepare certificate**: is it like the university's F-RPO-09? Click a bold highlighted part (title, authors, degree, a date) and correct it. Can you change the fixed wording? (You should not.) | | |
+| 5 | core | Press **Issue certificate**, then download it as **PDF** and **Word**. Open both: are the logo, the wording, your signature and the group's details right? | | |
+| 6 | | Press **Edit the certificate form**: change the revision number and save a new version. Try to remove a bold field from the wording: it should refuse. | | |
+| 7 | | Ask the Dean to send a manuscript again, then press **Did not pass** with remarks. | | |
+| 8 | | Open **Forms**, **Messages**, **Notifications**. | | |
+| 9 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 
 ---
 
@@ -143,19 +142,36 @@ Email: `uat-grammarian@uat.test`
 
 Email: `uat-secretary@uat.test`
 
-| # | Task | Result | Notes |
-|---|---|---|---|
-| 1 | Log in. Find the **Final poster** waiting to be received. | | |
-| 2 | Mark it as received. | | |
-| 3 | Open **Group Folders** and find UAT Delta's record. | | |
-| 4 | Open **Archive Records**. Can you tell what it is for? | | |
-| 5 | In **Group Folders**, open UAT Delta: after the Grammarian issues the certificate, can you see and open it? Open UAT Alpha: does it say the certificate is missing? A group cannot be archived until its certificate exists (the **Archive this project** button stays off). | | |
-| 6 | Press **Feedback** and send one message. Then answer **Rate the system**. | | |
+| # | Core | Task | Result | Notes |
+|---|---|---|---|---|
+| 1 | core | Log in. Open **Forms > Consultation**. Press **Give form**, choose the academic year and semester, tick a group (try the course and section filters) and give it. Try to give the same group another form: it should be skipped and tell you why. | | |
+| 2 | core | In the list under it, follow a form: can you tell where it is (with the students, the adviser, the Dean)? Download Team 5's form once the Dean has noted it. | | |
+| 3 | core | Open **Requirements**. Find the **Final poster** waiting to be received. Mark it received. | | |
+| 4 | core | Open **Group Folders**: find Team 5. After the Grammarian issues the certificate, can you see and open it? Open Team 4: does it say the certificate is missing? The **Archive this project** button stays off until the certificate exists. In a group's folder press **Download this group's documents (ZIP)**. | | |
+| 5 | | Open **Collection Tracker**: can you tell what is still missing, per group? **Export CSV**. | | |
+| 6 | | Open **Archive Records**: can you tell what it is for? | | |
+| 7 | | Open **Forms**: you only read the Dean's forms. | | |
+| 8 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
+
+---
+
+## Together (two or more testers at the same time)
+
+These tasks cross roles; they are the most important ones. Do them at the end, with the people named.
+
+| # | Who | What happens | Result | Notes |
+|---|---|---|---|---|
+| A | Secretary, Ella (Team 3), Adviser Cruz, Dean | Secretary gives a form. Ella writes two consultations and sends it. Cruz signs it (Team 3 has no Capstone adviser yet, so its AppDev adviser signs), the Dean notes it. Does everyone get a notice that opens the exact form? Does the Secretary see the status change? | | |
+| B | Three panelists, Adviser Cruz | Each panelist fills the Proposal rubric for Team 3. When the last one has submitted, is Cruz told? She records the result. | | |
+| C | Three panelists, the Dean | Each panelist fills the Final rubric for Team 6. The Dean reads each form, then records the result. | | |
+| D | Felix, the Dean, Santos | Felix submits a new manuscript version. The Dean is told, comments and decides. Santos (Capstone adviser) comments too. Felix replies and reads the decision. | | |
+| E | The Dean, the Grammarian, the Secretary | The Dean sends Team 5's manuscript to the Grammarian; she issues the certificate; the Dean, the group and the Secretary can read it; the Secretary archives the project. | | |
+| F | Felix, Gina | Both edit the official manuscript at the same time (see Student task 8). | | |
 
 ---
 
 ## For the facilitator
 
-- Before: `php artisan uat:seed` (see `docs/UAT.md` in the backend project). Hand out the right email to each tester.
-- The demo already contains manuscripts: **UAT Alpha** (two versions, comments, one resolved, one reply) and **UAT Delta** (grammar mistakes with Grammarian comments). Ask one tester to open the downloaded Word file and say what they see.
-- After: the Dean's **Feedback** page shows every message and the usability score. Save it, then `php artisan uat:reset`.
+- Before: follow `docs/UAT.md` in the backend project: check the system is ready, then `php artisan uat:seed --force`. Hand each tester only the email of their own role and the password.
+- Watch where people hesitate or read a sentence twice: write it down even if they say "it worked".
+- After: the Dean's **Feedback** page shows every message and the usability score. **Export CSV** twice, then `php artisan uat:reset`.
