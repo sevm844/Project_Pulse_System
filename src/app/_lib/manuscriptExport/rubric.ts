@@ -23,8 +23,12 @@ export type RubricPdfData = {
 };
 
 const SIGN_H = 64; // room above the signature line, in points
-const LOGO_URL = "/certificate/ub-rpo-logo.png";
-const LOGO_RATIO = 1231 / 2671;
+// The Proposal Defense rubric prints the College of Information and Communications Technology logo, as on the paper form.
+const LOGO_URL = "/certificate/ub-cict-logo-grey.png";
+const LOGO_RATIO = 342 / 637;
+// The Final Defense rubric carries the College of Information and Communications Technology logo.
+const CICT_LOGO_URL = "/certificate/ub-cict-logo.png";
+const CICT_LOGO_RATIO = 162 / 333;
 
 async function dataUrl(url: string): Promise<string> {
   const blob = await (await fetch(url)).blob();
@@ -88,7 +92,7 @@ export async function buildRubricPdf(data: RubricPdfData): Promise<Blob> {
     pageMargins: [54, 40, 54, 48],
     defaultStyle: { font: "Arimo", fontSize: 10 },
     content: [
-      { image: logo, width: 190, height: Math.round(190 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 10] },
+      { image: logo, width: 165, height: Math.round(165 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 10] },
       { text: rubricTitle(data.course), font: "Tinos", bold: true, fontSize: 12.5, alignment: "center", margin: [0, 6, 0, 16] },
       {
         columns: [
@@ -142,7 +146,7 @@ export async function buildRubricPdf(data: RubricPdfData): Promise<Blob> {
 // and its own Panelist's Signature.
 export async function buildFinalRubricPdf(data: RubricPdfData): Promise<Blob> {
   const pdfMake = await loadPdfMake();
-  const logo = await dataUrl(LOGO_URL);
+  const logo = await dataUrl(CICT_LOGO_URL);
   const sign = data.signature ? await signatureSize(data.signature) : null;
   const rated = Object.keys(data.ratings).length > 0;
 
@@ -167,7 +171,7 @@ export async function buildFinalRubricPdf(data: RubricPdfData): Promise<Blob> {
     const heading = paper.id === "oral" ? ["CAPSTONE PROJECT PRESENTATION RUBRIC", "ORAL PRESENTATION"] : ["FINAL DOCUMENTATION"];
 
     return [
-      { image: logo, width: 105, height: Math.round(105 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 2], pageBreak: index === 0 ? undefined : "before" },
+      { image: logo, width: 110, height: Math.round(110 * CICT_LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 2], pageBreak: index === 0 ? undefined : "before" },
       ...heading.map((line, i) => ({ text: line, font: "Tinos", bold: true, fontSize: 12, alignment: "center", margin: [0, i === 0 ? 4 : 0, 0, i === heading.length - 1 ? 12 : 0] })),
       { text: [{ text: "PROJECT TITLE: ", bold: true }, { text: data.projectTitle ?? "", bold: true }], margin: [4, 0, 0, 3] },
       { text: [{ text: "Members: ", bold: true }, { text: data.members.join("; ") }], margin: [4, 0, 0, 8] },

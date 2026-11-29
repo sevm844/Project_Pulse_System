@@ -27,10 +27,10 @@ export default function CertificatePaper({
       // A sheet of short bond paper (Letter, 8.5 x 11 in): it is at least that tall, longer only if the text needs it.
       style={{ fontFamily: "Arial, Helvetica, sans-serif", aspectRatio: "8.5 / 11" }}
     >
-      <div className="flex items-start justify-between gap-4 opacity-50">
-        <p className="text-[13px] font-bold">{template.header.form_code}</p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-[13px] font-bold opacity-50">{template.header.form_code}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed local logo, shown at its own shape */}
-        <img src="/certificate/ub-rpo-logo.png" alt="University of Batangas Research and Publications Office" className="w-[190px] max-w-[55%]" />
+        <img src="/certificate/ub-rpo-logo-grey.png" alt="University of Batangas Research and Publications Office" className="w-[190px] max-w-[55%]" />
       </div>
 
       <h2 className="mb-5 mt-14 text-center text-[15px] font-bold">{template.title}</h2>

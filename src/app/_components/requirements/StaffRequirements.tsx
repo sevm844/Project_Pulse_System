@@ -17,6 +17,8 @@ import {
 import { REQUIREMENT_STAGES } from "../../_utils/projectWorkflow";
 import RequirementDialog from "./RequirementDialog";
 import FormsShelf from "./FormsShelf";
+import StaffConsultation from "../consultation/StaffConsultation";
+import { readFocus } from "../../_lib/focus";
 import RequirementsExplorer from "./RequirementsExplorer";
 import RowToggle from "../RowToggle";
 import SubmissionRow, { filterRows, rowFacts } from "./SubmissionRow";
@@ -419,7 +421,12 @@ function FlatRequirements({ role }: { role: StaffRole }) {
 
 // Adviser and Dean browse course > section > assignment > group. The Dean's Secretary and Grammarian keep their flat queue.
 export default function StaffRequirements({ role }: { role: StaffRole }) {
-  const [showForms, setShowForms] = useState(false);
+  const [view, setView] = useState<"assignments" | "forms" | "consultation">("assignments");
+
+  // A notice about a consultation form (?form=5) opens the Consultation tab.
+  useEffect(() => {
+    if (readFocus().form) queueMicrotask(() => setView("consultation"));
+  }, []);
 
   if (role !== "Adviser" && role !== "Dean") return <FlatRequirements role={role} />;
 
@@ -431,14 +438,17 @@ export default function StaffRequirements({ role }: { role: StaffRole }) {
   return (
     <div>
       <div className="mx-auto mb-6 flex max-w-4xl gap-6 border-b border-[#edf2ec]" role="tablist">
-        <button type="button" role="tab" aria-selected={!showForms} onClick={() => setShowForms(false)} className={tab(!showForms)}>
+        <button type="button" role="tab" aria-selected={view === "assignments"} onClick={() => setView("assignments")} className={tab(view === "assignments")}>
           Assignments
         </button>
-        <button type="button" role="tab" aria-selected={showForms} onClick={() => setShowForms(true)} className={tab(showForms)}>
+        <button type="button" role="tab" aria-selected={view === "forms"} onClick={() => setView("forms")} className={tab(view === "forms")}>
           Forms
         </button>
+        <button type="button" role="tab" aria-selected={view === "consultation"} onClick={() => setView("consultation")} className={tab(view === "consultation")}>
+          Consultation
+        </button>
       </div>
-      {showForms ? <FormsShelf role={role} /> : <RequirementsExplorer role={role} />}
+      {view === "forms" ? <FormsShelf role={role} /> : view === "consultation" ? <div className="mx-auto max-w-4xl"><StaffConsultation role={role} /></div> : <RequirementsExplorer role={role} />}
     </div>
   );
 }

@@ -13,8 +13,8 @@ export type CertificateData = {
   signature: string | null; // a picture, as a data URL
 };
 
-const LOGO_URL = "/certificate/ub-rpo-logo.png";
-const LOGO_RATIO = 922 / 2000; // the logo's own height / width
+const LOGO_URL = "/certificate/ub-rpo-logo-grey.png";
+const LOGO_RATIO = 412 / 878; // the logo's own height / width
 const DASHES = "----------------------------------------";
 
 async function pictureBytes(source: string): Promise<{ bytes: Uint8Array; type: "png" | "jpg" }> {

@@ -6,8 +6,9 @@ import type { MonitoringFormData, MonitoringRow } from "../advisers";
 // The Capstone Monitoring Form as one document to print: the cover page (team name, members with e-mail, title) and then the milestones table,
 // as on the school's paper form. Made in the browser with the same pdfmake / docx the manuscript export uses.
 
-const LOGO_URL = "/certificate/ub-rpo-logo.png";
-const LOGO_RATIO = 1231 / 2671;
+// The College of Information and Communications Technology logo, as printed on the school's paper form.
+const LOGO_URL = "/certificate/ub-cict-logo-grey.png";
+const LOGO_RATIO = 342 / 637;
 const HEADINGS = ["DEFENSE", "MILESTONE TO BE COMPLETED", "Adviser's Signature", "Date Signed", "Dean's Signature", "Date Signed"];
 
 const label = (row: MonitoringRow) => `${row.defense_type.toUpperCase()} Defense`;
@@ -45,7 +46,7 @@ async function dataUrl(url: string): Promise<string> {
 export async function buildMonitoringFormPdf(form: MonitoringFormData): Promise<Blob> {
   const pdfMake = await loadPdfMake();
   const logo = await dataUrl(LOGO_URL);
-  const header = { image: logo, width: 190, height: Math.round(190 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 14] };
+  const header = { image: logo, width: 165, height: Math.round(165 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 14] };
   const cell = (text: string, extra: object = {}) => ({ text, fontSize: 9.5, margin: [3, 3, 3, 3], ...extra });
 
   const body: unknown[][] = [HEADINGS.map((h) => cell(h, { bold: true, alignment: "center" }))];
@@ -102,7 +103,7 @@ export async function buildMonitoringFormDocx(form: MonitoringFormData): Promise
   const font = "Arial";
   const run = (text: string, bold = false, size = 22) => new d.TextRun({ text, bold, font, size });
   const para = (children: InstanceType<typeof d.TextRun>[], spacing: { before?: number; after?: number } = {}) => new d.Paragraph({ children, spacing });
-  const logo = () => new d.Paragraph({ alignment: d.AlignmentType.RIGHT, spacing: { after: 240 }, children: [new d.ImageRun({ type: "png", data: bytes, transformation: { width: 190, height: Math.round(190 * LOGO_RATIO) } })] });
+  const logo = () => new d.Paragraph({ alignment: d.AlignmentType.RIGHT, spacing: { after: 240 }, children: [new d.ImageRun({ type: "png", data: bytes, transformation: { width: 165, height: Math.round(165 * LOGO_RATIO) } })] });
   const lines = (text: string, size = 19) => text.split("\n").map((line) => new d.Paragraph({ alignment: d.AlignmentType.CENTER, children: [run(line, false, size)] }));
   const cell = (children: InstanceType<typeof d.Paragraph>[], width: number, middle = false) =>
     new d.TableCell({ verticalAlign: middle ? d.VerticalAlign.CENTER : undefined, width: { size: width, type: d.WidthType.DXA }, margins: { top: 60, bottom: 60, left: 80, right: 80 }, children });

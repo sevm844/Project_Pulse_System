@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import FormsShelf from "./FormsShelf";
+import StudentConsultation from "../consultation/StudentConsultation";
 import StudentTitleProposals from "../groups/StudentTitleProposals";
 import VersionHistory from "./VersionHistory";
 import { apiFetch, downloadRequirementAttachment, openSubmissionInTab } from "../../_lib/api";
@@ -63,6 +64,9 @@ export default function StudentAssignments({
   const [tab, setTab] = useState<Tab>("todo");
   const [openId, setOpenId] = useState<number | null>(null);
   const [showForms, setShowForms] = useState(startOnForms);
+  const [showConsultation, setShowConsultation] = useState(false);
+  // Forms and Consultation are panes of their own; the assignment lists show only when neither is chosen.
+  const otherPane = showForms || showConsultation;
 
   const load = useCallback(async () => {
     try {
@@ -85,6 +89,11 @@ export default function StudentAssignments({
     queueMicrotask(() => void load());
   }, [load]);
 
+  // A notice about a consultation form (?form=5) opens the Consultation tab.
+  useEffect(() => {
+    if (readFocus().form) queueMicrotask(() => setShowConsultation(true));
+  }, []);
+
   // A notice may name one assignment (?requirement=5): show the tab it is in, open it and scroll to it, once.
   const focusDone = useRef(false);
 
@@ -99,6 +108,7 @@ export default function StudentAssignments({
 
     queueMicrotask(() => {
       setShowForms(false);
+      setShowConsultation(false);
       setTab(tabOf(target));
       setOpenId(target.requirement_id);
     });
@@ -115,7 +125,7 @@ export default function StudentAssignments({
     return result;
   }, [requirements, inSubject]);
 
-  const visible = showForms ? [] : requirements.filter((requirement) => inSubject(requirement) && tabOf(requirement) === tab);
+  const visible = otherPane ? [] : requirements.filter((requirement) => inSubject(requirement) && tabOf(requirement) === tab);
 
   // One list, the newest on top: a new assignment first under Assignments; under Pending and Completed, the one sent or reviewed last.
   const ordered =
@@ -149,13 +159,14 @@ export default function StudentAssignments({
               key={id}
               type="button"
               role="tab"
-              aria-selected={!showForms && tab === id}
+              aria-selected={!otherPane && tab === id}
               onClick={() => {
                 setShowForms(false);
+                setShowConsultation(false);
                 setTab(id);
               }}
               className={`-mb-px border-b-2 pb-3 transition ${
-                !showForms && tab === id
+                !otherPane && tab === id
                   ? "border-[#123f2b] font-semibold text-[#203028]"
                   : "border-transparent text-[#7b877f] hover:text-[#203028]"
               }`}
@@ -169,7 +180,10 @@ export default function StudentAssignments({
               type="button"
               role="tab"
               aria-selected={showForms}
-              onClick={() => setShowForms(true)}
+              onClick={() => {
+                setShowForms(true);
+                setShowConsultation(false);
+              }}
               className={`-mb-px border-b-2 pb-3 transition ${
                 showForms
                   ? "border-[#123f2b] font-semibold text-[#203028]"
@@ -179,7 +193,27 @@ export default function StudentAssignments({
               Forms
             </button>
           )}
+          {!embedded && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showConsultation}
+              onClick={() => {
+                setShowConsultation(true);
+                setShowForms(false);
+              }}
+              className={`-mb-px border-b-2 pb-3 transition ${
+                showConsultation
+                  ? "border-[#123f2b] font-semibold text-[#203028]"
+                  : "border-transparent text-[#7b877f] hover:text-[#203028]"
+              }`}
+            >
+              Consultation
+            </button>
+          )}
         </div>
+
+        {showConsultation && <StudentConsultation />}
 
         {showForms && (
           <div className="mt-6 [&>div]:max-w-none">
@@ -187,15 +221,15 @@ export default function StudentAssignments({
           </div>
         )}
 
-        {error && !showForms && (
+        {error && !otherPane && (
           <p role="alert" className="mt-5 text-sm text-[#b42318]">
             {error}
           </p>
         )}
 
-        {loading && !showForms && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+        {loading && !otherPane && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
 
-        {!loading && !showForms && ordered.length === 0 && (
+        {!loading && !otherPane && ordered.length === 0 && (
           <p className="mt-10 text-center text-sm text-[#9aa59e]">
             {tab === "todo"
               ? "Nothing left to do. You are all caught up."

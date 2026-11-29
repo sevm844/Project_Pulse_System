@@ -93,7 +93,7 @@ function Sheet({
   return (
     <article aria-label={paper.title} className="mx-auto w-full max-w-[816px] rounded border border-[#dfe8df] bg-white px-5 py-6 text-[#111] shadow-sm sm:px-10 sm:py-9">
       <header className="flex justify-end">
-        <Image src="/certificate/ub-rpo-logo.png" alt="University of Batangas, College of Information and Communications Technology" width={230} height={106} priority />
+        <Image src="/certificate/ub-cict-logo.png" alt="University of Batangas, College of Information and Communications Technology" width={200} height={97} priority />
       </header>
 
       <h2 className="mt-6 text-center font-serif text-[15px] font-bold uppercase">

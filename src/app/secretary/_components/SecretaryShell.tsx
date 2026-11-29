@@ -10,6 +10,7 @@ const navItems: NavEntry[] = [
   { label: "Submissions", icon: "/nav/requirements.png", children: [
     { label: "Requirements", icon: "/nav/requirements.png", href: "/secretary/requirements" },
     { label: "Forms", icon: "/nav/documents.png", href: "/secretary/forms" },
+    { label: "Consultation Forms", icon: "/nav/documents.png", href: "/secretary/consultation" },
   ] },
   { label: "Records", icon: "/nav/archive-records.png", children: [
     { label: "Group Folders", icon: "/nav/projects.png", href: "/secretary/group-folders" },
