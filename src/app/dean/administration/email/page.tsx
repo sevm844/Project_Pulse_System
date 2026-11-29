@@ -7,6 +7,10 @@ import { apiFetch } from "../../../_lib/api";
 import { errorMessage } from "../../../_lib/groups";
 
 type EmailStatus = {
+  smtp_host?: string | null;
+  smtp_port?: number | string | null;
+  smtp_account?: string | null;
+  smtp_password_set?: boolean | null;
   mailer: string;
   delivers: boolean;
   from_address: string;
@@ -78,6 +82,23 @@ export default function EmailCheckPage() {
                   <dt className="text-[#7b877f]">Mail method</dt>
                   <dd className="font-semibold text-[#203028]">{status.mailer}</dd>
                 </div>
+                {status.smtp_host && (
+                  <div className="flex justify-between gap-4 border-b border-[#edf2ec] pb-2">
+                    <dt className="text-[#7b877f]">Mail server</dt>
+                    <dd className="break-all text-right font-semibold text-[#203028]">
+                      {status.smtp_host}
+                      {status.smtp_port ? ":" + status.smtp_port : ""}
+                    </dd>
+                  </div>
+                )}
+                {status.mailer === "smtp" && (
+                  <div className="flex justify-between gap-4 border-b border-[#edf2ec] pb-2">
+                    <dt className="text-[#7b877f]">Mail account</dt>
+                    <dd className="text-right font-semibold text-[#203028]">
+                      {status.smtp_account ?? "not set"} · password {status.smtp_password_set ? "set" : "NOT set"}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex justify-between gap-4 border-b border-[#edf2ec] pb-2">
                   <dt className="text-[#7b877f]">Sent from</dt>
                   <dd className="font-semibold text-[#203028]">{status.from_address || "not set"}</dd>
