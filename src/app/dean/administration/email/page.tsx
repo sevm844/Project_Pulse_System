@@ -16,6 +16,7 @@ type EmailStatus = {
   from_address: string;
   site_url: string;
   problems: string[];
+  warnings?: string[];
 };
 
 // The Dean checks that the system really sends emails (defense and assignment notices, password links, account invitations).
@@ -109,6 +110,14 @@ export default function EmailCheckPage() {
                   <dd className="break-all text-right font-semibold text-[#203028]">{status.site_url}</dd>
                 </div>
               </dl>
+
+              {(status.warnings ?? []).length > 0 && (
+                <ul className="mt-5 space-y-2 text-sm leading-6 text-[#9a6700]">
+                  {(status.warnings ?? []).map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              )}
 
               {status.problems.length > 0 && (
                 <ul className="mt-5 space-y-2 text-sm leading-6 text-[#b42318]">
