@@ -119,7 +119,7 @@ function Signature({ picture, date, alt }: { picture: string | null; date: strin
       <span className="relative block h-20 border-b border-[#111]">
         {picture && (
           // eslint-disable-next-line @next/next/no-img-element -- the signer's own signature picture (PNG, checked by the server)
-          <img src={picture} alt={alt} className="absolute bottom-1 left-2 max-h-[72px] max-w-[85%] object-contain" />
+          <img src={picture} alt={alt} className="absolute bottom-1 left-1/2 max-h-[72px] max-w-[85%] -translate-x-1/2 object-contain" />
         )}
       </span>
       <span className="block min-h-4 text-center text-[11px] font-semibold">{date ? formatDate(date) : ""}</span>

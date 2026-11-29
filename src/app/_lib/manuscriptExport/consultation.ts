@@ -85,7 +85,7 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
   const signBlock = (picture: string | null, size: { w: number; h: number } | null, date: string | null, width: number) => ({
     width,
     stack: [
-      picture && size ? { image: picture, width: size.w, height: size.h, margin: [4, 52 - size.h, 0, 0] } : { text: " ", margin: [0, 42, 0, 0] },
+      picture && size ? { image: picture, width: size.w, height: size.h, alignment: "center", margin: [0, 52 - size.h, 0, 0] } : { text: " ", margin: [0, 42, 0, 0] },
       { canvas: [{ type: "line", x1: 0, y1: 0, x2: width, y2: 0, lineWidth: 0.6 }] },
       { text: date ? formatDate(date) : " ", fontSize: 9, bold: true, alignment: "center", margin: [0, 2, 0, 0] },
     ],
