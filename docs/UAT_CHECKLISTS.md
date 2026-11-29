@@ -172,6 +172,6 @@ These tasks cross roles; they are the most important ones. Do them at the end, w
 
 ## For the facilitator
 
-- Before: follow `docs/UAT.md` in the backend project: check the system is ready, then `php artisan uat:seed --force`. Hand each tester only the email of their own role and the password.
+- Before: follow `docs/UAT.md` in the backend project: check the system is ready, then `php artisan uat:seed --force`. Section 2 of that guide says which accounts each tester uses: a real tester needs a student account, one faculty account for Adviser, Panelist and Grammarian, and a Secretary account only if they take that checklist; the demo accounts (shared password) are for the later-stage and cross-role tasks.
 - Watch where people hesitate or read a sentence twice: write it down even if they say "it worked".
 - After: the Dean's **Feedback** page shows every message and the usability score. **Export CSV** twice, then `php artisan uat:reset`.

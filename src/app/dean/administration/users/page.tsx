@@ -12,6 +12,7 @@ import {
   type ApiUserPage,
 } from "../../../_lib/api";
 import StudentImportDialog from "../../../_components/students/StudentImportDialog";
+import ChangeEmailDialog from "../../../_components/users/ChangeEmailDialog";
 import { getStoredUserUid } from "../../../_utils/authStorage";
 
 const PAGE_SIZE = 25;
@@ -95,6 +96,7 @@ export default function DeanUsersPage() {
   const [inactiveTotal, setInactiveTotal] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
   const [importOpen, setImportOpen] = useState(false);
+  const [emailFor, setEmailFor] = useState<ApiUser | null>(null);
   const myUid = getStoredUserUid();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -259,6 +261,14 @@ export default function DeanUsersPage() {
       )}
 
       {importOpen && <StudentImportDialog onClose={() => setImportOpen(false)} onChanged={() => setReloadKey((key) => key + 1)} />}
+      {emailFor && (
+        <ChangeEmailDialog
+          user={emailFor}
+          isMe={String(emailFor.user_id) === myUid}
+          onClose={() => setEmailFor(null)}
+          onChanged={(updated) => setUsers((current) => current.map((item) => (item.user_id === updated.user_id ? { ...updated, has_activity: item.has_activity } : item)))}
+        />
+      )}
 
       <Card className="mb-5 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -473,6 +483,13 @@ export default function DeanUsersPage() {
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setEmailFor(user)}
+                        title="Give this person another e-mail address"
+                        className="rounded-lg border border-[#dfe8df] px-3 py-2 text-xs text-[#203028] hover:bg-[#f4f8f4]"
+                      >
+                        Change e-mail
+                      </button>
                       <button
                         onClick={() => sendPasswordLink(user)}
                         className="rounded-lg border border-[#dfe8df] px-3 py-2 text-xs text-[#203028] hover:bg-[#f4f8f4]"
