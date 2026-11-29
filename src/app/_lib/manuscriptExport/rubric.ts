@@ -1,12 +1,14 @@
 import { saveBlob, safeFileName } from "./index";
 import { loadPdfMake } from "./pdf";
 import { formatDate } from "../requirements";
-import { RATING_LEVELS, RUBRIC_MAX, RUBRIC_SECTIONS, rubricTitle, rubricTotal, type Ratings } from "../rubric";
+import { isFinalRubric, RATING_LEVELS, RUBRIC_MAX, RUBRIC_SECTIONS, rubricTitle, rubricTotal, type Ratings } from "../rubric";
+import { FINAL_PAPERS, finalPaperScore, finalTitle, finalTotal } from "../finalRubric";
 
 // The Proposal Defense Rubric as a PDF to print and sign: the department's paper form with the logo, the title with the course, the
 // group, the criteria table with the panelist's ratings marked, the total, the comments on ruled lines and the signature.
 
 export type RubricPdfData = {
+  defenseType?: string; // "Final Defense" prints the Final rubric; anything else the Proposal rubric
   course: string;
   groupName: string;
   members: string[];
@@ -133,6 +135,92 @@ export async function buildRubricPdf(data: RubricPdfData): Promise<Blob> {
   return pdfMake.createPdf(definition).getBlob();
 }
 
+// The Final Defense rubric: the two paper forms (Oral Presentation, Final Documentation), what each rating means with the chosen one marked.
+export async function buildFinalRubricPdf(data: RubricPdfData): Promise<Blob> {
+  const pdfMake = await loadPdfMake();
+  const logo = await dataUrl(LOGO_URL);
+  const sign = data.signature ? await signatureSize(data.signature) : null;
+  const rated = Object.keys(data.ratings).length > 0;
+
+  const cell = (content: unknown, extra: object = {}) => ({ ...(typeof content === "string" ? { text: content } : { stack: content }), fontSize: 8, margin: [2, 2, 2, 2], ...extra });
+
+  const tables = FINAL_PAPERS.flatMap((paper, index) => {
+    const rows: unknown[][] = [[cell("Criteria", { bold: true, alignment: "center" }), cell("1", { bold: true, alignment: "center" }), cell("2", { bold: true, alignment: "center" }), cell("3", { bold: true, alignment: "center" }), cell("Rating", { bold: true, alignment: "center" })]];
+    for (const c of paper.criteria) {
+      const value = data.ratings[c.key];
+      rows.push([
+        cell([{ text: c.label, bold: true }, { text: `(${c.weight}%)` }]),
+        ...c.levels.map((paragraphs, i) => cell(paragraphs.map((text) => ({ text, margin: [0, 0, 0, 3] })), { fillColor: value === i + 1 ? "#d7ecd9" : undefined })),
+        cell(value ? String(value) : "", { alignment: "center", bold: true, fontSize: 11, margin: [2, 6, 2, 2] }),
+      ]);
+    }
+
+    return [
+      { text: paper.title.toUpperCase(), font: "Tinos", bold: true, fontSize: 12, alignment: "center", margin: [0, index === 0 ? 0 : 0, 0, 8], pageBreak: index === 0 ? undefined : "before" },
+      { text: [{ text: "Group Name: " }, { text: data.groupName, bold: true }], margin: [4, 0, 0, 2] },
+      { text: [{ text: "Members: " }, { text: data.members.join("; "), bold: true }], margin: [4, 0, 0, 8] },
+      {
+        table: { headerRows: 1, widths: [72, "*", "*", "*", 34], body: rows },
+        layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => "#222", vLineColor: () => "#222" },
+      },
+      { text: `TOTAL: ${rated ? `${finalPaperScore(paper, data.ratings)} / 100` : ""}`, bold: true, alignment: "right", margin: [0, 8, 6, 0] },
+    ];
+  });
+
+  const commentLines = data.comments.trim() ? data.comments.split("\n") : [];
+  const ruled = Array.from({ length: Math.max(5, commentLines.length) }, (_, i) => ({ text: commentLines[i] ?? " ", fontSize: 10, margin: [2, 5, 2, 1] }));
+
+  const definition = {
+    info: { title: `${finalTitle(data.course)} ${data.groupName}`, author: "Project Pulse" },
+    pageSize: "LETTER",
+    pageMargins: [40, 36, 40, 44],
+    defaultStyle: { font: "Arimo", fontSize: 10 },
+    content: [
+      { image: logo, width: 170, height: Math.round(170 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 6] },
+      { text: finalTitle(data.course), font: "Tinos", bold: true, fontSize: 12.5, alignment: "center", margin: [0, 0, 0, 4] },
+      { text: `Date: ${data.date ? formatDate(data.date) : ""}`, alignment: "center", margin: [0, 0, 0, 12] },
+      ...tables,
+      {
+        text: [{ text: "FINAL DEFENSE SCORE (average of the two papers): " }, { text: rated ? `${finalTotal(data.ratings)} / 100` : "", bold: true }],
+        margin: [4, 16, 0, 0],
+        pageBreak: "before",
+      },
+      { text: "Comments:", margin: [4, 16, 0, 0] },
+      {
+        table: { widths: ["*"], body: ruled.map((line) => [line]) },
+        layout: { hLineWidth: (i: number) => (i === 0 ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => "#222" },
+        margin: [4, 0, 4, 0],
+      },
+      {
+        columns: [
+          { text: "Panelist's Signature:", width: "auto", margin: [0, SIGN_H - 11, 6, 0] },
+          {
+            width: 175,
+            stack: [
+              sign ? { image: data.signature, width: sign.w, height: sign.h, margin: [4, SIGN_H - sign.h, 0, 0] } : { text: " ", margin: [0, SIGN_H - 10, 0, 0] },
+              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 175, y2: 0, lineWidth: 0.6 }] },
+            ],
+          },
+          { text: "", width: "*" },
+          { text: "Date:", width: "auto", margin: [0, SIGN_H - 11, 6, 0] },
+          {
+            width: 150,
+            stack: [
+              { text: data.signedDate ? formatDate(data.signedDate) : " ", bold: true, alignment: "center", margin: [0, SIGN_H - 12, 0, 0] },
+              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 150, y2: 0, lineWidth: 0.6 }] },
+            ],
+          },
+        ],
+        margin: [4, 22, 4, 0],
+      },
+    ],
+  };
+
+  return pdfMake.createPdf(definition).getBlob();
+}
+
 export async function downloadRubricPdf(data: RubricPdfData) {
-  saveBlob(await buildRubricPdf(data), `${safeFileName(`${data.course} Proposal Defense Rubric ${data.groupName} ${data.panelistName}`)}.pdf`);
+  const final = data.defenseType ? isFinalRubric(data.defenseType) : false;
+  const blob = final ? await buildFinalRubricPdf(data) : await buildRubricPdf(data);
+  saveBlob(blob, `${safeFileName(`${data.course} ${final ? "Final" : "Proposal"} Defense Rubric ${data.groupName} ${data.panelistName}`)}.pdf`);
 }

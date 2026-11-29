@@ -11,10 +11,12 @@ import { DEFENSE_RECOMMENDATIONS, todayInManila, type ApiDefense } from "../../.
 import { deleteSignature, fetchSignature, saveSignature, signatureDataUrl } from "../../../_lib/certificates";
 import { errorMessage } from "../../../_lib/groups";
 import { getStoredUserName } from "../../../_utils/authStorage";
-import { hasRubric, RUBRIC_MAX, rubricComplete, rubricTotal, submitRubric, type Ratings } from "../../../_lib/rubric";
+import { hasRubric, isFinalRubric, RUBRIC_MAX, rubricComplete, rubricTotal, submitRubric, type Ratings } from "../../../_lib/rubric";
+import { FINAL_KEYS, finalComplete, finalTotal } from "../../../_lib/finalRubric";
+import FinalRubricPaper from "../../../_components/defenses/FinalRubricPaper";
 
-// The Proposal Defense Rubric, filled in by one panelist on the paper form itself: click a cell for each criterion, write the
-// comments, sign, and submit. The total is worked out by the page; the defense's score comes from it.
+// The Proposal Defense Rubric or the Final Defense Rubric, filled in by one panelist on the paper form itself: click a cell for each
+// criterion, write the comments, sign, and submit. The total is worked out by the page; the defense's score comes from it.
 export default function PanelistRubricPage() {
   const params = useParams<{ id: string }>();
   const defenseId = Number(params.id);
@@ -108,6 +110,7 @@ export default function PanelistRubricPage() {
     try {
       const { downloadRubricPdf } = await import("../../../_lib/manuscriptExport/rubric");
       await downloadRubricPdf({
+        defenseType: defense.defense_type,
         course: defense.course,
         groupName: defense.group_name,
         members: defense.members ?? [],
@@ -128,12 +131,14 @@ export default function PanelistRubricPage() {
   const name = getStoredUserName() ?? "";
   const today = todayInManila();
   const open = defense?.status === "Scheduled" && (defense.defense_date ?? "") <= today;
-  const complete = rubricComplete(ratings);
+  const final = defense ? isFinalRubric(defense.defense_type) : false;
+  const complete = final ? finalComplete(ratings) : rubricComplete(ratings);
+  const criteriaCount = final ? FINAL_KEYS.length : 10;
   const needsComments = recommendation !== "Pass" && !comments.trim();
   const ready = open && complete && !needsComments && !busy;
 
   return (
-    <PanelistShell title="Proposal Defense Rubric" hideContentTitle>
+    <PanelistShell title={final ? "Final Defense Rubric" : "Proposal Defense Rubric"} hideContentTitle>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
           <Link href="/panelist" className="text-xs font-semibold text-[#4f8f58] hover:underline">
@@ -151,7 +156,7 @@ export default function PanelistRubricPage() {
 
         {defense && !hasRubric(defense.defense_type) && (
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-            This defense is scored on the Defenses page. The rubric is only for the Proposal Defense.
+            This defense is scored on the Defenses page. The rubric is only for the Proposal Defense and the Final Defense.
           </p>
         )}
 
@@ -168,19 +173,25 @@ export default function PanelistRubricPage() {
               </p>
             </DashboardCard>
 
-            <RubricPaper
-              course={defense.course}
-              groupName={defense.group_name}
-              members={defense.members ?? []}
-              date={defense.defense_date}
-              ratings={ratings}
-              onRate={open ? (key, value) => setRatings((current) => ({ ...current, [key]: value })) : undefined}
-              comments={comments}
-              onComments={open ? setComments : undefined}
-              signature={signature}
-              panelistName={name}
-              signedDate={defense.my_evaluation?.evaluated_at ?? today}
-            />
+            {(() => {
+              const Paper = final ? FinalRubricPaper : RubricPaper;
+
+              return (
+                <Paper
+                  course={defense.course}
+                  groupName={defense.group_name}
+                  members={defense.members ?? []}
+                  date={defense.defense_date}
+                  ratings={ratings}
+                  onRate={open ? (key, value) => setRatings((current) => ({ ...current, [key]: value })) : undefined}
+                  comments={comments}
+                  onComments={open ? setComments : undefined}
+                  signature={signature}
+                  panelistName={name}
+                  signedDate={defense.my_evaluation?.evaluated_at ?? today}
+                />
+              );
+            })()}
 
             <DashboardCard className="p-5">
               <h2 className="text-base font-semibold text-[#203028]">Your signature</h2>
@@ -207,9 +218,9 @@ export default function PanelistRubricPage() {
                   <p className="text-sm text-[#59645d]" aria-live="polite">
                     Total{" "}
                     <span className="text-lg font-semibold text-[#203028]">
-                      {rubricTotal(ratings)} / {RUBRIC_MAX}
+                      {final ? finalTotal(ratings) : rubricTotal(ratings)} / {final ? 100 : RUBRIC_MAX}
                     </span>
-                    {!complete && <span className="ml-2 text-xs text-[#b7791f]">{Object.values(ratings).filter(Boolean).length} of 10 rated</span>}
+                    {!complete && <span className="ml-2 text-xs text-[#b7791f]">{Object.values(ratings).filter(Boolean).length} of {criteriaCount} rated</span>}
                   </p>
                   <label className="block text-xs font-semibold text-[#59645d]">
                     Your recommendation

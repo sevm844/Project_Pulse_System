@@ -56,10 +56,11 @@ export const RATING_LEVELS = [
 ] as const;
 
 export type Ratings = Record<string, number>;
-export type Rubric = { version: number; ratings: Ratings; total: number; max: number };
+export type Rubric = { version: number; ratings: Ratings; total: number; max: number; kind?: "final"; oral?: number; documentation?: number };
 
-// Only the Proposal Defense has a rubric so far; the other defenses keep their plain score.
-export const hasRubric = (defenseType: string) => defenseType === "Proposal Defense";
+// The Proposal Defense and the Final Defense have a rubric; Alpha, Beta and Omega are signed by the Dean on the Monitoring Form.
+export const isFinalRubric = (defenseType: string) => defenseType === "Final Defense";
+export const hasRubric = (defenseType: string) => defenseType === "Proposal Defense" || isFinalRubric(defenseType);
 
 export const rubricTitle = (course: string) => `${course} Capstone Proposal Defense Rubric`;
 

@@ -306,7 +306,7 @@ function DefenseRow({
                     <p className="flex justify-between gap-4 text-[#203028]">
                       <span className="font-semibold">{evaluation.name}</span>
                       <span>
-                        {evaluation.rubric ? `${evaluation.rubric.total} / ${evaluation.rubric.max} (${evaluation.score}%)` : evaluation.score} · {evaluation.recommendation}
+                        {evaluation.rubric ? (evaluation.rubric.max === 100 ? `${evaluation.score}%` : `${evaluation.rubric.total} / ${evaluation.rubric.max} (${evaluation.score}%)`) : evaluation.score} · {evaluation.recommendation}
                       </span>
                     </p>
                     {evaluation.remarks && <p className="mt-1 leading-5 text-[#7b877f]">{evaluation.remarks}</p>}

@@ -234,7 +234,7 @@ function PanelistRow({
           {/* The Proposal Defense is scored on the paper rubric, which has its own page. */}
           {hasRubric(defense.defense_type) && defense.status !== "Cancelled" && (
             <div className="border-t border-[#edf2ec] pt-4">
-              <p className="text-xs font-semibold text-[#203028]">Proposal Defense Rubric</p>
+              <p className="text-xs font-semibold text-[#203028]">{defense.defense_type} Rubric</p>
               <p className="mt-1 text-xs leading-5 text-[#59645d]">
                 {mine?.rubric
                   ? `Your rubric: ${mine.rubric.total} / ${mine.rubric.max} · ${mine.recommendation}`

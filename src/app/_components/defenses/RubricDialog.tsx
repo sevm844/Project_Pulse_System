@@ -5,6 +5,13 @@ import { createPortal } from "react-dom";
 import { errorMessage } from "../../_lib/groups";
 import { fetchRubric, type ApiRubricForm } from "../../_lib/rubric";
 import RubricPaper from "./RubricPaper";
+import FinalRubricPaper from "./FinalRubricPaper";
+import { isFinalRubric } from "../../_lib/rubric";
+
+// The Final Defense has its own paper forms; every other rubric uses the Proposal Defense sheet.
+function PaperFor({ type, ...props }: { type: string } & React.ComponentProps<typeof RubricPaper>) {
+  return isFinalRubric(type) ? <FinalRubricPaper {...props} /> : <RubricPaper {...props} />;
+}
 
 // One panelist's filled-in rubric, to read (never to change) and print: for the Dean and the group's adviser.
 export default function RubricDialog({ defenseId, panelistId, panelistName, onClose }: { defenseId: number; panelistId: number; panelistName: string; onClose: () => void }) {
@@ -25,6 +32,7 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
     try {
       const { downloadRubricPdf } = await import("../../_lib/manuscriptExport/rubric");
       await downloadRubricPdf({
+        defenseType: form.defense.defense_type,
         course: form.defense.course,
         groupName: form.defense.group_name,
         members: form.defense.members ?? [],
@@ -74,7 +82,8 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
           )}
           {!form && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
           {form && (
-            <RubricPaper
+            <PaperFor
+              type={form.defense.defense_type}
               course={form.defense.course}
               groupName={form.defense.group_name}
               members={form.defense.members ?? []}
