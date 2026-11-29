@@ -67,7 +67,7 @@ export default function DeanFeedbackPage() {
   const open = items.filter((item) => item.status === "New").length;
 
   return (
-    <DeanShell title="Feedback">
+    <DeanShell title="Feedback" card>
       <div className="mx-auto max-w-4xl">
         <p className="max-w-xl text-sm leading-6 text-[#7b877f]">Problems that testers report with the Feedback button.</p>
 

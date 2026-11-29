@@ -5,7 +5,7 @@ import NotificationsFeed from "../../_components/notifications/NotificationsFeed
 
 export default function PanelistNotificationsPage() {
   return (
-    <PanelistShell title="Notifications">
+    <PanelistShell title="Notifications" card>
       <NotificationsFeed />
     </PanelistShell>
   );

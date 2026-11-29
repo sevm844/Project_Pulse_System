@@ -5,7 +5,7 @@ import NotificationsFeed from "../../_components/notifications/NotificationsFeed
 
 export default function SecretaryNotificationsPage() {
   return (
-    <SecretaryShell title="Notifications">
+    <SecretaryShell title="Notifications" card>
       <NotificationsFeed />
     </SecretaryShell>
   );

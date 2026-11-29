@@ -5,7 +5,7 @@ import StaffManuscripts from "../../_components/manuscript/StaffManuscripts";
 
 export default function AdviserManuscriptsPage() {
   return (
-    <AdviserShell title="Manuscripts">
+    <AdviserShell title="Manuscripts" card>
       <StaffManuscripts role="Adviser" />
     </AdviserShell>
   );

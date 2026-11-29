@@ -5,7 +5,7 @@ import ManuscriptHome from "../../_components/manuscript/ManuscriptHome";
 
 export default function StudentManuscriptPage() {
   return (
-    <StudentShell title="Manuscript">
+    <StudentShell title="Manuscript" card>
       <ManuscriptHome />
     </StudentShell>
   );

@@ -5,7 +5,7 @@ import DocumentLibrary from "../../_components/documents/DocumentLibrary";
 
 export default function StudentDocumentsPage() {
   return (
-    <StudentShell title="Documents">
+    <StudentShell title="Documents" card>
       <DocumentLibrary role="Student" />
     </StudentShell>
   );

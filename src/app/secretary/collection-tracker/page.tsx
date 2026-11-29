@@ -72,7 +72,7 @@ export default function CollectionTrackerPage() {
   }
 
   return (
-    <SecretaryShell title="Collection Tracker">
+    <SecretaryShell title="Collection Tracker" card>
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap gap-x-10 gap-y-4">
           <div>

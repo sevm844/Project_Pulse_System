@@ -109,7 +109,7 @@ export default function AuditLogsPage() {
   }
 
   return (
-    <DeanShell title="Audit Logs">
+    <DeanShell title="Audit Logs" card>
       <Card className="p-5">
         <div>
           <h2 className="text-lg font-semibold text-[#203028]">Audit Logs</h2>

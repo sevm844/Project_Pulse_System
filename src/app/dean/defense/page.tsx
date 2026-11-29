@@ -5,7 +5,7 @@ import DefenseBoard from "../../_components/defenses/DefenseBoard";
 
 export default function DeanDefensePage() {
   return (
-    <DeanShell title="Defenses">
+    <DeanShell title="Defenses" card>
       <DefenseBoard role="Dean" />
     </DeanShell>
   );

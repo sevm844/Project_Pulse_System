@@ -5,7 +5,7 @@ import DocumentLibrary from "../../_components/documents/DocumentLibrary";
 
 export default function DeanDocumentsPage() {
   return (
-    <DeanShell title="Documents">
+    <DeanShell title="Documents" card>
       <DocumentLibrary role="Dean" />
     </DeanShell>
   );

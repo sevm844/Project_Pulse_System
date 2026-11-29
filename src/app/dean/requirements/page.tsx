@@ -5,7 +5,7 @@ import StaffRequirements from "../../_components/requirements/StaffRequirements"
 
 export default function DeanRequirementsPage() {
   return (
-    <DeanShell title="Requirements">
+    <DeanShell title="Requirements" card>
       <StaffRequirements role="Dean" />
     </DeanShell>
   );

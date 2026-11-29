@@ -7,7 +7,6 @@ import { apiFetch, downloadSharedForm, previewSharedForm } from "../../_lib/api"
 import { createGroupDocument } from "../../_lib/groupDocuments";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate } from "../../_lib/requirements";
-import DashboardCard from "../DashboardCard";
 import DocxPreview from "../documents/DocxPreview";
 
 type SharedForm = {
@@ -160,7 +159,7 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
   }
 
   return (
-    <DashboardCard className="mx-auto max-w-3xl p-6">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
           {role !== "Adviser" && role !== "Dean"
@@ -346,6 +345,6 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
           </div>,
           document.body,
         )}
-    </DashboardCard>
+    </div>
   );
 }

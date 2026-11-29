@@ -5,7 +5,7 @@ import NotificationsFeed from "../../_components/notifications/NotificationsFeed
 
 export default function AdviserNotificationsPage() {
   return (
-    <AdviserShell title="Notifications">
+    <AdviserShell title="Notifications" card>
       <NotificationsFeed />
     </AdviserShell>
   );

@@ -39,6 +39,8 @@ export type RoleShellProps = {
   subtitle?: string;
   hideContentTitle?: boolean;
   fitViewport?: boolean;
+  // Put the page's content on one white card (like the dashboards), so a list never floats on the green background.
+  card?: boolean;
   children: ReactNode;
 };
 
@@ -57,6 +59,7 @@ export default function RoleShell({
   subtitle,
   hideContentTitle = false,
   fitViewport = false,
+  card = false,
   children,
 }: Props) {
   const pathname = usePathname();
@@ -262,7 +265,7 @@ export default function RoleShell({
                   )}
                 </div>
               )}
-              {children}
+              {card ? <div className="rounded-2xl border border-[#dfe8df] bg-white p-5 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-7 [&>.max-w-3xl]:max-w-none [&>.max-w-4xl]:max-w-none [&>.max-w-5xl]:max-w-none [&>.max-w-6xl]:max-w-none [&>.max-w-7xl]:max-w-none">{children}</div> : children}
             </div>
           </div>
         </section>

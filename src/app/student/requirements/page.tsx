@@ -19,7 +19,7 @@ function StudentRequirementsContent() {
   const subject = search.get("subject") === "appdev" ? "appdev" : search.get("subject") === "cap" ? "cap" : null;
 
   return (
-    <StudentShell title="Requirements">
+    <StudentShell title="Requirements" card>
       <StudentAssignments subject={subject} startOnForms={search.get("tab") === "forms"} />
     </StudentShell>
   );

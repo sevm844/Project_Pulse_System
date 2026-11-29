@@ -5,7 +5,7 @@ import DocumentLibrary from "../../_components/documents/DocumentLibrary";
 
 export default function AdviserDocumentsPage() {
   return (
-    <AdviserShell title="Documents">
+    <AdviserShell title="Documents" card>
       <DocumentLibrary role="Adviser" />
     </AdviserShell>
   );

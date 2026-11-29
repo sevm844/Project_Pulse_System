@@ -1,20 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import SecretaryShell from "../_components/SecretaryShell";
-import GiveConsultationForms from "../../_components/consultation/GiveConsultationForms";
-import StaffConsultation from "../../_components/consultation/StaffConsultation";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
-// Form F-ACAD-08: the Dean's Secretary gives the groups their consultation form and follows where each one is (with the students, the adviser or the Dean).
-export default function SecretaryConsultationPage() {
-  const [reload, setReload] = useState(0);
+// The consultation forms moved to the Consultation tab of the Forms page; an old link (a notice sent before) lands there, keeping the form it names.
+export default function SecretaryConsultationRedirect() {
+  const router = useRouter();
 
-  return (
-    <SecretaryShell title="Consultation Forms">
-      <div className="mx-auto max-w-4xl">
-        <GiveConsultationForms onGiven={() => setReload((value) => value + 1)} />
-        <StaffConsultation key={reload} role="Secretary" />
-      </div>
-    </SecretaryShell>
-  );
+  useEffect(() => {
+    router.replace(`/secretary/forms${window.location.search}`);
+  }, [router]);
+
+  return null;
 }

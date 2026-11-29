@@ -66,7 +66,7 @@ export default function ArchiveRecordsPage() {
   const visible = records.filter((record) => matchesSearch(record, query));
 
   return (
-    <SecretaryShell title="Archive Records">
+    <SecretaryShell title="Archive Records" card>
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-sm leading-6 text-[#7b877f]">

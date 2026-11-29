@@ -163,7 +163,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
   );
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
           {copy[role].blurb}
@@ -437,7 +437,7 @@ export default function StaffRequirements({ role }: { role: StaffRole }) {
 
   return (
     <div>
-      <div className="mx-auto mb-6 flex max-w-4xl gap-6 border-b border-[#edf2ec]" role="tablist">
+      <div className="mb-6 flex gap-6 border-b border-[#edf2ec]" role="tablist">
         <button type="button" role="tab" aria-selected={view === "assignments"} onClick={() => setView("assignments")} className={tab(view === "assignments")}>
           Assignments
         </button>
@@ -448,7 +448,7 @@ export default function StaffRequirements({ role }: { role: StaffRole }) {
           Consultation
         </button>
       </div>
-      {view === "forms" ? <FormsShelf role={role} /> : view === "consultation" ? <div className="mx-auto max-w-4xl"><StaffConsultation role={role} /></div> : <RequirementsExplorer role={role} />}
+      {view === "forms" ? <FormsShelf role={role} /> : view === "consultation" ? <StaffConsultation role={role} /> : <RequirementsExplorer role={role} />}
     </div>
   );
 }

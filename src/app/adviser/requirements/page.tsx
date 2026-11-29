@@ -5,7 +5,7 @@ import StaffRequirements from "../../_components/requirements/StaffRequirements"
 
 export default function AdviserRequirementsPage() {
   return (
-    <AdviserShell title="Requirements">
+    <AdviserShell title="Requirements" card>
       <StaffRequirements role="Adviser" />
     </AdviserShell>
   );

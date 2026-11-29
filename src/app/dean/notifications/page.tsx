@@ -5,7 +5,7 @@ import NotificationsFeed from "../../_components/notifications/NotificationsFeed
 
 export default function DeanNotificationsPage() {
   return (
-    <DeanShell title="Notifications">
+    <DeanShell title="Notifications" card>
       <NotificationsFeed />
     </DeanShell>
   );

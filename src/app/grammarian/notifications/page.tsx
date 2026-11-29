@@ -5,7 +5,7 @@ import NotificationsFeed from "../../_components/notifications/NotificationsFeed
 
 export default function GrammarianNotificationsPage() {
   return (
-    <GrammarianShell title="Notifications">
+    <GrammarianShell title="Notifications" card>
       <NotificationsFeed />
     </GrammarianShell>
   );

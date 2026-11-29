@@ -66,7 +66,7 @@ export default function NotificationsFeed() {
   const visible = filter === "unread" ? items.filter((item) => !item.is_read) : items;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <div className="flex items-center justify-between gap-4 border-b border-[#edf2ec] pb-3 text-xs font-semibold">
         <div className="flex gap-5">
           {(

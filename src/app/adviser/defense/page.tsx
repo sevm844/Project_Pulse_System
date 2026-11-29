@@ -6,7 +6,7 @@ import AdviserMonitoring from "../../_components/groups/AdviserMonitoring";
 
 export default function AdviserDefensePage() {
   return (
-    <AdviserShell title="Defenses">
+    <AdviserShell title="Defenses" card>
       <DefenseBoard role="Adviser" />
       <div className="mx-auto max-w-6xl">
         <AdviserMonitoring />
