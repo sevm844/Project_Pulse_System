@@ -276,7 +276,7 @@ export default function StudentImportDialog({ onClose, onChanged }: { onClose: (
                   <ul className="mt-2 space-y-1 text-xs text-[#59645d]">
                     {preview.sample.map((row) => (
                       <li key={row.number}>
-                        <span className="font-semibold text-[#203028]">{row.name}</span> · {row.email} · {row.course ?? "-"} · section {row.section ?? "not set"}
+                        <span className="font-semibold text-[#203028]">{row.name}</span> · {row.email} · {row.course ?? "-"} · {row.section ?? "no section"}
                       </li>
                     ))}
                   </ul>

@@ -281,7 +281,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
             return (
               <Tile
                 key={section}
-                title={`Section ${section}`}
+                title={section}
                 note={academics.nameOf(nav.course!)}
                 review={reviewNote(toReview(rowsIn(nav.course!, section)))}
                 onOpen={() => go({ course: nav.course, section })}
