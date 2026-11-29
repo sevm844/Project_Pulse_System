@@ -32,6 +32,11 @@ export default function ProposalView({ item }: { item: Pick<ApiTitleSubmission, 
     );
   }
 
+  // A title that was sent with no proposal text (some older ones): say so, so an opened row is never silently empty.
+  if (!item.project_description && !item.technology_stack) {
+    return <p className="mt-2 text-xs leading-5 text-[#7b877f]">No proposal text was written for this title.</p>;
+  }
+
   return (
     <>
       {item.project_description && <p className="mt-2 whitespace-pre-line text-xs leading-5 text-[#59645d]">{item.project_description}</p>}
