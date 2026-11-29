@@ -56,7 +56,7 @@ export const RATING_LEVELS = [
 ] as const;
 
 export type Ratings = Record<string, number>;
-export type Rubric = { version: number; ratings: Ratings; total: number; max: number; kind?: "final"; oral?: number; documentation?: number };
+export type Rubric = { version: number; ratings: Ratings; total: number; max: number; kind?: "final"; oral?: number; documentation?: number; comments?: { oral: string; documentation: string } };
 
 // The Proposal Defense and the Final Defense have a rubric; Alpha, Beta and Omega are signed by the Dean on the Monitoring Form.
 export const isFinalRubric = (defenseType: string) => defenseType === "Final Defense";
@@ -82,8 +82,13 @@ export type ApiRubricForm = {
 
 export const fetchRubric = (defenseId: number, panelistId: number) => apiFetch<ApiRubricForm>(`/defenses/${defenseId}/rubric/${panelistId}`);
 
-export const submitRubric = (defenseId: number, ratings: Ratings, recommendation: string, comments: string) =>
+// The Proposal rubric has one comments box (a text); the Final rubric has one on each of its two papers (an object).
+export const submitRubric = (defenseId: number, ratings: Ratings, recommendation: string, comments: string | { oral: string; documentation: string }) =>
   apiFetch<ApiDefense>(`/defenses/${defenseId}/evaluation`, {
     method: "PUT",
-    body: JSON.stringify({ ratings, recommendation, remarks: comments.trim() || null }),
+    body: JSON.stringify(
+      typeof comments === "string"
+        ? { ratings, recommendation, remarks: comments.trim() || null }
+        : { ratings, recommendation, comments: { oral: comments.oral.trim(), documentation: comments.documentation.trim() } },
+    ),
   });

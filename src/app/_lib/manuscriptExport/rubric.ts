@@ -2,13 +2,15 @@ import { saveBlob, safeFileName } from "./index";
 import { loadPdfMake } from "./pdf";
 import { formatDate } from "../requirements";
 import { isFinalRubric, RATING_LEVELS, RUBRIC_MAX, RUBRIC_SECTIONS, rubricTitle, rubricTotal, type Ratings } from "../rubric";
-import { FINAL_PAPERS, finalPaperScore, finalTitle, finalTotal } from "../finalRubric";
+import { FINAL_PAPERS, finalPaperScore, finalTitle } from "../finalRubric";
 
 // The Proposal Defense Rubric as a PDF to print and sign: the department's paper form with the logo, the title with the course, the
 // group, the criteria table with the panelist's ratings marked, the total, the comments on ruled lines and the signature.
 
 export type RubricPdfData = {
   defenseType?: string; // "Final Defense" prints the Final rubric; anything else the Proposal rubric
+  finalComments?: { oral: string; documentation: string }; // the Final rubric has comments on each paper
+  projectTitle?: string; // printed on the Final rubric's papers
   course: string;
   groupName: string;
   members: string[];
@@ -135,85 +137,74 @@ export async function buildRubricPdf(data: RubricPdfData): Promise<Blob> {
   return pdfMake.createPdf(definition).getBlob();
 }
 
-// The Final Defense rubric: the two paper forms (Oral Presentation, Final Documentation), what each rating means with the chosen one marked.
+// The Final Defense rubric: the department's TWO paper forms, one page each, exactly like the originals. Each has the logo, its title, the
+// project title, the members, the criteria with what each rating means (the chosen one marked), its TOTAL, its own comments on ruled lines
+// and its own Panelist's Signature.
 export async function buildFinalRubricPdf(data: RubricPdfData): Promise<Blob> {
   const pdfMake = await loadPdfMake();
   const logo = await dataUrl(LOGO_URL);
   const sign = data.signature ? await signatureSize(data.signature) : null;
   const rated = Object.keys(data.ratings).length > 0;
 
-  const cell = (content: unknown, extra: object = {}) => ({ ...(typeof content === "string" ? { text: content } : { stack: content }), fontSize: 8, margin: [2, 2, 2, 2], ...extra });
+  const cell = (content: unknown, extra: object = {}) => ({ ...(typeof content === "string" ? { text: content } : { stack: content }), fontSize: 7.5, margin: [2, 1.5, 2, 1.5], ...extra });
 
-  const tables = FINAL_PAPERS.flatMap((paper, index) => {
-    const rows: unknown[][] = [[cell("Criteria", { bold: true, alignment: "center" }), cell("1", { bold: true, alignment: "center" }), cell("2", { bold: true, alignment: "center" }), cell("3", { bold: true, alignment: "center" }), cell("Rating", { bold: true, alignment: "center" })]];
+  const sheets = FINAL_PAPERS.flatMap((paper, index) => {
+    const rows: unknown[][] = [
+      [cell("CRITERIA", { bold: true, alignment: "center" }), cell("1", { bold: true, alignment: "center" }), cell("2", { bold: true, alignment: "center" }), cell("3", { bold: true, alignment: "center" }), cell("RATING", { bold: true, alignment: "center" })],
+    ];
     for (const c of paper.criteria) {
       const value = data.ratings[c.key];
       rows.push([
-        cell([{ text: c.label, bold: true }, { text: `(${c.weight}%)` }]),
-        ...c.levels.map((paragraphs, i) => cell(paragraphs.map((text) => ({ text, margin: [0, 0, 0, 3] })), { fillColor: value === i + 1 ? "#d7ecd9" : undefined })),
+        cell([{ text: c.label, bold: true }, { text: `(${c.weight}%)`, bold: true }]),
+        ...c.levels.map((paragraphs, i) => cell(paragraphs.map((text) => ({ text, margin: [0, 0, 0, 2] })), { fillColor: value === i + 1 ? "#d7ecd9" : undefined })),
         cell(value ? String(value) : "", { alignment: "center", bold: true, fontSize: 11, margin: [2, 6, 2, 2] }),
       ]);
     }
 
+    const text = (index === 0 ? data.finalComments?.oral : data.finalComments?.documentation) ?? "";
+    const lines = text.trim() ? text.split("\n") : [];
+    const ruled = Array.from({ length: Math.max(3, lines.length) }, (_, i) => ({ text: lines[i] ?? " ", fontSize: 10, margin: [2, 3, 2, 1] }));
+    const heading = paper.id === "oral" ? ["CAPSTONE PROJECT PRESENTATION RUBRIC", "ORAL PRESENTATION"] : ["FINAL DOCUMENTATION"];
+
     return [
-      { text: paper.title.toUpperCase(), font: "Tinos", bold: true, fontSize: 12, alignment: "center", margin: [0, index === 0 ? 0 : 0, 0, 8], pageBreak: index === 0 ? undefined : "before" },
-      { text: [{ text: "Group Name: " }, { text: data.groupName, bold: true }], margin: [4, 0, 0, 2] },
-      { text: [{ text: "Members: " }, { text: data.members.join("; "), bold: true }], margin: [4, 0, 0, 8] },
+      { image: logo, width: 105, height: Math.round(105 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 2], pageBreak: index === 0 ? undefined : "before" },
+      ...heading.map((line, i) => ({ text: line, font: "Tinos", bold: true, fontSize: 12, alignment: "center", margin: [0, i === 0 ? 4 : 0, 0, i === heading.length - 1 ? 12 : 0] })),
+      { text: [{ text: "PROJECT TITLE: ", bold: true }, { text: data.projectTitle ?? "", bold: true }], margin: [4, 0, 0, 3] },
+      { text: [{ text: "Members: ", bold: true }, { text: data.members.join("; ") }], margin: [4, 0, 0, 8] },
       {
-        table: { headerRows: 1, widths: [72, "*", "*", "*", 34], body: rows },
-        layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => "#222", vLineColor: () => "#222" },
+        table: { headerRows: 1, widths: [72, "*", "*", "*", 38], body: rows },
+        layout: { hLineWidth: () => 0.6, vLineWidth: (): number => 0.6, hLineColor: (): string => "#222", vLineColor: () => "#222" },
       },
-      { text: `TOTAL: ${rated ? `${finalPaperScore(paper, data.ratings)} / 100` : ""}`, bold: true, alignment: "right", margin: [0, 8, 6, 0] },
+      { text: [{ text: "TOTAL   ", bold: true }, { text: rated ? `${finalPaperScore(paper, data.ratings)} / 100` : "______", bold: true }], alignment: "center", margin: [0, 4, 0, 2] },
+      {
+        unbreakable: true,
+        stack: [
+      { text: "Comments:", bold: true, margin: [4, 4, 0, 0] },
+      {
+        table: { widths: ["*"], body: ruled.map((line) => [line]) },
+        layout: { hLineWidth: (i: number) => (i === 0 ? 0 : 0.6), vLineWidth: (): number => 0, hLineColor: (): string => "#222" },
+        margin: [4, 0, 4, 0],
+      },
+      // As on the paper: the signature sits on a line with "Panelist's Signature" under it.
+      {
+        stack: [
+          sign ? { image: data.signature, width: sign.w, height: sign.h, margin: [4, SIGN_H - sign.h, 0, 0] } : { text: " ", margin: [0, SIGN_H - 10, 0, 0] },
+          { canvas: [{ type: "line", x1: 0, y1: 0, x2: 175, y2: 0, lineWidth: 0.6 }] },
+          { text: "Panelist's Signature", margin: [0, 2, 0, 0] },
+        ],
+        margin: [4, 6, 0, 0],
+      },
+        ],
+      },
     ];
   });
-
-  const commentLines = data.comments.trim() ? data.comments.split("\n") : [];
-  const ruled = Array.from({ length: Math.max(5, commentLines.length) }, (_, i) => ({ text: commentLines[i] ?? " ", fontSize: 10, margin: [2, 5, 2, 1] }));
 
   const definition = {
     info: { title: `${finalTitle(data.course)} ${data.groupName}`, author: "Project Pulse" },
     pageSize: "LETTER",
-    pageMargins: [40, 36, 40, 44],
+    pageMargins: [40, 22, 40, 22],
     defaultStyle: { font: "Arimo", fontSize: 10 },
-    content: [
-      { image: logo, width: 170, height: Math.round(170 * LOGO_RATIO), alignment: "right", margin: [0, 0, 0, 6] },
-      { text: finalTitle(data.course), font: "Tinos", bold: true, fontSize: 12.5, alignment: "center", margin: [0, 0, 0, 4] },
-      { text: `Date: ${data.date ? formatDate(data.date) : ""}`, alignment: "center", margin: [0, 0, 0, 12] },
-      ...tables,
-      {
-        text: [{ text: "FINAL DEFENSE SCORE (average of the two papers): " }, { text: rated ? `${finalTotal(data.ratings)} / 100` : "", bold: true }],
-        margin: [4, 16, 0, 0],
-        pageBreak: "before",
-      },
-      { text: "Comments:", margin: [4, 16, 0, 0] },
-      {
-        table: { widths: ["*"], body: ruled.map((line) => [line]) },
-        layout: { hLineWidth: (i: number) => (i === 0 ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => "#222" },
-        margin: [4, 0, 4, 0],
-      },
-      {
-        columns: [
-          { text: "Panelist's Signature:", width: "auto", margin: [0, SIGN_H - 11, 6, 0] },
-          {
-            width: 175,
-            stack: [
-              sign ? { image: data.signature, width: sign.w, height: sign.h, margin: [4, SIGN_H - sign.h, 0, 0] } : { text: " ", margin: [0, SIGN_H - 10, 0, 0] },
-              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 175, y2: 0, lineWidth: 0.6 }] },
-            ],
-          },
-          { text: "", width: "*" },
-          { text: "Date:", width: "auto", margin: [0, SIGN_H - 11, 6, 0] },
-          {
-            width: 150,
-            stack: [
-              { text: data.signedDate ? formatDate(data.signedDate) : " ", bold: true, alignment: "center", margin: [0, SIGN_H - 12, 0, 0] },
-              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 150, y2: 0, lineWidth: 0.6 }] },
-            ],
-          },
-        ],
-        margin: [4, 22, 4, 0],
-      },
-    ],
+    content: sheets,
   };
 
   return pdfMake.createPdf(definition).getBlob();

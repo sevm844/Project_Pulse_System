@@ -9,8 +9,32 @@ import FinalRubricPaper from "./FinalRubricPaper";
 import { isFinalRubric } from "../../_lib/rubric";
 
 // The Final Defense has its own paper forms; every other rubric uses the Proposal Defense sheet.
-function PaperFor({ type, ...props }: { type: string } & React.ComponentProps<typeof RubricPaper>) {
-  return isFinalRubric(type) ? <FinalRubricPaper {...props} /> : <RubricPaper {...props} />;
+function PaperFor({ form }: { form: ApiRubricForm }) {
+  const defense = form.defense;
+
+  return isFinalRubric(defense.defense_type) ? (
+    <FinalRubricPaper
+      course={defense.course}
+      projectTitle={defense.project_title ?? ""}
+      members={defense.members ?? []}
+      ratings={form.rubric.ratings}
+      comments={form.rubric.comments ?? { oral: "", documentation: "" }}
+      signature={form.signature}
+      panelistName={form.panelist}
+    />
+  ) : (
+    <RubricPaper
+      course={defense.course}
+      groupName={defense.group_name}
+      members={defense.members ?? []}
+      date={defense.defense_date}
+      ratings={form.rubric.ratings}
+      comments={form.comments ?? ""}
+      signature={form.signature}
+      panelistName={form.panelist}
+      signedDate={form.signed_at}
+    />
+  );
 }
 
 // One panelist's filled-in rubric, to read (never to change) and print: for the Dean and the group's adviser.
@@ -39,6 +63,8 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
         date: form.defense.defense_date,
         ratings: form.rubric.ratings,
         comments: form.comments ?? "",
+        finalComments: form.rubric.comments,
+        projectTitle: form.defense.project_title ?? "",
         panelistName: form.panelist,
         signature: form.signature,
         signedDate: form.signed_at,
@@ -81,20 +107,7 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
             </p>
           )}
           {!form && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
-          {form && (
-            <PaperFor
-              type={form.defense.defense_type}
-              course={form.defense.course}
-              groupName={form.defense.group_name}
-              members={form.defense.members ?? []}
-              date={form.defense.defense_date}
-              ratings={form.rubric.ratings}
-              comments={form.comments ?? ""}
-              signature={form.signature}
-              panelistName={form.panelist}
-              signedDate={form.signed_at}
-            />
-          )}
+          {form && <PaperFor form={form} />}
         </div>
       </div>
     </div>,

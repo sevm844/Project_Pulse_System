@@ -26,7 +26,7 @@ export type ApiEvaluation = {
   recommendation: (typeof DEFENSE_RECOMMENDATIONS)[number] | null;
   remarks: string | null;
   // The Proposal Defense rubric ratings (null for the other defenses).
-  rubric?: { version: number; ratings: Record<string, number>; total: number; max: number } | null;
+  rubric?: { version: number; ratings: Record<string, number>; total: number; max: number; comments?: { oral: string; documentation: string } } | null;
   evaluated_at: string | null;
 };
 
