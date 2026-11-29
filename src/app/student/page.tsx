@@ -174,7 +174,7 @@ export default function StudentDashboardPage() {
                 </p>
                 <h1 className={`mt-1 text-2xl font-semibold tracking-tight ${approvedTitle ? "text-white" : "text-white/60"}`}>{approvedTitle || NO_TITLE_YET}</h1>
                 <p className="mt-1 text-xs font-semibold text-white/75">
-                  {group.group_name} · {group.course} {group.section} · Adviser: {group.adviser?.name || "Not assigned"}
+                  {group.group_name} · {group.course} {group.section}
                 </p>
               </div>
 
@@ -191,6 +191,20 @@ export default function StudentDashboardPage() {
                 </div>
               </dl>
             </div>
+
+            {/* The group's advisers, in the order of the capstone: AppDev adviser first, then the Capstone and Technical advisers named after the Proposal Defense. */}
+            <dl className="grid gap-x-10 gap-y-3 border-t border-white/15 px-6 py-4 sm:grid-cols-3 sm:px-7">
+              {[
+                { label: "AppDev Adviser", name: group.adviser?.name, empty: "Not assigned yet" },
+                { label: "Capstone Adviser", name: group.capstone_adviser?.name, empty: group.proposal_passed ? "To be assigned by your AppDev adviser" : "Assigned after the Proposal Defense" },
+                { label: "Technical Adviser", name: group.technical_adviser?.name, empty: group.proposal_passed ? "To be assigned by your AppDev adviser" : "Assigned after the Proposal Defense" },
+              ].map((adviser) => (
+                <div key={adviser.label} className="min-w-0">
+                  <dt className="text-[11px] font-medium uppercase tracking-wide text-white/65">{adviser.label}</dt>
+                  <dd className={`mt-0.5 truncate text-sm ${adviser.name ? "font-semibold text-white" : "text-white/60"}`}>{adviser.name || adviser.empty}</dd>
+                </div>
+              ))}
+            </dl>
           </HeroCard>
 
           <TimelineStrip groupId={group.group_id} title="Your capstone timeline" moreHref="/student/project?tab=timeline" />

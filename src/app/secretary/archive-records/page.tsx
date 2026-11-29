@@ -7,6 +7,8 @@ import OutputList from "../../_components/records/OutputList";
 import { apiFetch } from "../../_lib/api";
 import { downloadCsv, fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
+import { focusId } from "../../_lib/focus";
+import { useFocusGroup } from "../../_lib/useFocusGroup";
 import { formatDate } from "../../_lib/requirements";
 
 export default function ArchiveRecordsPage() {
@@ -65,6 +67,9 @@ export default function ArchiveRecordsPage() {
 
   const visible = records.filter((record) => matchesSearch(record, query));
 
+  // A notice about one group (?group=5) opens its folder and scrolls to it.
+  useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));
+
   return (
     <SecretaryShell title="Archive Records" card>
       <div className="mx-auto max-w-4xl">
@@ -119,7 +124,7 @@ export default function ArchiveRecordsPage() {
             const open = openId === record.project_id;
 
             return (
-              <li key={record.project_id}>
+              <li key={record.project_id} id={focusId.group(record.group_id)}>
                 <button
                   type="button"
                   onClick={() => {

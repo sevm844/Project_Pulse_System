@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import GrammarianShell from "../_components/GrammarianShell";
 import ManuscriptHistory from "../../_components/manuscript/ManuscriptHistory";
 import { errorMessage } from "../../_lib/groups";
+import { focusId } from "../../_lib/focus";
+import { useFocusGroup } from "../../_lib/useFocusGroup";
 import { fetchGrammarianManuscripts, type GrammarianManuscript } from "../../_lib/manuscript";
 import { formatDateTime } from "../../_lib/requirements";
 
@@ -15,6 +17,9 @@ export default function GrammarianManuscriptsPage() {
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // A notice about one group (?group=5) opens it and scrolls to it.
+  useFocusGroup(groups !== null, (groups ?? []).map((g) => g.group_id), (groupId) => setOpenId(groups?.find((g) => g.group_id === groupId)?.project_id ?? null));
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +80,7 @@ export default function GrammarianManuscriptsPage() {
             const open = openId === group.project_id;
 
             return (
-              <li key={group.project_id} className="rounded-2xl border border-[#dfe8df] bg-white p-5">
+              <li key={group.project_id} id={focusId.group(group.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[#203028]">{group.group_name}</h3>

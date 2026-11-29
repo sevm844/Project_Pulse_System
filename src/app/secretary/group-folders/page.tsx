@@ -7,6 +7,8 @@ import OutputList from "../../_components/records/OutputList";
 import { apiFetch, downloadProjectDocuments } from "../../_lib/api";
 import { fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
+import { focusId } from "../../_lib/focus";
+import { useFocusGroup } from "../../_lib/useFocusGroup";
 
 export default function GroupFoldersPage() {
   const [records, setRecords] = useState<ApiFinalRecord[]>([]);
@@ -51,6 +53,9 @@ export default function GroupFoldersPage() {
 
   const visible = records.filter((record) => matchesSearch(record, query));
 
+  // A notice about one group (?group=5) opens its folder and scrolls to it.
+  useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));
+
   return (
     <SecretaryShell title="Group Folders" card>
       <div className="mx-auto max-w-4xl">
@@ -93,7 +98,7 @@ export default function GroupFoldersPage() {
             const open = openId === record.project_id;
 
             return (
-              <li key={record.project_id}>
+              <li key={record.project_id} id={focusId.group(record.group_id)}>
                 <button
                   type="button"
                   onClick={() => {

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
+import { focusId } from "../../_lib/focus";
+import { useFocusGroup } from "../../_lib/useFocusGroup";
 import GrammarianShell from "../_components/GrammarianShell";
 import CertificateList from "../../_components/certificates/CertificateList";
 import RemoveIconButton from "../../_components/RemoveIconButton";
@@ -30,6 +32,8 @@ export default function GrammarianCertificatesPage() {
   const [signatureError, setSignatureError] = useState("");
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
+  // A notice about one group (?group=5) scrolls to its row.
+  useFocusGroup(queue !== null, [...(queue?.waiting ?? []), ...(queue?.issued ?? []), ...(queue?.returned ?? [])].map((row) => row.group_id));
   const [downloadFor, setDownloadFor] = useState<DeskRow | null>(null);
   const [returning, setReturning] = useState<number | null>(null);
   const [remarks, setRemarks] = useState("");
@@ -161,7 +165,7 @@ export default function GrammarianCertificatesPage() {
               ) : (
                 <ul className="space-y-3">
                   {queue.waiting.map((row) => (
-                    <li key={row.referral_id} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
+                    <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#203028]">{row.group_name}</p>
@@ -230,7 +234,7 @@ export default function GrammarianCertificatesPage() {
               ) : (
                 <ul className="space-y-3">
                   {queue.issued.map((row) => (
-                    <li key={row.referral_id} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
+                    <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#203028]">
@@ -263,7 +267,7 @@ export default function GrammarianCertificatesPage() {
                 <h3 className="mb-3 text-base font-semibold text-[#203028]">Returned to the Dean ({queue.returned.length})</h3>
                 <ul className="space-y-3">
                   {queue.returned.map((row) => (
-                    <li key={row.referral_id} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
+                    <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <p className="text-sm font-semibold text-[#203028]">
                         {row.group_name} <span className="font-normal text-[#59645d]">&middot; version {row.version_no}</span>
                         <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-red-700">Did not pass</span>

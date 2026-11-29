@@ -16,6 +16,7 @@ import {
   type MessagingWindowInfo,
 } from "../_lib/messages";
 import { announceNotificationsChanged } from "../_lib/notifications";
+import { focusId, readFocus, scrollToFocus } from "../_lib/focus";
 
 type Props = {
   subtitle?: string;
@@ -51,6 +52,7 @@ export default function RoleMessagesPage({
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const lastSeenId = useRef(0);
+  const wantedChat = useRef<number | null>(null); // null = not read yet
 
   const selected = conversations.find((c) => c.conversation_id === selectedId) ?? null;
   const canSend = !windowInfo || windowInfo.open;
@@ -64,7 +66,13 @@ export default function RoleMessagesPage({
           setConversations(items);
           setWindowInfo(list.window);
           setError("");
+          // A notice about a chat (?conversation=3) opens that chat, once; after that the person's own choice stays.
+          const wanted = wantedChat.current === null ? readFocus().conversation ?? 0 : 0;
+          wantedChat.current = 0;
+          const wantedHere = wanted && items.some((c) => c.conversation_id === wanted) ? wanted : null;
+          if (wantedHere) scrollToFocus(focusId.conversation(wantedHere));
           setSelectedId((current) => {
+            if (wantedHere) return wantedHere;
             if (current && items.some((c) => c.conversation_id === current)) return current;
             return items[0]?.conversation_id ?? null;
           });
@@ -407,6 +415,7 @@ function ConversationRow({
   return (
     <button
       type="button"
+      id={focusId.conversation(conversation.conversation_id)}
       onClick={onSelect}
       className={`mb-1 w-full rounded-2xl px-4 py-3 text-left transition ${
         selected ? "bg-[#f2f5f3]" : "hover:bg-[#f8faf7]"

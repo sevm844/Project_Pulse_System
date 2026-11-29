@@ -91,7 +91,11 @@ export default function StudentAssignments({
 
   // A notice about a consultation form (?form=5) opens the Consultation tab.
   useEffect(() => {
-    if (readFocus().form) queueMicrotask(() => setShowConsultation(true));
+    const wanted = readFocus();
+
+    if (wanted.form) queueMicrotask(() => setShowConsultation(true));
+    // A notice about a form on the shelf (?sharedform=5) opens the Forms tab (FormsShelf scrolls to the row).
+    else if (wanted.sharedform) queueMicrotask(() => setShowForms(true));
   }, []);
 
   // A notice may name one assignment (?requirement=5): show the tab it is in, open it and scroll to it, once.

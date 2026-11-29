@@ -8,8 +8,10 @@ import { errorMessage } from "../../_lib/groups";
 import type { ApiTimelineEvent } from "../../_lib/health";
 
 // The capstone timeline of one group on a single horizontal line, for the top of a student's dashboard (the user's decision, 2026-11-24: the system is about the
-// timeline of the capstone). It shows the last things done, a "Today" marker, and what is coming. Same data as the full timeline (GET /groups/{id}/timeline).
+// timeline of the capstone). It shows up to six tasks, a "Today" marker between them: what is still to do moves up as tasks are finished. Same data as the full timeline (GET /groups/{id}/timeline).
 const KIND: Record<ApiTimelineEvent["kind"], string> = { milestone: "Milestone", assignment: "Assignment", defense: "Defense" };
+
+const MAX_SHOWN = 6;
 
 function todayKey() {
   const now = new Date();
@@ -44,12 +46,17 @@ export default function TimelineStrip({ groupId, title = "Capstone timeline", mo
     };
   }, [groupId]);
 
+  // Six tasks at most, and the line moves on by itself (the user's idea, 2026-12): the next six tasks that are NOT done yet (late ones first, then the coming ones) fill the line;
+  // when one is finished it leaves and the next task takes its place. When fewer than six are waiting, the latest finished tasks fill the rest so the line is never bare.
   const items = useMemo(() => {
     const today = todayKey();
-    const dated = (events ?? []).filter((event) => event.date).sort((a, b) => (a.date as string).localeCompare(b.date as string));
-    const isAhead = (event: ApiTimelineEvent) => (event.date as string) > today || ((event.date as string) === today && event.state !== "done");
-    const before = dated.filter((event) => !isAhead(event)).slice(-2);
-    const after = dated.filter(isAhead).slice(0, 6);
+    const byDate = (a: ApiTimelineEvent, b: ApiTimelineEvent) => (a.date as string).localeCompare(b.date as string);
+    const dated = (events ?? []).filter((event) => event.date).sort(byDate);
+    const waiting = dated.filter((event) => event.state !== "done").slice(0, MAX_SHOWN);
+    const finished = dated.filter((event) => event.state === "done" && (event.date as string) <= today).slice(-(MAX_SHOWN - waiting.length));
+    const isAhead = (event: ApiTimelineEvent) => (event.date as string) > today || (event.date as string) === today;
+    const before = [...finished, ...waiting.filter((event) => !isAhead(event))].sort(byDate);
+    const after = waiting.filter(isAhead);
 
     return { before, after };
   }, [events]);

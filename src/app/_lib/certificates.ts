@@ -44,6 +44,7 @@ export type TemplateResponse = { version_no: number; content: CertificateTemplat
 export type DeskRow = {
   referral_id: number;
   project_id: number;
+  group_id: number;
   group_name: string;
   course: string;
   section: string;
@@ -67,6 +68,7 @@ export type ReferralCandidate = { project_id: number; group_name: string; course
 export type Referral = {
   referral_id: number;
   project_id: number;
+  group_id: number;
   group_name: string;
   course: string;
   section: string;

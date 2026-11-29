@@ -1,7 +1,7 @@
 // A notice opens the exact thing it is about, not just the page: the backend adds it to the link (`Notifier::send(..., focus: ['requirement' => 5, 'group' => 2])`
 // gives /adviser/requirements?requirement=5&group=2). The page reads it here, opens that row and scrolls to it.
 
-export type Focus = { requirement?: number; group?: number; defense?: number; form?: number };
+export type Focus = { requirement?: number; group?: number; defense?: number; form?: number; sharedform?: number; conversation?: number };
 
 function whole(value: string | null) {
   const number = Number(value);
@@ -15,7 +15,7 @@ export function readFocus(): Focus {
 
   const params = new URLSearchParams(window.location.search);
 
-  return { requirement: whole(params.get("requirement")), group: whole(params.get("group")), defense: whole(params.get("defense")), form: whole(params.get("form")) };
+  return { requirement: whole(params.get("requirement")), group: whole(params.get("group")), defense: whole(params.get("defense")), form: whole(params.get("form")), sharedform: whole(params.get("sharedform")), conversation: whole(params.get("conversation")) };
 }
 
 // Waits (a short while) for the element to be drawn, scrolls it to the middle and marks it for a moment so the eye finds it.
@@ -44,4 +44,6 @@ export const focusId = {
   group: (id: number) => `focus-group-${id}`,
   defense: (id: number) => `focus-defense-${id}`,
   form: (id: number) => `focus-form-${id}`,
+  sharedform: (id: number) => `focus-sharedform-${id}`,
+  conversation: (id: number) => `focus-conversation-${id}`,
 };

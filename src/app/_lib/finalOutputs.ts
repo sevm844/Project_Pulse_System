@@ -26,6 +26,7 @@ export type ApiFinalOutput = {
 
 export type ApiFinalRecord = {
   project_id: number;
+  group_id: number;
   group_name: string;
   course: string;
   section: string;

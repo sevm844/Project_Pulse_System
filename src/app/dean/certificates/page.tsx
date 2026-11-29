@@ -9,6 +9,8 @@ import ManuscriptView from "../../_components/manuscript/ManuscriptView";
 import { fetchManuscriptVersion } from "../../_lib/manuscript";
 import { fetchReferralCandidates, fetchReferrals, sendToGrammarian, type Referral, type ReferralCandidate } from "../../_lib/certificates";
 import { errorMessage } from "../../_lib/groups";
+import { focusId } from "../../_lib/focus";
+import { useFocusGroup } from "../../_lib/useFocusGroup";
 import { formatDateTime } from "../../_lib/requirements";
 
 // The Dean sends a group's final manuscript to the Grammarian here, and receives the certificate of every group that passes.
@@ -16,6 +18,8 @@ import { formatDateTime } from "../../_lib/requirements";
 export default function DeanCertificatesPage() {
   const [candidates, setCandidates] = useState<ReferralCandidate[] | null>(null);
   const [referrals, setReferrals] = useState<Referral[] | null>(null);
+  // A notice about one group (?group=5) scrolls to its row.
+  useFocusGroup(referrals !== null, (referrals ?? []).map((r) => r.group_id));
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [projectId, setProjectId] = useState<number | "">("");
@@ -185,7 +189,7 @@ export default function DeanCertificatesPage() {
               const [text, style] = chip(r);
 
               return (
-                <li key={r.referral_id} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
+                <li key={r.referral_id} id={focusId.group(r.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#203028]">

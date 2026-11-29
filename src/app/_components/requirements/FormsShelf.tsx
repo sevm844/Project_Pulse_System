@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { createPortal } from "react-dom";
 import { apiFetch, downloadSharedForm, previewSharedForm } from "../../_lib/api";
 import { createGroupDocument } from "../../_lib/groupDocuments";
@@ -77,6 +78,18 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
   useEffect(() => {
     queueMicrotask(() => void load());
   }, [load]);
+
+  // A notice about one form (?sharedform=5) scrolls to its row and marks it, once the list is drawn.
+  const focused = useRef(false);
+
+  useEffect(() => {
+    if (forms === null || focused.current) return;
+    focused.current = true;
+
+    const wanted = readFocus().sharedform;
+
+    if (wanted && forms.some((form) => form.form_id === wanted)) scrollToFocus(focusId.sharedform(wanted));
+  }, [forms]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -258,7 +271,7 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
       {forms !== null && forms.length > 0 && (
         <ul className="mt-6 divide-y divide-[#edf2ec] rounded-xl border border-[#edf2ec]">
           {forms.map((form) => (
-            <li key={form.form_id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <li key={form.form_id} id={focusId.sharedform(form.form_id)} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0 sm:flex-1">
                 <p className="truncate text-sm font-semibold text-[#203028]">{form.title}</p>
                 {form.note && <p className="mt-0.5 text-xs text-[#4d5751]">{form.note}</p>}
