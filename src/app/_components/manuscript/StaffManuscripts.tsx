@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { describeLastActive } from "./ManuscriptActivity";
 import ManuscriptHistory from "./ManuscriptHistory";
+import SimilarityReports from "./SimilarityReports";
 import RowToggle from "../RowToggle";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage } from "../../_lib/groups";
@@ -208,7 +209,9 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
               </button>
 
               {open && (
-                <div className="border-t border-[#edf2ec] bg-[#fbfdfb] p-5">
+                <div className="space-y-4 border-t border-[#edf2ec] bg-[#fbfdfb] p-5">
+                  {/* The Dean checks the latest manuscript in Turnitin and uploads the report here, next to the versions it is about. */}
+                  {role === "Dean" && <SimilarityReports projectId={group.project_id} canUpload reloadKey={reloadKey} />}
                   <ManuscriptHistory
                     projectId={group.project_id}
                     canReview={role !== "Panelist"}
