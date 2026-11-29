@@ -13,7 +13,6 @@ import TimelineStrip from "../../../_components/health/TimelineStrip";
 import CertificateList from "../../../_components/certificates/CertificateList";
 import GroupAdvisers from "../../../_components/groups/GroupAdvisers";
 import MonitoringForm from "../../../_components/groups/MonitoringForm";
-import ManuscriptHistory from "../../../_components/manuscript/ManuscriptHistory";
 import { ProgressTracker } from "../../../_components/progress/ProgressViews";
 import { useProgress } from "../../../_components/progress/useProgress";
 import { apiFetch } from "../../../_lib/api";
@@ -45,7 +44,6 @@ export default function DeanProjectProfilePage() {
   const [notice, setNotice] = useState("");
   const overall = useProgress().items.find((item) => String(item.group_id) === id);
   // The manuscript is the Dean's subject from the Alpha stage: it opens once the group has passed its Proposal Defense.
-  const manuscriptOpen = overall?.phases.find((phase) => phase.key === "proposal-defense")?.state === "done";
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<ApiGroupMember | null>(null);
   const [removeError, setRemoveError] = useState("");
@@ -218,24 +216,6 @@ export default function DeanProjectProfilePage() {
             <GroupTimeline groupId={group.group_id} />
           </div>
         </Card>
-
-        {group.project && (
-          <Card className="p-5">
-            <h3 className="text-lg font-semibold text-[#203028]">Manuscript</h3>
-            {manuscriptOpen ? (
-              <>
-                <p className="mt-1 text-sm text-[#7b877f]">Each version the group submitted, with who saved it and when. Drafts stay private until submitted.</p>
-                <div className="mt-4 space-y-4">
-                  <ManuscriptHistory projectId={group.project.project_id} canReview showActivity plainDownload group={group} />
-                </div>
-              </>
-            ) : (
-              <p className="mt-1 text-sm leading-6 text-[#7b877f]">
-                The manuscript is your subject from the Alpha stage. You will see it here once the group passes its Proposal Defense. The similarity report is on the Manuscripts page. Until then the progress above shows where the group stands.
-              </p>
-            )}
-          </Card>
-        )}
 
         {group.project && (
           <Card className="p-5">
