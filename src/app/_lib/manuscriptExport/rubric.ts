@@ -22,7 +22,7 @@ export type RubricPdfData = {
   signedDate: string | null;
 };
 
-const SIGN_H = 40; // room above the signature line, in points
+const SIGN_H = 64; // room above the signature line, in points
 const LOGO_URL = "/certificate/ub-rpo-logo.png";
 const LOGO_RATIO = 1231 / 2671;
 
@@ -39,7 +39,7 @@ async function dataUrl(url: string): Promise<string> {
 
 async function signatureSize(signature: string): Promise<{ w: number; h: number }> {
   const bitmap = await createImageBitmap(await (await fetch(signature)).blob());
-  const scale = Math.min(1, 165 / bitmap.width, SIGN_H / bitmap.height);
+  const scale = Math.min(1, 230 / bitmap.width, SIGN_H / bitmap.height);
   const size = { w: Math.round(bitmap.width * scale), h: Math.round(bitmap.height * scale) };
   bitmap.close();
 
@@ -113,10 +113,10 @@ export async function buildRubricPdf(data: RubricPdfData): Promise<Blob> {
         columns: [
           { text: "Panelist's Signature:", width: "auto", margin: [0, SIGN_H - 11, 6, 0] },
           {
-            width: 175,
+            width: 215,
             stack: [
               sign ? { image: data.signature, width: sign.w, height: sign.h, margin: [4, SIGN_H - sign.h, 0, 0] } : { text: " ", margin: [0, SIGN_H - 10, 0, 0] },
-              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 175, y2: 0, lineWidth: 0.6 }] },
+              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 215, y2: 0, lineWidth: 0.6 }] },
             ],
           },
           { text: "", width: "*" },
@@ -189,7 +189,7 @@ export async function buildFinalRubricPdf(data: RubricPdfData): Promise<Blob> {
       {
         stack: [
           sign ? { image: data.signature, width: sign.w, height: sign.h, margin: [4, SIGN_H - sign.h, 0, 0] } : { text: " ", margin: [0, SIGN_H - 10, 0, 0] },
-          { canvas: [{ type: "line", x1: 0, y1: 0, x2: 175, y2: 0, lineWidth: 0.6 }] },
+          { canvas: [{ type: "line", x1: 0, y1: 0, x2: 240, y2: 0, lineWidth: 0.6 }] },
           { text: "Panelist's Signature", margin: [0, 2, 0, 0] },
         ],
         margin: [4, 6, 0, 0],

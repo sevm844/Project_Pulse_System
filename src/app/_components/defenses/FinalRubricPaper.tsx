@@ -238,10 +238,10 @@ function Sheet({
 
       {/* As on the paper form: a line to sign on with "Panelist's Signature" under it; the signature picture sits on the line. */}
       <footer className="mt-12 text-[13px]">
-        <span className="relative block h-10 w-[240px] border-b border-[#333]">
+        <span className="relative block h-20 w-[300px] border-b border-[#333]">
           {signature && (
             // eslint-disable-next-line @next/next/no-img-element -- a small picture the panelist uploaded (PNG, JPEG or WebP, checked by the server)
-            <img src={signature} alt={`Signature of ${panelistName}`} className="absolute bottom-0.5 left-2 max-h-9 max-w-[220px] object-contain" />
+            <img src={signature} alt={`Signature of ${panelistName}`} className="absolute bottom-0.5 left-2 max-h-[76px] max-w-[284px] object-contain" />
           )}
         </span>
         <span className="mt-0.5 block">Panelist&apos;s Signature</span>

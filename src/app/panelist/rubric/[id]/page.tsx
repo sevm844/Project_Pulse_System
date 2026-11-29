@@ -223,6 +223,10 @@ export default function PanelistRubricPage() {
                 )}
                 {!signature && <span className="text-xs text-[#9aa59e]">No signature yet: the form will print with a blank line to sign by hand.</span>}
               </div>
+              {signature && (
+                // eslint-disable-next-line @next/next/no-img-element -- the panelist's own signature picture (PNG, checked by the server)
+                <img src={signature} alt="Your signature" className="mt-3 max-h-28 max-w-full rounded-lg border border-[#dfe8df] bg-white p-2 object-contain" />
+              )}
             </DashboardCard>
 
             <div className="sticky bottom-0 z-20 rounded-2xl border border-[#dfe8df] bg-white/95 px-5 py-4 shadow-[0_-8px_30px_rgba(31,42,36,0.08)] backdrop-blur">

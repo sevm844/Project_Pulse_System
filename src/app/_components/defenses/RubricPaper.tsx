@@ -158,10 +158,10 @@ export default function RubricPaper({
       <footer className="mt-14 flex flex-wrap items-end justify-between gap-x-10 gap-y-8 text-[13px]">
         <div className="flex items-end gap-2">
           <span>Panelist&apos;s Signature:</span>
-          <span className="relative inline-block h-6 w-[220px] border-b border-[#333]">
+          <span className="relative inline-block h-6 w-[280px] border-b border-[#333]">
             {signature && (
               // eslint-disable-next-line @next/next/no-img-element -- a small picture the panelist uploaded (PNG, JPEG or WebP, checked by the server)
-              <img src={signature} alt={`Signature of ${panelistName}`} className="absolute bottom-0.5 left-2 max-h-12 max-w-[200px] object-contain" />
+              <img src={signature} alt={`Signature of ${panelistName}`} className="absolute bottom-0.5 left-2 max-h-[76px] max-w-[264px] object-contain" />
             )}
           </span>
         </div>

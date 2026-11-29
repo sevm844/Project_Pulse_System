@@ -162,17 +162,63 @@ export const todayInput = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-// A signature picture, shrunk (keeping any transparency) so it stays small. PNG keeps the see-through background.
+// A signature picture made BIG and clear: a photo or scan of a signature has a lot of empty paper around the ink, which makes it tiny on a form,
+// so the white background is made see-through and the picture is cropped to the ink itself (a small margin kept), then shrunk to fit 600 x 240
+// (PNG keeps the see-through background).
 export async function signatureDataUrl(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 600 / bitmap.width, 240 / bitmap.height);
+  const full = document.createElement("canvas");
+  const first = Math.min(1, 2400 / bitmap.width, 1200 / bitmap.height);
+  full.width = Math.max(1, Math.round(bitmap.width * first));
+  full.height = Math.max(1, Math.round(bitmap.height * first));
+  const fullContext = full.getContext("2d", { willReadFrequently: true });
+  if (!fullContext) throw new Error("This browser cannot prepare the picture.");
+  fullContext.drawImage(bitmap, 0, 0, full.width, full.height);
+  bitmap.close();
+
+  // White (or almost white) paper becomes see-through; find where the ink is.
+  const pixels = fullContext.getImageData(0, 0, full.width, full.height);
+  const data = pixels.data;
+  let minX = full.width;
+  let minY = full.height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < full.height; y++) {
+    for (let x = 0; x < full.width; x++) {
+      const i = (y * full.width + x) * 4;
+      const paper = data[i + 3] < 25 || (data[i] > 232 && data[i + 1] > 232 && data[i + 2] > 232);
+      if (paper) {
+        data[i + 3] = 0;
+      } else {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  fullContext.putImageData(pixels, 0, 0);
+
+  // Nothing found (an all-white picture): keep the whole picture as it is.
+  if (maxX < 0) {
+    minX = 0;
+    minY = 0;
+    maxX = full.width - 1;
+    maxY = full.height - 1;
+  }
+  const pad = 6;
+  const sx = Math.max(0, minX - pad);
+  const sy = Math.max(0, minY - pad);
+  const sw = Math.min(full.width - sx, maxX - minX + 1 + pad * 2);
+  const sh = Math.min(full.height - sy, maxY - minY + 1 + pad * 2);
+
+  const scale = Math.min(1, 600 / sw, 240 / sh);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.width = Math.max(1, Math.round(sw * scale));
+  canvas.height = Math.max(1, Math.round(sh * scale));
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser cannot prepare the picture.");
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  context.drawImage(full, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
 
   return canvas.toDataURL("image/png");
 }
