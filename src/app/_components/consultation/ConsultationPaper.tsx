@@ -11,13 +11,15 @@ export const FORM_CODE = "F-ACAD-08";
 export const FORM_REVISION = "Revision No.: 2";
 export const FORM_ISSUE = "Issue Date: September 19, 2019";
 export const FORM_REVISION_DATE = "Revision Date: September 12, 2019";
+// The paper has room for seven lines; the screen and the printed form show at least four boxes (empty ones are only there to look like the paper), so the form always fits one page.
 export const FORM_ROWS = 7;
+export const FORM_MIN_ROWS = 4;
 
 // "1st Semester" -> "1st", so the line reads "AY 2026-2027, 1st Semester" like the paper's blanks.
 const semesterWord = (semester: string) => semester.replace(/\s*semester$/i, "");
 
 export default function ConsultationPaper({ form }: { form: ConsultationForm }) {
-  const blanks = Math.max(0, FORM_ROWS - form.rows.length);
+  const blanks = Math.max(0, FORM_MIN_ROWS - form.rows.length);
 
   return (
     <article aria-label={`Consultation form ${form.form_no}`} className="mx-auto w-full max-w-[816px] overflow-x-auto rounded border border-[#dfe8df] bg-white px-5 py-6 text-[#111] shadow-sm sm:px-10 sm:py-9">

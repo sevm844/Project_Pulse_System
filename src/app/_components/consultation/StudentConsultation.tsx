@@ -8,6 +8,8 @@ import {
   deleteConsultationRow,
   fetchMyConsultation,
   formTerm,
+  MATTER_MAX,
+  REMARKS_MAX,
   sendConsultationForm,
   startAnotherConsultationForm,
   takeBackConsultationForm,
@@ -296,11 +298,17 @@ function LineEditor({
       </div>
       <label className="block text-xs font-semibold text-[#59645d]">
         Matter(s) consulted / Action taken
-        <textarea value={matter} maxLength={1000} rows={3} onChange={(event) => setMatter(event.target.value)} className={field} />
+        <textarea value={matter} maxLength={MATTER_MAX} rows={3} onChange={(event) => setMatter(event.target.value)} className={field} />
+        <span className="mt-0.5 block text-right text-[11px] font-normal text-[#9aa59e]">
+          {matter.length} / {MATTER_MAX}
+        </span>
       </label>
       <label className="block text-xs font-semibold text-[#59645d]">
         Remarks (optional)
-        <input value={remarks} maxLength={1000} onChange={(event) => setRemarks(event.target.value)} className={field} />
+        <input value={remarks} maxLength={REMARKS_MAX} onChange={(event) => setRemarks(event.target.value)} className={field} />
+        <span className="mt-0.5 block text-right text-[11px] font-normal text-[#9aa59e]">
+          {remarks.length} / {REMARKS_MAX}
+        </span>
       </label>
       {error && (
         <p role="alert" className="text-xs font-semibold text-[#b42318]">

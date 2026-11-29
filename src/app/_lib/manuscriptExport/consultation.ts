@@ -12,10 +12,37 @@ const REVISION = ["Revision No.: 2", "Issue Date: September 19, 2019", "Revision
 const TITLE = "Students’ Consultation with Teachers Individual Report";
 const LOGO_URL = "/certificate/ub-ovpaa-logo.png";
 const LOGO_RATIO = 107 / 245;
-const ROWS = 7;
+// Empty boxes below the lines (only to look like the paper) and the room the table may take on the one page, in points.
+const MIN_ROWS = 4;
+const TABLE_BUDGET = 335;
+// Column widths in points (the page is 504 wide): date, names, course/year, matter, remarks (the rest).
+const COLS = [52, 90, 46, 182];
 const HEADINGS = ["Date", "Names", "Course/\nYear", "Matter(s) consulted/\nAction Taken", "Remarks"];
 
 const semesterWord = (semester: string) => semester.replace(/\s*semester$/i, "");
+
+// The text size that keeps the whole form on ONE page: the longer the students wrote, the smaller (never below 7 points). Estimated from the text, because a
+// table that runs onto a second page would take the signatures with it.
+export function fitFontSize(form: ConsultationForm): number {
+  const sizes = [9, 8.5, 8, 7.5, 7];
+
+  for (const size of sizes) {
+    const lineHeight = size * 1.25;
+    const perLine = (width: number) => Math.max(8, Math.floor((width - 6) / (size * 0.5)));
+    let height = 0;
+
+    for (const row of form.rows) {
+      const names = row.names.split("\n").reduce((sum, name) => sum + Math.max(1, Math.ceil(name.length / perLine(COLS[1]))), 0);
+      const lines = Math.max(names, Math.ceil(row.matter.length / perLine(COLS[3])), Math.ceil((row.remarks ?? "").length / perLine(134)), 1);
+      height += lines * lineHeight + 6;
+    }
+    height += Math.max(0, MIN_ROWS - form.rows.length) * (lineHeight + 14);
+
+    if (height <= TABLE_BUDGET) return size;
+  }
+
+  return sizes[sizes.length - 1];
+}
 
 async function dataUrl(url: string): Promise<string> {
   const blob = await (await fetch(url)).blob();
@@ -43,8 +70,9 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
   const faculty = form.adviser_signature ? await pictureSize(form.adviser_signature, 170, 52) : null;
   const chair = form.dean_signature ? await pictureSize(form.dean_signature, 170, 52) : null;
 
-  const cell = (text: string, extra: object = {}) => ({ text, fontSize: 9, margin: [3, 2, 3, 2], ...extra });
-  const head = HEADINGS.map((h) => cell(h, { alignment: "center", fontSize: 9.5 }));
+  const fontSize = fitFontSize(form);
+  const cell = (text: string, extra: object = {}) => ({ text, fontSize, margin: [3, 2, 3, 2], ...extra });
+  const head = HEADINGS.map((h) => cell(h, { alignment: "center", fontSize: Math.min(fontSize, 8.5) }));
   const body: unknown[][] = form.rows.map((r) => [
     cell(formatDate(r.consult_date)),
     cell(r.names),
@@ -52,7 +80,7 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
     cell(r.matter),
     cell(r.remarks ?? ""),
   ]);
-  for (let i = body.length; i < ROWS; i++) body.push([cell(" ", { margin: [3, 8, 3, 8] }), cell(" "), cell(" "), cell(" "), cell(" ")]);
+  for (let i = body.length; i < MIN_ROWS; i++) body.push([cell(" ", { margin: [3, 7, 3, 7] }), cell(" "), cell(" "), cell(" "), cell(" ")]);
 
   const signBlock = (picture: string | null, size: { w: number; h: number } | null, date: string | null, width: number) => ({
     width,
@@ -72,7 +100,7 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
       {
         columns: [
           { text: CODE, width: "*", margin: [0, 6, 0, 0] },
-          { image: logo, width: 165, height: Math.round(165 * LOGO_RATIO), alignment: "right" },
+          { image: logo, width: 150, height: Math.round(150 * LOGO_RATIO), alignment: "right" },
         ],
       },
       { text: TITLE, bold: true, alignment: "center", fontSize: 11.5, margin: [0, 22, 0, 6] },
@@ -81,7 +109,7 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
       { text: `AY ${form.school_year}, ${semesterWord(form.semester)} Semester`, bold: true, alignment: "center", margin: [0, 3, 0, 14] },
       { text: [{ text: "Name of Faculty: " }, { text: form.faculty ?? "", decoration: "underline", bold: true }], margin: [8, 0, 0, 8] },
       {
-        table: { headerRows: 1, widths: [58, 118, 42, 132, "*"], body: [head, ...body] },
+        table: { headerRows: 1, widths: [...COLS, "*"], body: [head, ...body] },
         layout: { hLineWidth: (): number => 0.6, vLineWidth: (): number => 0.6, hLineColor: (): string => "#222", vLineColor: (): string => "#222" },
       },
       { text: "(Request for extra form if necessary)", fontSize: 9.5, margin: [4, 3, 0, 0] },
@@ -98,16 +126,16 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
               { text: "Noted:", margin: [0, 0, 0, 0] },
               signBlock(form.dean_signature ?? null, chair, form.dean_signed_at, 190),
               { text: "Department Chairperson", alignment: "center", margin: [0, 2, 0, 0] },
-              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 190, y2: 0, lineWidth: 0.6 }], margin: [0, 34, 0, 0] },
+              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 190, y2: 0, lineWidth: 0.6 }], margin: [0, 20, 0, 0] },
               { text: "Dean/Director", alignment: "center", margin: [0, 2, 0, 0] },
             ],
           },
         ],
-        margin: [8, 26, 0, 0],
+        margin: [8, 18, 0, 0],
       },
       {
         columns: REVISION.map((text) => ({ text, width: "*", fontSize: 9.5 })),
-        margin: [0, 34, 0, 0],
+        margin: [0, 14, 0, 0],
       },
     ],
   };
@@ -124,14 +152,15 @@ export async function buildConsultationDocx(form: ConsultationForm): Promise<Blo
     new d.Paragraph({ alignment: extra.align, spacing: { before: extra.before, after: extra.after }, children });
   const cell = (children: InstanceType<typeof d.Paragraph>[], width: number) =>
     new d.TableCell({ width: { size: width, type: d.WidthType.DXA }, margins: { top: 50, bottom: 50, left: 70, right: 70 }, children });
-  const lines = (text: string, size = 18) => (text || " ").split("\n").map((line) => para([run(line, false, size)]));
+  const wordSize = Math.round(fitFontSize(form) * 2);
+  const lines = (text: string, size = wordSize) => (text || " ").split("\n").map((line) => para([run(line, false, size)]));
 
   const widths = [1250, 2300, 900, 2700, 2210];
   const head = new d.TableRow({ tableHeader: true, children: HEADINGS.map((h, i) => cell(h.split("\n").map((line) => para([run(line, false, 19)], { align: d.AlignmentType.CENTER })), widths[i])) });
   const rows = form.rows.map(
     (r) => new d.TableRow({ children: [cell(lines(formatDate(r.consult_date)), widths[0]), cell(lines(r.names), widths[1]), cell(lines(r.course_year ?? ""), widths[2]), cell(lines(r.matter), widths[3]), cell(lines(r.remarks ?? ""), widths[4])] }),
   );
-  for (let i = rows.length; i < ROWS; i++) {
+  for (let i = rows.length; i < MIN_ROWS; i++) {
     rows.push(new d.TableRow({ height: { value: 420, rule: d.HeightRule.ATLEAST }, children: widths.map((w) => cell([para([run(" ")])], w)) }));
   }
 

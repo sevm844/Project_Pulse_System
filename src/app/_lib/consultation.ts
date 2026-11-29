@@ -69,6 +69,10 @@ export type ConsultationGroup = {
   adviser: string | null;
 };
 
+// The text of one line is kept short so the whole form always fits on one page (the server enforces the same numbers).
+export const MATTER_MAX = 200;
+export const REMARKS_MAX = 100;
+
 export type ConsultationRowInput = { consult_date: string; member_ids: number[]; matter: string; remarks: string };
 
 export const consultationStatusClass: Record<ConsultationStatus, string> = {
