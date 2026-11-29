@@ -71,7 +71,7 @@ export default function EmailCheckPage() {
 
   return (
     <DeanShell title="Email Check">
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="space-y-5">
         {error && (
           <p role="alert" className="text-sm text-[#b42318]">
             {error}
