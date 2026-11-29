@@ -5,6 +5,7 @@ import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
 import { apiFetch } from "../../../_lib/api";
 import { errorMessage } from "../../../_lib/groups";
+import { formatDateTime } from "../../../_lib/requirements";
 
 type EmailStatus = {
   smtp_host?: string | null;
@@ -17,6 +18,7 @@ type EmailStatus = {
   site_url: string;
   problems: string[];
   warnings?: string[];
+  recent?: { to: string; subject: string | null; status: "Accepted" | "Failed"; detail: string | null; at: string }[];
 };
 
 // The Dean checks that the system really sends emails (defense and assignment notices, password links, account invitations).
@@ -25,6 +27,9 @@ export default function EmailCheckPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [to, setTo] = useState("");
+  const [connection, setConnection] = useState<{ ok: boolean; text: string } | null>(null);
+  const [checking, setChecking] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -44,13 +49,29 @@ export default function EmailCheckPage() {
     setResult(null);
 
     try {
-      const answer = await apiFetch<{ sent: boolean; message: string }>("/email-check/test", { method: "POST" });
+      const answer = await apiFetch<{ sent: boolean; message: string }>("/email-check/test", { method: "POST", body: JSON.stringify(to.trim() ? { to: to.trim() } : {}) });
       setResult({ ok: answer.sent, text: answer.message });
     } catch (err) {
       setResult({ ok: false, text: errorMessage(err, "The test email could not be sent.") });
     }
 
     setBusy(false);
+    void load();
+  }
+
+  // Logs in to the mail server without sending anything.
+  async function checkConnection() {
+    setChecking(true);
+    setConnection(null);
+
+    try {
+      const answer = await apiFetch<{ ok: boolean; message: string }>("/email-check/connection", { method: "POST" });
+      setConnection({ ok: answer.ok, text: answer.message });
+    } catch (err) {
+      setConnection({ ok: false, text: errorMessage(err, "The connection check could not run.") });
+    }
+
+    setChecking(false);
   }
 
   const healthy = status && status.delivers && status.problems.length === 0;
@@ -129,10 +150,21 @@ export default function EmailCheckPage() {
             </Card>
 
             <Card className="p-6">
-              <p className="text-lg font-semibold text-[#203028]">Send yourself a test email</p>
+              <p className="text-lg font-semibold text-[#203028]">Send a test email</p>
               <p className="mt-2 text-sm leading-6 text-[#59645d]">
-                We send one short message to your own email address. If it arrives, students, advisers and panelists will receive their notices too. Check the spam folder if you do not see it.
+                We send one short message. Leave the box empty to send it to your own address, or type another address (for example the one that did not receive a password link). If it arrives, students, advisers and panelists will receive their notices too.
               </p>
+
+              <label className="mt-4 block text-xs font-semibold text-[#59645d]">
+                Send it to (optional)
+                <input
+                  type="email"
+                  value={to}
+                  onChange={(event) => setTo(event.target.value)}
+                  placeholder="your own address"
+                  className="mt-1 w-full rounded-lg border border-[#cfd9d1] px-3 py-2 text-sm font-normal outline-none focus:border-[#4ac214]"
+                />
+              </label>
 
               <button
                 type="button"
@@ -140,7 +172,7 @@ export default function EmailCheckPage() {
                 disabled={busy}
                 className="mt-5 rounded-lg bg-[#123f2b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0f3324] disabled:opacity-50"
               >
-                {busy ? "Sending..." : "Send me a test email"}
+                {busy ? "Sending..." : to.trim() ? "Send the test email" : "Send me a test email"}
               </button>
 
               {result && (
@@ -148,8 +180,55 @@ export default function EmailCheckPage() {
                   {result.text}
                 </p>
               )}
+
+              <div className="mt-6 border-t border-[#edf2ec] pt-5">
+                <p className="text-sm font-semibold text-[#203028]">Check the connection to the mail server</p>
+                <p className="mt-1 text-xs leading-5 text-[#7b877f]">Logs in to the mail server and sends nothing. It tells you at once if the account or the key is wrong.</p>
+                <button
+                  type="button"
+                  onClick={() => void checkConnection()}
+                  disabled={checking}
+                  className="mt-3 rounded-lg border border-[#dfe8df] bg-white px-4 py-2 text-xs font-semibold text-[#203028] hover:bg-[#f3f7f1] disabled:opacity-50"
+                >
+                  {checking ? "Checking..." : "Check the connection"}
+                </button>
+                {connection && (
+                  <p role="status" className={`mt-3 text-sm leading-6 ${connection.ok ? "text-[#1d6b34]" : "text-[#b42318]"}`}>
+                    {connection.text}
+                  </p>
+                )}
+              </div>
             </Card>
           </div>
+        )}
+
+        {status && (
+          <Card className="p-6">
+            <p className="text-lg font-semibold text-[#203028]">The last e-mails the server handled</p>
+            <p className="mt-1 text-sm leading-6 text-[#59645d]">
+              <span className="font-semibold">Accepted</span> means the mail server took the message: whether it then reached the inbox is shown only in the mail service&apos;s own log (Brevo: Transactional &gt; Email &gt; Logs, search the full address; its message id is below).{" "}
+              <span className="font-semibold">Failed</span> means the mail server refused it and the reason is written next to it. A person whose address ends in @uat.test (a demo account) is never e-mailed.
+            </p>
+
+            {(status.recent ?? []).length === 0 ? (
+              <p className="mt-4 text-sm text-[#7b877f]">Nothing yet. Send a test e-mail, or do something that sends a notice, and it will show here.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-[#edf2ec] text-sm">
+                {(status.recent ?? []).map((mail, index) => (
+                  <li key={`${mail.at}-${index}`} className="flex flex-wrap items-start gap-x-4 gap-y-1 py-3">
+                    <span className={`w-20 shrink-0 text-xs font-semibold ${mail.status === "Accepted" ? "text-[#1d6b34]" : "text-[#b42318]"}`}>{mail.status}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-[#203028]">{mail.to}</span>
+                      <span className="block text-xs text-[#7b877f]">
+                        {mail.subject} · {formatDateTime(mail.at)}
+                      </span>
+                      {mail.detail && <span className="mt-0.5 block break-words text-xs leading-5 text-[#59645d]">{mail.detail}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
         )}
       </div>
     </DeanShell>
