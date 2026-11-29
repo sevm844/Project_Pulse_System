@@ -95,8 +95,8 @@ export default function ConsultationPaper({ form }: { form: ConsultationForm }) 
             <p className="mb-1">Noted:</p>
             <Signature picture={form.dean_signature ?? null} date={form.dean_signed_at} alt="Signature of the Department Chairperson" />
             <p className="mt-0.5 text-center">Department Chairperson</p>
-            <div className="mt-6">
-              <span className="block h-8 border-b border-[#111]" />
+            <div className="mt-3">
+              <Signature picture={form.dean_signature ?? null} date={form.dean_signed_at} alt="Signature of the Dean/Director" />
               <p className="mt-0.5 text-center">Dean/Director</p>
             </div>
           </div>

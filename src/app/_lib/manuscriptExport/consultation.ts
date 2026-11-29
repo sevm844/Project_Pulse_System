@@ -14,7 +14,7 @@ const LOGO_URL = "/certificate/ub-ovpaa-logo.png";
 const LOGO_RATIO = 107 / 245;
 // Empty boxes below the lines (only to look like the paper) and the room the table may take on the one page, in points.
 const MIN_ROWS = 4;
-const TABLE_BUDGET = 335;
+const TABLE_BUDGET = 300;
 // Column widths in points (the page is 504 wide): date, names, course/year, matter, remarks (the rest).
 const COLS = [52, 90, 46, 182];
 const HEADINGS = ["Date", "Names", "Course/\nYear", "Matter(s) consulted/\nAction Taken", "Remarks"];
@@ -67,8 +67,8 @@ async function pictureSize(picture: string, maxW: number, maxH: number) {
 export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob> {
   const pdfMake = await loadPdfMake();
   const logo = await dataUrl(LOGO_URL);
-  const faculty = form.adviser_signature ? await pictureSize(form.adviser_signature, 170, 52) : null;
-  const chair = form.dean_signature ? await pictureSize(form.dean_signature, 170, 52) : null;
+  const faculty = form.adviser_signature ? await pictureSize(form.adviser_signature, 170, 44) : null;
+  const chair = form.dean_signature ? await pictureSize(form.dean_signature, 170, 44) : null;
 
   const fontSize = fitFontSize(form);
   const cell = (text: string, extra: object = {}) => ({ text, fontSize, margin: [3, 2, 3, 2], ...extra });
@@ -85,7 +85,7 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
   const signBlock = (picture: string | null, size: { w: number; h: number } | null, date: string | null, width: number) => ({
     width,
     stack: [
-      picture && size ? { image: picture, width: size.w, height: size.h, alignment: "center", margin: [0, 52 - size.h, 0, 0] } : { text: " ", margin: [0, 42, 0, 0] },
+      picture && size ? { image: picture, width: size.w, height: size.h, alignment: "center", margin: [0, 44 - size.h, 0, 0] } : { text: " ", margin: [0, 34, 0, 0] },
       { canvas: [{ type: "line", x1: 0, y1: 0, x2: width, y2: 0, lineWidth: 0.6 }] },
       { text: date ? formatDate(date) : " ", fontSize: 9, bold: true, alignment: "center", margin: [0, 2, 0, 0] },
     ],
@@ -126,7 +126,8 @@ export async function buildConsultationPdf(form: ConsultationForm): Promise<Blob
               { text: "Noted:", margin: [0, 0, 0, 0] },
               signBlock(form.dean_signature ?? null, chair, form.dean_signed_at, 190),
               { text: "Department Chairperson", alignment: "center", margin: [0, 2, 0, 0] },
-              { canvas: [{ type: "line", x1: 0, y1: 0, x2: 190, y2: 0, lineWidth: 0.6 }], margin: [0, 20, 0, 0] },
+              // The Dean is the Chairperson and the Dean/Director: his signature and date go on both lines.
+              { stack: [signBlock(form.dean_signature ?? null, chair, form.dean_signed_at, 190)], margin: [0, 6, 0, 0] },
               { text: "Dean/Director", alignment: "center", margin: [0, 2, 0, 0] },
             ],
           },
@@ -166,7 +167,7 @@ export async function buildConsultationDocx(form: ConsultationForm): Promise<Blo
 
   const picture = async (image: string | null | undefined) => {
     if (!image) return [para([run(" ")], { before: 700 })];
-    const size = await pictureSize(image, 170, 52);
+    const size = await pictureSize(image, 170, 44);
     const data = new Uint8Array(await (await fetch(image)).arrayBuffer());
 
     return [new d.Paragraph({ alignment: d.AlignmentType.CENTER, children: [new d.ImageRun({ type: data[0] === 0xff ? "jpg" : "png", data, transformation: { width: Math.round((size.w * 4) / 3), height: Math.round((size.h * 4) / 3) } })] })];
@@ -190,7 +191,19 @@ export async function buildConsultationDocx(form: ConsultationForm): Promise<Blo
         children: [
           await signCell(form.adviser_signature, form.adviser_signed_at, ["Signature & Date", "(Faculty)"], 4300),
           new d.TableCell({ width: { size: 760, type: d.WidthType.DXA }, borders: { top: none, left: none, right: none, bottom: none }, children: [para([run(" ")])] }),
-          await signCell(form.dean_signature, form.dean_signed_at, ["Department Chairperson", "______________________", "Dean/Director"], 4300, [para([run("Noted:", false, 20)])]),
+          new d.TableCell({
+            width: { size: 4300, type: d.WidthType.DXA },
+            borders: { top: none, left: none, right: none, bottom: none },
+            children: [
+              para([run("Noted:", false, 20)]),
+              ...(await picture(form.dean_signature)),
+              para([run(form.dean_signed_at ? formatDate(form.dean_signed_at) : " ", true, 18)], { align: d.AlignmentType.CENTER }),
+              para([run("Department Chairperson", false, 20)], { align: d.AlignmentType.CENTER }),
+              ...(await picture(form.dean_signature)),
+              para([run(form.dean_signed_at ? formatDate(form.dean_signed_at) : " ", true, 18)], { align: d.AlignmentType.CENTER }),
+              para([run("Dean/Director", false, 20)], { align: d.AlignmentType.CENTER }),
+            ],
+          }),
         ],
       }),
     ],
