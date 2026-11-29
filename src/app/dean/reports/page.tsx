@@ -1,11 +1,11 @@
 "use client";
 
+import { useAcademics } from "../../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "../_components/DeanShell";
 import Card from "../_components/Card";
 import { apiFetch } from "../../_lib/api";
 import {
-  COURSE_OPTIONS,
   errorMessage,
   NO_ADVISER_YET,
   NO_TITLE_YET,
@@ -43,6 +43,7 @@ function exportCsv(rows: ApiDeanProject[]) {
 }
 
 export default function DeanReportsPage() {
+  const academics = useAcademics();
   const [projects, setProjects] = useState<ApiDeanProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -156,7 +157,7 @@ export default function DeanReportsPage() {
               aria-label="Filter by course"
               className="rounded-xl border border-[#dfe8df] bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
             >
-              {["All", ...COURSE_OPTIONS].map((course) => (
+              {["All", ...academics.codes].map((course) => (
                 <option key={course}>{course}</option>
               ))}
             </select>

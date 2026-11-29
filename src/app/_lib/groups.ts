@@ -98,19 +98,7 @@ export type ApiDeanProject = {
 
 export const NO_TITLE_YET = "No title chosen yet";
 export const NO_ADVISER_YET = "Not assigned";
-// Every course of the department (the same list is checked on the server in GroupController::COURSES).
-export const COURSE_OPTIONS = ["BSCS", "BSIS", "BSIT", "BLIS", "ACT"];
-
-// What each course leads to (the same names the server prints on the title page, letter and certificate).
-export const COURSE_NAMES: Record<string, string> = {
-  BSCS: "Bachelor of Science in Computer Science",
-  BSIS: "Bachelor of Science in Information Systems",
-  BSIT: "Bachelor of Science in Information Technology",
-  BLIS: "Bachelor of Library and Information Science",
-  ACT: "Associate in Computer Technology",
-};
-// The real sections are 4-1 to 4-4 (like the enrolled-student list). Groups made earlier may still say 4A, 4B or 4C.
-export const SECTION_OPTIONS = ["4-1", "4-2", "4-3", "4-4"];
+// Courses, their degree names and their sections are NOT listed here: the one list is on the server (config/academics.php), read through _lib/academics.ts.
 
 // A group is confirmed once every member has accepted the invitation.
 export function isGroupConfirmed(group: ApiGroup) {

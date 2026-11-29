@@ -42,7 +42,7 @@ export type ApiRequirement = {
   scope: "Adviser" | "Course" | "Program";
   // 'Title Proposal' is the built-in first assignment; everything else is 'Standard'.
   kind: "Standard" | "Title Proposal";
-  // "BSIT 4A" style labels the assignment is limited to (null = all of the adviser's groups).
+  // "BSIT IT4-1" style labels the assignment is limited to (null = all of the adviser's groups).
   sections: string[] | null;
   // What students may upload for it.
   allowed_types: string[];
@@ -161,7 +161,7 @@ export function describeFileRules(requirement: Pick<ApiRequirement, "allowed_typ
   return `Supported file types: ${types} · up to ${requirement.max_file_mb} MB${attempts}`;
 }
 
-// "BSIT 4A, BSIT 4B" or "All sections".
+// "BSIT IT4-1, BSIT IT4-2" or "All sections".
 export function sectionsLabel(sections: string[] | null | undefined) {
   return sections && sections.length > 0 ? sections.join(", ") : "All sections";
 }

@@ -9,9 +9,11 @@ import {
   outputDot,
   type ApiFinalRecord,
 } from "../../_lib/finalOutputs";
-import { COURSE_OPTIONS, errorMessage } from "../../_lib/groups";
+import { errorMessage } from "../../_lib/groups";
+import { useAcademics } from "../../_lib/academics";
 
 export default function CollectionTrackerPage() {
+  const academics = useAcademics();
   const [records, setRecords] = useState<ApiFinalRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -98,7 +100,7 @@ export default function CollectionTrackerPage() {
               aria-label="Filter by course"
               className="rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs text-[#59645d] outline-none"
             >
-              {["All", ...COURSE_OPTIONS].map((item) => (
+              {["All", ...academics.codes].map((item) => (
                 <option key={item} value={item}>
                   {item === "All" ? "All courses" : item}
                 </option>

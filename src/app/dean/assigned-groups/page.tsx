@@ -1,5 +1,6 @@
 "use client";
 
+import { useAcademics } from "../../_lib/academics";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
@@ -7,7 +8,6 @@ import DeanShell from "../_components/DeanShell";
 import Card from "../_components/Card";
 import { apiFetch } from "../../_lib/api";
 import {
-  COURSE_OPTIONS,
   errorMessage,
   NO_ADVISER_YET,
   NO_TITLE_YET,
@@ -20,6 +20,7 @@ const selectClass =
   "mt-2 w-full rounded-xl border border-[#dfe8df] bg-[#fbfdfb] px-3 py-2.5 text-sm text-[#203028] outline-none focus:ring-2 focus:ring-[#d7f7d8]";
 
 export default function DeanAssignedGroupsPage() {
+  const academics = useAcademics();
   const [projects, setProjects] = useState<ApiDeanProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -59,10 +60,8 @@ export default function DeanAssignedGroupsPage() {
     };
   }, []);
 
-  const sections = useMemo(
-    () => [...new Set(projects.map((project) => project.section))].sort(),
-    [projects],
-  );
+  // Only the sections of the chosen course (all of them while the course is "All"), from the one list.
+  const sections = courseFilter === "All" ? academics.allSections : academics.sectionsOf(courseFilter);
 
   const filteredProjects = useMemo(
     () =>
@@ -121,7 +120,7 @@ export default function DeanAssignedGroupsPage() {
             <label className="text-xs font-semibold text-[#59645d]">
               Course
               <select value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)} className={selectClass}>
-                {["All", ...COURSE_OPTIONS].map((course) => (
+                {["All", ...academics.codes].map((course) => (
                   <option key={course}>{course}</option>
                 ))}
               </select>

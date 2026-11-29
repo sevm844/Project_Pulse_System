@@ -15,19 +15,18 @@ import GroupTimeline from "../../_components/health/GroupTimeline";
 import TimelineStrip from "../../_components/health/TimelineStrip";
 import { ProgressMini } from "../../_components/progress/ProgressViews";
 import { useProgress } from "../../_components/progress/useProgress";
-import type { CourseCode, UserProfile } from "../../_lib/types";
+import type { UserProfile } from "../../_lib/types";
+import { useAcademics } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
 import { formatDate } from "../../_lib/requirements";
 import {
   archiveGroup,
   restoreGroup,
   closeGroup,
-  COURSE_OPTIONS,
   errorMessage,
   isGroupConfirmed,
   NO_TITLE_YET,
   removeGroupMember,
-  SECTION_OPTIONS,
   setGroupLeader,
   type ApiGroup,
   type ApiGroupMember,
@@ -43,14 +42,13 @@ import { GROUP_SEMESTERS, MAX_GROUP_SIZE, buildSelectedGroupMembers, isSchoolYea
 const PICKER_LIMIT = 6;
 import { PHASE_CHOICES, placeOf as phaseOf } from "../../_lib/phase";
 
-const groupCreationCourses = COURSE_OPTIONS as CourseCode[];
-
 function generateInternalGroupCode() {
   return `ADV-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 }
 
 export default function AssignedGroupsPage() {
-  const [course, setCourse] = useState<"All" | CourseCode>("All");
+  const academics = useAcademics();
+  const [course, setCourse] = useState("All");
   const [section, setSection] = useState("All");
   const [stage, setStage] = useState("All");
   const [groups, setGroups] = useState<ApiGroup[]>([]);
@@ -58,8 +56,12 @@ export default function AssignedGroupsPage() {
   const [groupsLoaded, setGroupsLoaded] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [schoolYear, setSchoolYear] = useState(() => currentTerm().school_year ?? "");
-  const [createCourse, setCreateCourse] = useState<CourseCode>("BSIT");
-  const [createSection, setCreateSection] = useState("4-1");
+  // The course and the section of a new group come from the one list; the section choices always belong to the chosen course.
+  const [pickedCourse, setCreateCourse] = useState("");
+  const [pickedSection, setCreateSection] = useState("");
+  const createCourse = pickedCourse || academics.codes[0] || "";
+  const createSectionChoices = academics.sectionsOf(createCourse);
+  const createSection = createSectionChoices.includes(pickedSection) ? pickedSection : createSectionChoices[0] ?? "";
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [studentsError, setStudentsError] = useState("");
@@ -414,11 +416,11 @@ export default function AssignedGroupsPage() {
               </label>
               <select
                 value={course}
-                onChange={(e) => setCourse(e.target.value as "All" | CourseCode)}
+                onChange={(e) => { setCourse(e.target.value); setSection("All"); }}
                 className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
               >
                 <option>All</option>
-                {COURSE_OPTIONS.map((item) => (
+                {academics.codes.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
@@ -434,7 +436,7 @@ export default function AssignedGroupsPage() {
                 className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
               >
                 <option>All</option>
-                {Array.from(new Set([...SECTION_OPTIONS, ...groups.map((group) => group.section).filter(Boolean)])).map((item) => (
+                {(course === "All" ? academics.allSections : academics.sectionsOf(course)).map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
@@ -526,11 +528,11 @@ export default function AssignedGroupsPage() {
                       <select
                         value={createCourse}
                         onChange={(e) =>
-                          { setCreateCourse(e.target.value as CourseCode); resetMembers(); }
+                          { setCreateCourse(e.target.value); setCreateSection(""); resetMembers(); }
                         }
                         className="mt-1 w-full rounded-md border border-[#dfe8df] bg-white h-9 px-2.5 py-1.5 text-xs outline-none focus:border-[#94d29a] focus:ring-2 focus:ring-[#d7f7d8]"
                       >
-                        {groupCreationCourses.map((item) => (
+                        {academics.codes.map((item) => (
                           <option key={item}>{item}</option>
                         ))}
                       </select>
@@ -544,7 +546,7 @@ export default function AssignedGroupsPage() {
                         onChange={(e) => { setCreateSection(e.target.value); resetMembers(); }}
                         className="mt-1 w-full rounded-md border border-[#dfe8df] bg-white h-9 px-2.5 py-1.5 text-xs outline-none focus:border-[#94d29a] focus:ring-2 focus:ring-[#d7f7d8]"
                       >
-                        {SECTION_OPTIONS.map((item) => (
+                        {createSectionChoices.map((item) => (
                           <option key={item}>{item}</option>
                         ))}
                       </select>

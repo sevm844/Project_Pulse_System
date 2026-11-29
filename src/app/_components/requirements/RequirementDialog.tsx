@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
-import { COURSE_OPTIONS, errorMessage, type ApiGroup } from "../../_lib/groups";
+import { errorMessage, type ApiGroup } from "../../_lib/groups";
+import { useAcademics } from "../../_lib/academics";
 import { FILE_TYPES, type ApiRequirement } from "../../_lib/requirements";
 import { REQUIREMENT_STAGES } from "../../_utils/projectWorkflow";
 
@@ -89,6 +90,7 @@ type Props = {
 };
 
 export default function RequirementDialog({ role, requirement, onClose, onSaved }: Props) {
+  const academics = useAcademics();
   const [title, setTitle] = useState(requirement?.title ?? "");
   const [description, setDescription] = useState(requirement?.description ?? "");
   const [stage, setStage] = useState(requirement?.stage ?? REQUIREMENT_STAGES[0]);
@@ -279,7 +281,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                 For which course?
                 <select value={course} onChange={(event) => setCourse(event.target.value)} className={fieldClass}>
                   <option value="">All courses</option>
-                  {COURSE_OPTIONS.map((item) => (
+                  {academics.codes.map((item) => (
                     <option key={item} value={item}>
                       {item} only
                     </option>

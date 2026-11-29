@@ -1,12 +1,12 @@
 "use client";
 
+import { useAcademics } from "../../../_lib/academics";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
 import { apiFetch, type ApiUser } from "../../../_lib/api";
 import {
   closeGroup,
-  COURSE_OPTIONS,
   errorMessage,
   NO_TITLE_YET,
   type ApiGroup,
@@ -19,6 +19,7 @@ const selectClass =
   "rounded-lg border border-[#dfe8df] bg-white px-3 py-2 text-xs outline-none disabled:opacity-60";
 
 export default function DeanGroupsPage() {
+  const academics = useAcademics();
   const [groups, setGroups] = useState<ApiGroup[]>([]);
   const [advisers, setAdvisers] = useState<ApiUser[]>([]);
   const [course, setCourse] = useState("All");
@@ -176,7 +177,7 @@ export default function DeanGroupsPage() {
                 onChange={(event) => setCourse(event.target.value)}
                 className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2.5 text-sm outline-none"
               >
-                {["All", ...COURSE_OPTIONS].map((item) => (
+                {["All", ...academics.codes].map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
 import { readFocus } from "../../_lib/focus";
-import { COURSE_NAMES, COURSE_OPTIONS, errorMessage, type ApiGroup } from "../../_lib/groups";
+import { errorMessage, type ApiGroup } from "../../_lib/groups";
+import { useAcademics } from "../../_lib/academics";
 import {
   describeFileRules,
   formatDate,
@@ -90,6 +91,7 @@ const reviewNote = (count: number) =>
   count > 0 ? <span className="font-semibold text-amber-700">{count} to review</span> : null;
 
 export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean" }) {
+  const academics = useAcademics();
   const [requirements, setRequirements] = useState<ApiRequirement[]>([]);
   const [rowsById, setRowsById] = useState<Record<number, ApiSubmissionRow[]>>({});
   const [groups, setGroups] = useState<ApiGroup[]>([]);
@@ -205,7 +207,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
   const requirement = requirements.find((item) => item.requirement_id === nav.requirementId);
   const canEdit = (item: ApiRequirement) => role === "Dean" || (role === "Adviser" && item.scope === "Adviser");
 
-  // The path across the top: Courses > BSIT > 4A > Chapter 1.
+  // The path across the top: Courses > BSIT > IT4-1 > Chapter 1.
   const crumbs: { text: string; to: Nav }[] = [{ text: "Courses", to: {} }];
   if (nav.course) crumbs.push({ text: nav.course, to: { course: nav.course } });
   if (nav.course && nav.section) crumbs.push({ text: nav.section, to: { course: nav.course, section: nav.section } });
@@ -246,15 +248,15 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
       {/* 1. Courses */}
       {!loading && !nav.course && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {COURSE_OPTIONS.map((course) => {
+          {academics.codes.map((course) => {
             const inCourse = groupsOf(course);
-            const sectionCount = new Set(inCourse.map((group) => group.section)).size;
+            const sectionCount = academics.sectionsOf(course).length;
 
             return (
               <Tile
                 key={course}
                 title={course}
-                note={COURSE_NAMES[course]}
+                note={academics.nameOf(course)}
                 review={reviewNote(toReview(rowsIn(course)))}
                 onOpen={inCourse.length > 0 ? () => go({ course }) : undefined}
               >
@@ -272,7 +274,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
       {/* 2. Sections of the course */}
       {!loading && nav.course && !nav.section && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[...new Set(groupsOf(nav.course).map((group) => group.section))].sort().map((section) => {
+          {academics.sectionsOf(nav.course).map((section) => {
             const count = groupsOf(nav.course!, section).length;
             const assignments = assignmentsOf(nav.course!, section).length;
 
@@ -280,7 +282,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
               <Tile
                 key={section}
                 title={`Section ${section}`}
-                note={COURSE_NAMES[nav.course!]}
+                note={academics.nameOf(nav.course!)}
                 review={reviewNote(toReview(rowsIn(nav.course!, section)))}
                 onOpen={() => go({ course: nav.course, section })}
               >

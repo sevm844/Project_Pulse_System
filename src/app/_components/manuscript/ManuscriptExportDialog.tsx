@@ -3,14 +3,13 @@
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { COURSE_NAMES, errorMessage, fetchMyGroup, type ApiGroup } from "../../_lib/groups";
+import { errorMessage, fetchMyGroup, type ApiGroup } from "../../_lib/groups";
+import { loadAcademics } from "../../_lib/academics";
 import { exportManuscript, safeFileName, type ExportFormat, type PageLayout, type TitlePage } from "../../_lib/manuscriptExport";
 
-const DEGREES = COURSE_NAMES;
-
 // The title page, filled in from what the system already knows about the group. Everything stays editable.
-function defaultTitlePage(group: ApiGroup | null): TitlePage {
-  const degree = group ? DEGREES[group.course] : undefined;
+function defaultTitlePage(group: ApiGroup | null, degreeOf: (course: string) => string | undefined): TitlePage {
+  const degree = group ? degreeOf(group.course) : undefined;
   const members = [...(group?.members ?? [])].sort((a, b) => Number(/leader/i.test(b.role_in_group)) - Number(/leader/i.test(a.role_in_group)));
   const term = [group?.semester, group?.school_year ? `A.Y. ${group.school_year}` : ""].filter(Boolean).join(", ");
 
@@ -55,7 +54,7 @@ export default function ManuscriptExportDialog({
   const [pageNumbers, setPageNumbers] = useState(!startPlain);
   // A plain copy (to check elsewhere) keeps the editor's own pages; the finished document uses the thesis layout.
   const [layout, setLayout] = useState<PageLayout>(startPlain ? "editor" : "thesis");
-  const [fields, setFields] = useState<TitlePage>(() => defaultTitlePage(group ?? null));
+  const [fields, setFields] = useState<TitlePage>(() => defaultTitlePage(group ?? null, () => undefined));
   const [ready, setReady] = useState(!loadMyGroup || Boolean(group));
   const [busy, setBusy] = useState<ExportFormat | null>(null);
   const [error, setError] = useState("");
@@ -65,10 +64,13 @@ export default function ManuscriptExportDialog({
     let cancelled = false;
 
     (async () => {
-      let base = defaultTitlePage(group ?? null);
+      // The degree names come from the one list of courses (asked for once).
+      const courses = await loadAcademics().catch(() => []);
+      const degreeOf = (code: string) => courses.find((course) => course.code === code)?.name;
+      let base = defaultTitlePage(group ?? null, degreeOf);
       if (loadMyGroup && !group) {
         try {
-          base = defaultTitlePage(await fetchMyGroup());
+          base = defaultTitlePage(await fetchMyGroup(), degreeOf);
         } catch {
           // the title page can still be typed by hand
         }

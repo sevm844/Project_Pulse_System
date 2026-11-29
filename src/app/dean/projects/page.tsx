@@ -1,5 +1,6 @@
 "use client";
 
+import { useAcademics } from "../../_lib/academics";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "../_components/DeanShell";
@@ -9,7 +10,6 @@ import { formatDate } from "../../_lib/requirements";
 import {
   archiveGroup,
   restoreGroup,
-  COURSE_OPTIONS,
   errorMessage,
   NO_ADVISER_YET,
   NO_TITLE_YET,
@@ -26,6 +26,7 @@ const inputClass =
   "mt-2 w-full rounded-xl border border-[#dfe8df] bg-white px-3 py-2.5 text-sm font-normal outline-none focus:ring-2 focus:ring-[#d7f7d8]";
 
 export default function DeanProjectsPage() {
+  const academics = useAcademics();
   const [projects, setProjects] = useState<ApiDeanProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -227,7 +228,7 @@ export default function DeanProjectsPage() {
             <label className="text-xs font-semibold text-[#59645d]">
               Course
               <select value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)} className={inputClass}>
-                {["All", ...COURSE_OPTIONS].map((course) => (
+                {["All", ...academics.codes].map((course) => (
                   <option key={course}>{course}</option>
                 ))}
               </select>

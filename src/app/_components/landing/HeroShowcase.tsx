@@ -12,7 +12,7 @@ const iconProps = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", s
 const GroupsPreview = () => (
   <div className="rounded-2xl bg-white p-4 shadow-[0_10px_30px_rgba(18,63,43,0.1)]">
     <p className="text-sm font-bold text-[#123f2b]">Team Alpha</p>
-    <p className="text-[11px] text-[#7b877f]">BSIT 4A · Adviser: Prof. Santos</p>
+    <p className="text-[11px] text-[#7b877f]">BSIT IT4-1 · Adviser: Prof. Santos</p>
     <div className="mt-3 space-y-2">
       {[["AB", "Ana Reyes", "Leader"], ["BC", "Ben Cruz", "Member"], ["CD", "Carla Diaz", "Member"]].map(([initials, name, role]) => (
         <div key={name} className="flex items-center gap-3 rounded-xl bg-[#f3f8f4] px-3 py-2">

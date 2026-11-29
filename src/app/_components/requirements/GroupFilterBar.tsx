@@ -1,6 +1,6 @@
 "use client";
 
-import { COURSE_OPTIONS } from "../../_lib/groups";
+import { useAcademics } from "../../_lib/academics";
 
 export type GroupFilter = { course: string; section: string; status: string; search: string };
 
@@ -42,9 +42,10 @@ export default function GroupFilterBar({
   // Course and section are already chosen higher up the page, so only status and name are offered.
   compact?: boolean;
 }) {
-  // Every course of the department is always offered, even before a group of it exists.
-  const courses = COURSE_OPTIONS;
-  const sections = [...new Set(groups.filter((item) => filter.course === "All" || item.course === filter.course).map((item) => item.section))].sort();
+  // Every course of the department is always offered, even before a group of it exists; the sections are the chosen course's own.
+  const academics = useAcademics();
+  const courses = academics.codes;
+  const sections = filter.course === "All" ? academics.allSections : academics.sectionsOf(filter.course);
   const statuses = [...new Set(groups.map((item) => item.status))];
 
   return (
