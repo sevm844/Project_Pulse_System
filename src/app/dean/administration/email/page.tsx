@@ -91,7 +91,8 @@ export default function EmailCheckPage() {
                     </dd>
                   </div>
                 )}
-                {status.mailer === "smtp" && (
+                {/* Only shown when the server sent these details (an older server version does not), so a missing detail is never read as "not set". */}
+                {status.mailer === "smtp" && status.smtp_password_set !== undefined && (
                   <div className="flex justify-between gap-4 border-b border-[#edf2ec] pb-2">
                     <dt className="text-[#7b877f]">Mail account</dt>
                     <dd className="text-right font-semibold text-[#203028]">
