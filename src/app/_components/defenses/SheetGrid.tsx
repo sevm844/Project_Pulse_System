@@ -268,6 +268,7 @@ export default function SheetGrid({ mode, rows, panelists, issues, serverIssues,
 // Who is on the panel: a button that opens a small list to tick the panelists.
 function PanelCell({ row, panelists, disabled, onChange }: { row: SheetRowModel; panelists: ApiPanelist[]; disabled: boolean; onChange: (panel: number[], chair: number | null) => void }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState({ top: 0, left: 0 });
@@ -314,7 +315,10 @@ function PanelCell({ row, panelists, disabled, onChange }: { row: SheetRowModel;
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${row.groupName} panel`}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setQuery("");
+          setOpen((value) => !value);
+        }}
         className={`${cell} truncate text-left ${row.panel.length === 0 ? "text-[#9aa59e]" : ""}`}
         title={row.panel.map(nameOf).join(", ")}
       >
@@ -331,8 +335,9 @@ function PanelCell({ row, panelists, disabled, onChange }: { row: SheetRowModel;
             className="fixed z-[70] max-h-72 w-64 overflow-auto rounded-xl border border-[#dfe8df] bg-white p-2 shadow-[0_16px_42px_rgba(31,42,36,0.18)]"
           >
             <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[#7b877f]">Select the panel</p>
+            {panelists.length > 6 && <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search panelists" className="mb-2 h-8 w-full rounded-lg border border-[#dfe8df] px-2.5 text-xs outline-none focus:ring-2 focus:ring-[#d7f7d8]" />}
             {panelists.length === 0 && <p className="px-2 py-2 text-xs text-[#7b877f]">No panelists have an account yet.</p>}
-            {panelists.map((p) => {
+            {panelists.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase())).map((p) => {
               const on = row.panel.includes(p.user_id);
 
               return (

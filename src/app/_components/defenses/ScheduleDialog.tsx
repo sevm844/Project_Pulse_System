@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage, type ApiGroup } from "../../_lib/groups";
+import PanelPicker from "./PanelPicker";
 import {
   DEFENSE_TYPES,
   todayInManila,
@@ -201,21 +202,9 @@ export default function ScheduleDialog({ defense, onClose, onSaved }: Props) {
                 No active panelists yet. The Dean can create Panelist accounts in Administration, Users.
               </p>
             ) : (
-              <ul className="mt-1.5 max-h-48 divide-y divide-[#edf2ec] overflow-y-auto rounded-lg border border-[#dfe8df]">
-                {panelists.map((panelist) => {
-                  const on = picked.includes(panelist.user_id);
-
-                  return (
-                    <li key={panelist.user_id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                      <label className="flex min-w-0 items-center gap-2.5">
-                        <input type="checkbox" checked={on} onChange={() => togglePanelist(panelist.user_id)} />
-                        <span className="truncate text-[#203028]">{panelist.name}</span>
-                      </label>
-
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="mt-1.5">
+                <PanelPicker panelists={panelists} value={picked} onToggle={togglePanelist} />
+              </div>
             )}
           </div>
           )}

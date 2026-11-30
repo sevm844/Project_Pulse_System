@@ -15,6 +15,7 @@ import { errorMessage } from "../../_lib/groups";
 import { endTime, findIssues, parseDateCell, parseTimeCell, planSchedule, type BusySlot } from "../../_lib/scheduleSheet";
 import DashboardCard from "../DashboardCard";
 import SheetGrid, { type Column, type SheetRowModel } from "./SheetGrid";
+import PanelPicker from "./PanelPicker";
 
 type Role = "Adviser" | "Dean";
 type Tab = "new" | "scheduled";
@@ -488,24 +489,8 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           {!noPanel && (
           <div className="mt-4">
             <p className="text-xs font-semibold text-[#59645d]">Panel (the same for every group; change a row afterwards if one is different)</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {panelists.map((p) => {
-                const on = fill.panel.includes(p.user_id);
-
-                return (
-                  <button
-                    key={p.user_id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => togglePanelist(p.user_id)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-[#4f8f58] bg-[#d7f7d8] text-[#123f2b]" : "border-[#dfe8df] bg-white text-[#59645d] hover:bg-[#f3f7f1]"}`}
-                  >
-                    {p.name}
-                  </button>
-                );
-              })}
-              {panelists.length === 0 && <span className="text-xs text-[#7b877f]">No panelists have an account yet.</span>}
-
+            <div className="mt-2">
+              <PanelPicker panelists={panelists} value={fill.panel} onToggle={togglePanelist} />
             </div>
           </div>
           )}
