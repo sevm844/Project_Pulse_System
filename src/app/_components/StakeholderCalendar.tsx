@@ -446,25 +446,25 @@ export default function StakeholderCalendar({
           )}
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pr-1">
           {selectedDateEvents.map((event) => (
             <Link
               key={event.id}
               href={event.href}
-              className={`flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_1px_2px_rgba(31,42,36,0.04)] transition hover:bg-[#f3f7f1] ${
+              className={`flex items-center gap-3 rounded-xl border border-[#edf2ec] px-3 py-2.5 transition hover:bg-[#f3f7f1] ${
                 isGlass ? "bg-white/30 backdrop-blur-xl" : "bg-white"
               }`}
             >
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${eventDot[event.kind]}`} />
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block break-words text-sm font-semibold ${
+                  className={`block break-words text-[13px] font-semibold leading-snug ${
                     event.done ? "text-[#7b877f]" : "text-[#203028]"
                   }`}
                 >
                   {event.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-[#7b877f]">{event.detail}</span>
+                <span className="mt-0.5 block text-[11px] text-[#7b877f]">{event.detail}</span>
               </span>
             </Link>
           ))}
@@ -481,7 +481,7 @@ export default function StakeholderCalendar({
             selectedDateNotes.map((note) => (
               <div
                 key={note.id}
-                className={`flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_1px_2px_rgba(31,42,36,0.04)] ${
+                className={`flex items-center gap-3 rounded-xl border border-[#edf2ec] px-3 py-2.5 ${
                   isGlass ? "bg-white/30 backdrop-blur-xl" : "bg-white"
                 }`}
               >
