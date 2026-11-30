@@ -805,7 +805,7 @@ export default function AssignedGroupsPage() {
           {actionNotice && <p role="status" className="mt-3 text-sm text-[#4f8f58]">{actionNotice}</p>}
           <div className="mt-4 space-y-4">
             {groups.length === 0 && !groupsError && <p className="text-sm text-[#7b877f]">No invitations yet. Create a group to invite its members.</p>}
-            {groups.map((group) => {
+            {[...groups].sort((x, y) => x.group_name.localeCompare(y.group_name, undefined, { numeric: true, sensitivity: "base" })).map((group) => {
               const confirmed = isGroupConfirmed(group);
               const accepted = group.members.filter((member) => member.accepted_at).length;
               const access = group.my_access;
