@@ -1,7 +1,7 @@
 import type { UserRole } from "./types";
 import { clearStoredUserSession, getStoredToken } from "../_utils/authStorage";
 
-const API_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api";
 
 export class ApiError extends Error {
@@ -67,7 +67,7 @@ export async function apiFetch<T>(
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, { ...options, headers });
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
   } catch {
     throw new ApiError(
       "Cannot reach the server. Please check that the backend is running.",
@@ -117,7 +117,7 @@ async function fetchPrivateFile(path: string): Promise<Blob> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
   } catch {
@@ -285,7 +285,7 @@ export async function postForBlob(path: string): Promise<Blob> {
   let response: Response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}`, Accept: "*/*" } : { Accept: "*/*" } });
+    response = await fetch(`${API_BASE_URL}${path}`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}`, Accept: "*/*" } : { Accept: "*/*" } });
   } catch {
     throw new ApiError("Cannot reach the server. Please check that the backend is running.", 0);
   }

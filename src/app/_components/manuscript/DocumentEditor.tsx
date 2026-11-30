@@ -14,6 +14,7 @@ import Toolbar from "./Toolbar";
 import ZoomBox from "./ZoomBox";
 import { createManuscriptExtensions } from "./extensions";
 import PasteNote from "./PasteNote";
+import { useMovePicturesToFiles } from "./useMovePicturesToFiles";
 import { CollabProvider, cursorColor, type CollabStatus } from "../../_lib/collab";
 import {
   fetchGroupDocument,
@@ -137,6 +138,7 @@ function DocumentEditorBody({ documentId, provider, collabStatus, fromFormId }: 
       timer.current = setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
     },
   });
+  useMovePicturesToFiles(editor);
 
   // The readable copy of the document. It says which change of the live document it includes.
   const save = useCallback(async () => {

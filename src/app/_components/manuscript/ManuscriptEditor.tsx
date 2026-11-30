@@ -17,6 +17,7 @@ import ZoomBox from "./ZoomBox";
 import Toolbar from "./Toolbar";
 import { createManuscriptExtensions } from "./extensions";
 import PasteNote from "./PasteNote";
+import { useMovePicturesToFiles } from "./useMovePicturesToFiles";
 import { ApiError } from "../../_lib/api";
 import { CollabProvider, cursorColor, type CollabStatus, type ManuscriptLock } from "../../_lib/collab";
 import { getStoredUserName, getStoredUserUid } from "../../_utils/authStorage";
@@ -149,6 +150,7 @@ function ManuscriptEditorBody({ provider, collabStatus, lock }: { provider: Coll
       timer.current = setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
     },
   });
+  useMovePicturesToFiles(editor);
 
   // The readable copy of the draft (what versions, the adviser and the Dean read). It says which change of the live document it includes.
   const save = useCallback(async () => {

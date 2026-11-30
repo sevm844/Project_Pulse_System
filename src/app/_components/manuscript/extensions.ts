@@ -10,6 +10,7 @@ import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table
 import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
+import { isPictureReference, pictureUrl } from "../../_lib/manuscriptImages";
 import { Pagination } from "./pagination";
 import { PasteHelpers } from "./paste";
 
@@ -22,6 +23,22 @@ declare module "@tiptap/core" {
     };
   }
 }
+
+// A picture is stored in the document as a short reference ("mimg:12:token") to a file on the server; the page shows it from the file's address, and a copy of the
+// page (copy and paste) carries the reference along in data-mimg. Older pictures that are the picture itself (a data address) are shown as they are.
+const ManuscriptImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      src: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute("data-mimg") ?? element.getAttribute("src"),
+        renderHTML: (attributes: Record<string, unknown>) =>
+          isPictureReference(attributes.src) ? { src: pictureUrl(attributes.src), "data-mimg": attributes.src } : { src: attributes.src as string },
+      },
+    };
+  },
+});
 
 // A page break: the next chapter starts on a new page (shown as a dashed line while editing, a real break when exported).
 const PageBreak = Node.create({
@@ -145,7 +162,7 @@ export const createManuscriptExtensions = (onPages?: (pages: number) => void, co
   TableRow,
   TableHeader,
   TableCell,
-  Image.configure({ inline: false, allowBase64: true }),
+  ManuscriptImage.configure({ inline: false, allowBase64: true }),
   PageBreak,
   BlockFormat,
   PasteHelpers,
