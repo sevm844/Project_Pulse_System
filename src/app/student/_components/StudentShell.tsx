@@ -12,7 +12,7 @@ const navItems: NavItem[] = [
   { label: "Manuscript", icon: "/nav/manuscript.png", href: "/student/manuscript" },
   { label: "Documents", icon: "/nav/documents.png", href: "/student/documents" },
   { label: "Defense", icon: "/nav/defense.png", href: "/student/defense" },
-  { label: "Chat", icon: "/nav/messages.png", href: "/student/chat" },
+  { label: "Messages", icon: "/nav/messages.png", href: "/student/chat" },
   { label: "Notifications", icon: "/nav/notifications.png", href: "/student/notifications" },
 ];
 

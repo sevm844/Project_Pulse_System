@@ -9,7 +9,7 @@ export default function StudentChatPage() {
       fitViewport
       subtitle="Group and academic communication"
       shell={(children) => (
-        <StudentShell title="Chat" fitViewport>
+        <StudentShell title="Messages" fitViewport>
           {children}
         </StudentShell>
       )}
