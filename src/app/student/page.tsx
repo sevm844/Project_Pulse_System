@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StudentShell from "./_components/StudentShell";
 import DeadlineCalendar from "../_components/calendar/DeadlineCalendar";
-import LatestNotices from "../_components/dashboard/LatestNotices";
 import PulseLoader from "../_components/PulseLoader";
 import TimelineStrip from "../_components/health/TimelineStrip";
 import Card from "./_components/Card";
@@ -230,10 +229,6 @@ export default function StudentDashboardPage() {
                 </Link>
               </Card>
 
-              <LatestNotices href="/student/notifications" />
-            </div>
-
-            <div className="space-y-5">
               <Card className={emptyCardClass}>
                 <CardHeading title="Group Members" tone="aqua" />
 
@@ -255,7 +250,9 @@ export default function StudentDashboardPage() {
                   ))}
                 </div>
               </Card>
+            </div>
 
+            <div className="space-y-5">
               <Card className={emptyCardClass}>
                 <CardHeading title="Go To" tone="mint" />
                 <ul className="divide-y divide-[#edf2ec]">

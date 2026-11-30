@@ -6,6 +6,7 @@ import { useCalendarEvents, type CalendarEvent } from "../../_lib/calendarEvents
 import { errorMessage } from "../../_lib/groups";
 import { addCalendarNote, removeCalendarNote, type CalendarNote } from "../../_lib/profile";
 import CardHeading from "../CardHeading";
+import LatestNotices from "../dashboard/LatestNotices";
 import FullCalendar from "./FullCalendar";
 import { loadCalendarNotes } from "../StakeholderCalendar";
 
@@ -308,6 +309,11 @@ export default function DeadlineCalendar() {
               {noteError}
             </p>
           )}
+        </div>
+
+        {/* The month grid on the left is taller than the two cards above, so the latest notices fill the rest of this column (wide screens only). */}
+        <div className="hidden lg:block">
+          <LatestNotices href="/student/notifications" />
         </div>
       </div>
       {fullOpen && <FullCalendar title="My Calendar" events={events} notes={notes} startDate={selected} onClose={() => setFullOpen(false)} />}
