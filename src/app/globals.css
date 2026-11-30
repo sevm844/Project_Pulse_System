@@ -122,11 +122,6 @@ body {
   user-select: none;
 }
 
-/* The sidebar toggle sits half over the page, so it must never show above a pop-up or a full-screen view (any page). */
-body:has([aria-modal="true"], .fixed.inset-0) [data-sidebar-toggle] {
-  visibility: hidden;
-}
-
 /* The browser's own show-password eye would double ours. */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {

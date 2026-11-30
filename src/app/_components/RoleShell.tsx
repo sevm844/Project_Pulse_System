@@ -28,7 +28,6 @@ import ProfileMenu from "./ProfileMenu";
 import ProfileSwitcher from "./ProfileSwitcher";
 import NavIcon from "./NavIcon";
 import SidebarNav, { type NavEntry } from "./SidebarNav";
-import SidebarToggle from "./SidebarToggle";
 import { useProfilePhoto } from "./useProfilePhoto";
 
 // The menu types live with the menu itself (a link, or a parent that opens in place to show its links).
@@ -159,34 +158,33 @@ export default function RoleShell({
   return (
     <main className={`${fitViewport ? "h-dvh" : "h-screen"} overflow-hidden bg-white text-[#1f2a24]`}>
       <div className="flex h-full w-full overflow-hidden bg-white">
+        {/* The sidebar is its own switch: a click on its empty space folds it to icons, another click opens it again. Links and buttons inside keep doing their own job. */}
         <aside
-          className={`relative hidden h-screen shrink-0 flex-col justify-between overflow-visible border-r border-[#dfe8df] bg-[linear-gradient(180deg,#ffffff_0%,#fbfef9_42%,#f2fbef_100%)] px-2 py-5 lg:flex ${
-            sidebarCollapsed ? "w-20" : "w-[200px]"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a, button")) return;
+            toggleSidebar();
+          }}
+          className={`group/side relative hidden h-screen shrink-0 flex-col justify-between overflow-visible border-r border-[#dfe8df] bg-[linear-gradient(180deg,#ffffff_0%,#fbfef9_42%,#f2fbef_100%)] px-2 py-5 transition-[width] duration-300 ease-in-out lg:flex ${
+            sidebarCollapsed ? "w-[60px] cursor-e-resize" : "w-[200px] cursor-w-resize"
           }`}
         >
-          <SidebarToggle
-            collapsed={sidebarCollapsed}
-            onClick={toggleSidebar}
-            variant="panel"
-          />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-px top-1/2 h-14 w-[3px] -translate-y-1/2 rounded-full bg-[#a8d9a0] opacity-0 transition-opacity duration-200 group-hover/side:opacity-100" />
           <div>
-            <div
-              className={`flex items-center ${
-                sidebarCollapsed ? "justify-center" : "gap-2 px-2"
-              }`}
-            >
+            <div className="flex items-center px-[5px]">
               <Image
                 src="/logotop.png"
                 alt="Project Pulse"
                 width={34}
                 height={34}
-                className="rounded-lg"
+                className="shrink-0 rounded-lg"
               />
-              {!sidebarCollapsed && (
-                <span className="text-[14px] font-bold text-[#203028]">
-                  Project Pulse
-                </span>
-              )}
+              <span
+                className={`overflow-hidden whitespace-nowrap text-[14px] font-bold text-[#203028] transition-all duration-300 ease-in-out ${
+                  sidebarCollapsed ? "ml-0 max-w-0 opacity-0" : "ml-2 max-w-[130px] opacity-100"
+                }`}
+              >
+                Project Pulse
+              </span>
             </div>
 
             <SidebarNav entries={navItems} pathname={pathname} home={home} slug={slug} collapsed={sidebarCollapsed} />
@@ -196,9 +194,7 @@ export default function RoleShell({
             type="button"
             onClick={requestLogout}
             title="Log out"
-            className={`mt-auto flex w-full items-center rounded-lg text-[13px] font-semibold text-[#4d5751] transition hover:bg-[#edf9e9] hover:text-[#203028] ${
-              sidebarCollapsed ? "justify-center px-0 py-2.5" : "gap-2 px-3 py-[7px]"
-            }`}
+            className="mt-auto flex w-full items-center rounded-lg px-3 py-[7px] text-[13px] font-semibold text-[#4d5751] transition-colors hover:bg-[#edf9e9] hover:text-[#203028]"
           >
             <svg
               aria-hidden="true"
@@ -214,7 +210,7 @@ export default function RoleShell({
               <path d="M16 17l5-5-5-5" />
               <path d="M21 12H9" />
             </svg>
-            {!sidebarCollapsed && <span>Logout</span>}
+            <span className={`overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out ${sidebarCollapsed ? "ml-0 max-w-0 opacity-0" : "ml-2 max-w-[130px] opacity-100"}`}>Logout</span>
           </button>
         </aside>
 
