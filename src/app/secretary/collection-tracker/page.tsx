@@ -23,7 +23,10 @@ export default function CollectionTrackerPage() {
   useEffect(() => {
     async function load() {
       try {
-        setRecords(await fetchFinalRecords(false));
+        // The tracker follows EVERY group, also the ones already archived (they only leave Group Folders), so archiving never empties it.
+        const [working, archived] = await Promise.all([fetchFinalRecords(false), fetchFinalRecords(true)]);
+
+        setRecords([...working, ...archived]);
       } catch (err) {
         setError(errorMessage(err, "Unable to load the tracker."));
       }
@@ -153,6 +156,7 @@ export default function CollectionTrackerPage() {
                       <p className="font-semibold text-[#203028]">{record.group_name}</p>
                       <p className="text-[#7b877f]">
                         {record.course} {record.section}
+                        {record.archived_at ? " · Archived" : ""}
                       </p>
                     </td>
 

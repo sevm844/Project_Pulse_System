@@ -17,7 +17,7 @@ function SectionPicker({
   onChange: (next: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const summary = value.length === 0 ? "All my sections" : value.join(", ");
+  const summary = value.length === 0 ? "All of my sections" : value.join(", ");
 
   function toggle(option: string) {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
@@ -49,7 +49,7 @@ function SectionPicker({
         <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-[#dfe8df] bg-white py-1">
           <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]">
             <input type="checkbox" checked={value.length === 0} onChange={() => onChange([])} />
-            All my sections
+            All of my sections
           </label>
 
           {(options ?? []).map((option) => (
@@ -62,8 +62,8 @@ function SectionPicker({
             </label>
           ))}
 
-          {options === null && <p className="px-3 py-2 text-xs text-[#9aa59e]">Loading your sections...</p>}
-          {options?.length === 0 && <p className="px-3 py-2 text-xs text-[#9aa59e]">Create a group to see its section here.</p>}
+          {options === null && <p className="px-3 py-2 text-xs text-[#9aa59e]">Loading sections...</p>}
+          {options?.length === 0 && <p className="px-3 py-2 text-xs text-[#9aa59e]">No sections yet. Create a group to list its section here.</p>}
         </div>
       )}
     </div>
@@ -207,10 +207,10 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
             </h2>
             <p className="mt-0.5 text-sm text-[#7b877f]">
               {isTitle
-                ? "This is every group's first assignment. Add your directions for the title proposal."
+                ? "This is the first assignment of every group. Provide your directions for the title proposal."
                 : role === "Adviser"
-                  ? "Students in the sections you pick will see this in their Requirements."
-                  : "Students will see this in their Requirements."}
+                  ? "Students in the selected sections will find this assignment in their Requirements."
+                  : "Students will find this assignment in their Requirements."}
             </p>
           </div>
         </header>
@@ -218,7 +218,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
         <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8faf7]">
         <div className={`mx-auto grid min-h-full gap-5 p-5 sm:p-6 ${isTitle ? "max-w-3xl grid-rows-1" : role === "Dean" ? "max-w-[1700px] lg:grid-cols-2 xl:grid-cols-[1.5fr_1.1fr_0.75fr] xl:grid-rows-1" : "max-w-[1700px] lg:grid-cols-[1.4fr_1fr] lg:grid-rows-1"}`}>
           <section className={`${cardClass} flex flex-col gap-4`}>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">{isTitle ? "Directions" : "1 · About the assignment"}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">{isTitle ? "Directions" : "1 · Assignment details"}</h3>
 
             {!isTitle && (
               <label className={labelClass}>
@@ -228,7 +228,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                   maxLength={150}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="e.g., Chapter 1 draft"
+                  placeholder="e.g., Chapter 1: Introduction"
                   className={fieldClass}
                 />
               </label>
@@ -240,7 +240,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                 maxLength={2000}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="Tell your students what to prepare, what format you expect, and what you will look for."
+                placeholder="State the task, the expected format, and the criteria on which the submission will be assessed."
                 className={`${fieldClass} min-h-[160px] flex-1 resize-none leading-7`}
               />
               <span className={hintClass}>{description.length} of 2000 characters</span>
@@ -255,7 +255,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
 
             {role === "Adviser" && (
               <div>
-                <p className={labelClass}>For which sections?</p>
+                <p className={labelClass}>Applicable sections</p>
                 <div className="mt-1.5">
                   <SectionPicker options={sectionOptions} value={sections} onChange={setSections} />
                 </div>
@@ -264,7 +264,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
 
             {role === "Dean" && (
               <label className={labelClass}>
-                For which course?
+                Applicable course
                 <select value={course} onChange={(event) => setCourse(event.target.value)} className={fieldClass}>
                   <option value="">All courses</option>
                   {academics.codes.map((item) => (
@@ -278,8 +278,8 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
             {!isTitle && (
               <div>
                 <p className={labelClass}>
-                  Attempts allowed
-                  <span className={hintClass}>Each new version counts as one. The most is 5.</span>
+                  Maximum submission attempts
+                  <span className={hintClass}>Each new version counts as one attempt. The maximum is 5.</span>
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {ATTEMPTS.map((count) => (
@@ -302,14 +302,14 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
 
           {!isTitle && (
             <section className={`${cardClass} space-y-4`}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">2 · What students hand in</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">2 · Submission requirements</h3>
 
               {type === "File" ? (
                 <>
                   <div>
                     <p className={labelClass}>
-                      Accepted files
-                      <span className={hintClass}>Press a type to allow it or block it.</span>
+                      Accepted file types
+                      <span className={hintClass}>Select the file types that students may submit.</span>
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {FILE_TYPES.map((item) => {
@@ -330,13 +330,13 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                         );
                       })}
                     </div>
-                    {allowedTypes.length === 0 && <p className="mt-1.5 text-xs text-[#b42318]">Pick at least one file type.</p>}
+                    {allowedTypes.length === 0 && <p className="mt-1.5 text-xs text-[#b42318]">Select at least one file type.</p>}
                   </div>
 
                   <div>
                     <p className={labelClass}>
-                      Biggest file
-                      <span className={hintClass}>The largest single file a student can upload.</span>
+                      Maximum file size
+                      <span className={hintClass}>The maximum size of a single uploaded file.</span>
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {sizes.map((size) => (
@@ -358,19 +358,19 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                   <label className="flex items-start gap-3 text-sm text-[#203028]">
                     <input type="checkbox" checked={resubmit} onChange={(event) => setResubmit(event.target.checked)} className="mt-1 h-4 w-4" />
                     <span className="font-semibold">
-                      Students can replace a file while it waits for review
-                      <span className={hintClass}>If off, a new version is accepted only after you ask for changes.</span>
+                      Allow students to replace a submission while it is awaiting review
+                      <span className={hintClass}>If disabled, a new version is accepted only after revisions are requested.</span>
                     </span>
                   </label>
                 </>
               ) : (
-                <p className="text-sm text-[#59645d]">Students send a link for this assignment.</p>
+                <p className="text-sm text-[#59645d]">Students submit a link for this assignment.</p>
               )}
 
               <div className="border-t border-[#edf2ec] pt-4">
                 <p className={labelClass}>
-                  Template or guide files for students
-                  <span className={hintClass}>Optional. Up to {ATTACHMENT_LIMIT} files your students can download, such as a form or an outline.</span>
+                  Templates and reference materials
+                  <span className={hintClass}>Optional. Up to {ATTACHMENT_LIMIT} files that students may download, such as a template or an outline.</span>
                 </p>
 
                 {(keptFiles.length > 0 || newFiles.length > 0) && (
@@ -411,7 +411,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
                     </svg>
-                    Add a file
+                    Attach a file
                     <input
                       type="file"
                       accept={FILE_TYPES.map((item) => `.${item}`).join(",")}
@@ -425,7 +425,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                     />
                   </label>
                   <span className="text-sm text-[#59645d]">
-                    {keptFiles.length + newFiles.length} of {ATTACHMENT_LIMIT} files{filesLeft <= 0 ? " (the most allowed)" : ""}
+                    {keptFiles.length + newFiles.length} of {ATTACHMENT_LIMIT} files{filesLeft <= 0 ? " (maximum reached)" : ""}
                   </span>
                 </div>
               </div>
@@ -434,13 +434,13 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
 
           {!isTitle && role === "Dean" && (
             <section className={`${cardClass} lg:col-span-2 xl:col-span-1`}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">3 · After students submit</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">3 · After submission</h3>
               <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
                 <label className="flex items-start gap-3 text-sm text-[#203028]">
                   <input type="checkbox" checked={grammar} onChange={(event) => setGrammar(event.target.checked)} className="mt-1 h-4 w-4" />
                   <span className="font-semibold">
-                    Needs a grammar check
-                    <span className={hintClass}>After the review, the Grammarian checks it too.</span>
+                    Requires a grammar check
+                    <span className={hintClass}>After the review, the Grammarian also checks the submission.</span>
                   </span>
                 </label>
 
@@ -448,7 +448,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                   <input type="checkbox" checked={finalOutput} onChange={(event) => setFinalOutput(event.target.checked)} className="mt-1 h-4 w-4" />
                   <span className="font-semibold">
                     Final output
-                    <span className={hintClass}>The Dean&apos;s Secretary collects it once it is approved.</span>
+                    <span className={hintClass}>The Dean&apos;s Secretary receives it once it is approved.</span>
                   </span>
                 </label>
               </div>
