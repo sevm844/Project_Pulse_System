@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
 import { useCallback, useEffect, useState } from "react";
 import { classLabel } from "../../_lib/academics";
@@ -24,7 +25,7 @@ export default function ArchiveRecordsPage() {
   const load = useCallback(async () => {
     try {
       const rows = await fetchFinalRecords(true);
-      setRecords(rows.sort((a, b) => (b.archived_at ?? "").localeCompare(a.archived_at ?? "")));
+      setRecords(sortedByName(rows, (row) => row.group_name));
       setError("");
     } catch (err) {
       setError(errorMessage(err, "Unable to load the archive."));

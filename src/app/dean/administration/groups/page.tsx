@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../../_lib/alphabet";
 import { useAcademics } from "../../../_lib/academics";
 import { classLabel } from "../../../_lib/academics";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -40,7 +41,7 @@ export default function DeanGroupsPage() {
 
   const filteredGroups = useMemo(
     () =>
-      groups.filter(
+      sortedByName(groups, (group) => group.group_name).filter(
         (group) =>
           (course === "All" || group.course === course) && (term === ALL_TERMS || termLabel(group) === term),
       ),

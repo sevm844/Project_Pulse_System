@@ -1,5 +1,6 @@
 "use client";
 
+import { compareNames } from "../../_lib/alphabet";
 import { useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import GrammarianShell from "../_components/GrammarianShell";
@@ -37,8 +38,8 @@ export default function GrammarianManuscriptsPage() {
     () =>
       (groups ?? [])
         .filter((g) => `${g.group_name} ${g.course} ${g.section} ${g.adviser ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()))
-        // Newest submission first; groups with nothing submitted yet last.
-        .sort((a, b) => (b.latest_saved_at ?? "").localeCompare(a.latest_saved_at ?? "") || a.group_name.localeCompare(b.group_name)),
+        // A to Z by team name.
+        .sort((a, b) => compareNames(a.group_name, b.group_name)),
     [groups, search],
   );
 

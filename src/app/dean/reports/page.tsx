@@ -1,5 +1,6 @@
 "use client";
 
+import { compareNames, sortedByName } from "../../_lib/alphabet";
 import { useAcademics } from "../../_lib/academics";
 import { classLabel } from "../../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
@@ -73,7 +74,7 @@ export default function DeanReportsPage() {
   const filteredProjects = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
 
-    return projects.filter((project) => {
+    return sortedByName(projects, (project) => project.group_name).filter((project) => {
       const searchable = [
         project.course,
         project.section,
@@ -110,7 +111,7 @@ export default function DeanReportsPage() {
       counts.set(name, (counts.get(name) || 0) + 1);
     }
 
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    return [...counts.entries()].sort((a, b) => compareNames(a[0], b[0]));
   }, [filteredProjects]);
 
   return (

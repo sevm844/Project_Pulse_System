@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
 import Link from "next/link";
 import { classLabel } from "../../_lib/academics";
@@ -166,7 +167,7 @@ export default function GrammarianCertificatesPage() {
                 <p className="rounded-2xl border border-dashed border-[#cfd9d1] bg-white p-6 text-center text-sm text-[#7b877f]">Nothing is waiting. When the Dean sends you a manuscript, it appears here.</p>
               ) : (
                 <ul className="space-y-3">
-                  {queue.waiting.map((row) => (
+                  {sortedByName(queue.waiting, (row) => row.group_name).map((row) => (
                     <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -235,7 +236,7 @@ export default function GrammarianCertificatesPage() {
                 <p className="rounded-2xl border border-dashed border-[#cfd9d1] bg-white p-6 text-center text-sm text-[#7b877f]">Nothing issued yet.</p>
               ) : (
                 <ul className="space-y-3">
-                  {queue.issued.map((row) => (
+                  {sortedByName(queue.issued, (row) => row.group_name).map((row) => (
                     <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -268,7 +269,7 @@ export default function GrammarianCertificatesPage() {
               <section aria-label="Returned to the Dean">
                 <h3 className="mb-3 text-base font-semibold text-[#203028]">Returned to the Dean ({queue.returned.length})</h3>
                 <ul className="space-y-3">
-                  {queue.returned.map((row) => (
+                  {sortedByName(queue.returned, (row) => row.group_name).map((row) => (
                     <li key={row.referral_id} id={focusId.group(row.group_id)} className="rounded-2xl border border-[#dfe8df] bg-white p-4">
                       <p className="text-sm font-semibold text-[#203028]">
                         {row.group_name} <span className="font-normal text-[#59645d]">&middot; version {row.version_no}</span>

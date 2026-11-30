@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
 import { useCallback, useEffect, useState } from "react";
 import { classLabel } from "../../_lib/academics";
@@ -53,7 +54,7 @@ export default function GroupFoldersPage() {
     setBusy(false);
   }
 
-  const visible = records.filter((record) => matchesSearch(record, query));
+  const visible = sortedByName(records, (record) => record.group_name).filter((record) => matchesSearch(record, query));
 
   // A notice about one group (?group=5) opens its folder and scrolls to it.
   useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));

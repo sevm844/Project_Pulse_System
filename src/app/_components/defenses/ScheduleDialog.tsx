@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import { useEffect, useState, type FormEvent } from "react";
 import { classLabel } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
@@ -48,7 +49,7 @@ export default function ScheduleDialog({ defense, onClose, onSaved }: Props) {
           apiFetch<ApiPanelist[]>("/panelists"),
         ]);
 
-        setGroups(groupList.filter((group) => group.project));
+        setGroups(sortedByName(groupList.filter((group) => group.project), (group) => group.group_name));
         setPanelists(panelistList);
       } catch (err) {
         setError(errorMessage(err, "Unable to load groups and panelists."));

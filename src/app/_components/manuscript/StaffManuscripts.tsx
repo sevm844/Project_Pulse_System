@@ -1,5 +1,6 @@
 "use client";
 
+import { compareNames } from "../../_lib/alphabet";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
@@ -69,7 +70,7 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
       (groups ?? [])
         .filter((g) => (showEmpty || !isEmptyGroup(g)) && (!onlyOpen || g.open_comments > 0))
         .filter((g) => `${g.group_name} ${g.course} ${g.section} ${g.adviser ?? ""}`.toLowerCase().includes(needle))
-        .sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)) || a.group_name.localeCompare(b.group_name)),
+        .sort((a, b) => compareNames(a.group_name, b.group_name)),
     [groups, showEmpty, onlyOpen, needle],
   );
 

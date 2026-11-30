@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../PulseLoader";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -95,7 +96,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
       touched.current = false;
 
       setNewRows(
-        eligible.map((g) => ({
+        sortedByName(eligible, (g) => g.group_name).map((g) => ({
           key: `p-${g.project_id}`,
           projectId: g.project_id,
           defenseId: null,

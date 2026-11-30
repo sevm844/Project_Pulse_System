@@ -1,5 +1,6 @@
 "use client";
 
+import { compareNames, sortedByName } from "../_lib/alphabet";
 import Link from "next/link";
 import { classLabel } from "../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
@@ -77,7 +78,7 @@ export default function DeanDashboardPage() {
       }
     }
 
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    return [...counts.entries()].sort((a, b) => compareNames(a[0], b[0]));
   }, [projects]);
 
   return (
@@ -190,7 +191,7 @@ export default function DeanDashboardPage() {
                 </thead>
 
                 <tbody className="divide-y divide-[#edf2ec] bg-white">
-                  {projects.slice(0, 8).map((project) => (
+                  {sortedByName(projects, (project) => project.group_name).slice(0, 8).map((project) => (
                     <tr key={project.project_id} className="transition hover:bg-[#fbfdfb]">
                       <td className="px-4 py-4 text-[#59645d]">
                         {classLabel(project.course, project.section)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
 import type { JSONContent } from "@tiptap/react";
 import { classLabel } from "../../_lib/academics";
@@ -51,7 +52,7 @@ export default function DeanCertificatesPage() {
   const chosen = candidates?.find((c) => c.project_id === projectId);
   // Normally only groups that passed their Final Defense are offered: those are the final manuscripts. The Dean can widen the
   // list for an exception; the chosen group always stays in it.
-  const offered = (candidates ?? []).filter((c) => showAll || c.final_defense_passed || c.project_id === projectId);
+  const offered = sortedByName(candidates ?? [], (c) => c.group_name).filter((c) => showAll || c.final_defense_passed || c.project_id === projectId);
   const hiddenCount = (candidates ?? []).length - offered.length;
 
   function choose(id: number | "") {

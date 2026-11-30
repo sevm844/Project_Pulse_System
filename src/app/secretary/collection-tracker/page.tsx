@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
 import { useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
@@ -50,7 +51,7 @@ export default function CollectionTrackerPage() {
     return [...seen.entries()].map(([id, title]) => ({ id, title }));
   }, [records]);
 
-  const visible = records.filter(
+  const visible = sortedByName(records, (record) => record.group_name).filter(
     (record) => (course === "All" || record.course === course) && matchesSearch(record, query),
   );
 

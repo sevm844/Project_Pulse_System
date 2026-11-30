@@ -1,3 +1,4 @@
+import { sortedByName } from "../../_lib/alphabet";
 import Link from "next/link";
 import { classLabel } from "../../_lib/academics";
 import { phasesDone, type ApiPhase, type ApiProgress, type PhaseState } from "../../_lib/progress";
@@ -91,7 +92,7 @@ export function ProgressMini({ progress }: { progress: ApiProgress }) {
 export function ProgressList({ items, href }: { items: ApiProgress[]; href: string }) {
   return (
     <ul className="divide-y divide-[#edf2ec] rounded-xl border border-[#edf2ec] bg-white">
-      {items.map((item) => (
+      {sortedByName(items, (item) => item.group_name).map((item) => (
         <li key={item.project_id}>
           <Link href={href} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 px-4 py-3.5 transition hover:bg-[#fbfdfb]">
             <span className="min-w-0">

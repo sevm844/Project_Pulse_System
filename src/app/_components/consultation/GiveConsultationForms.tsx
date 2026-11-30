@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchConsultationGroups, giveConsultationForms, type ConsultationGroup } from "../../_lib/consultation";
@@ -42,7 +43,7 @@ export default function GiveConsultationForms({ onGiven }: { onGiven: () => void
   const shown = useMemo(() => {
     const needle = search.trim().toLowerCase();
 
-    return (groups ?? []).filter((g) => (course === "All" || g.course === course) && (section === "All" || g.section === section) && (!needle || g.group_name.toLowerCase().includes(needle)));
+    return sortedByName(groups ?? [], (g) => g.group_name).filter((g) => (course === "All" || g.course === course) && (section === "All" || g.section === section) && (!needle || g.group_name.toLowerCase().includes(needle)));
   }, [groups, course, section, search]);
 
   // A group with a form it has not sent cannot be given another one.

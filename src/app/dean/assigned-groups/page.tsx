@@ -1,5 +1,6 @@
 "use client";
 
+import { sortedByName } from "../../_lib/alphabet";
 import { useAcademics } from "../../_lib/academics";
 import { classLabel } from "../../_lib/academics";
 import Link from "next/link";
@@ -66,7 +67,7 @@ export default function DeanAssignedGroupsPage() {
 
   const filteredProjects = useMemo(
     () =>
-      projects.filter(
+      sortedByName(projects, (project) => project.group_name).filter(
         (project) =>
           (courseFilter === "All" || project.course === courseFilter) &&
           (sectionFilter === "All" || project.section === sectionFilter) &&
