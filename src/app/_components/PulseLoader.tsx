@@ -25,7 +25,7 @@ export default function PulseLoader({
       <style>{`
         .pl-root { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
         .pl-full { position: fixed; inset: 0; z-index: 9000; background: #fff; gap: 14px; }
-        .pl-page { position: fixed; top: var(--shell-top, 0px); left: var(--shell-left, 0px); right: 0; bottom: 0; z-index: 40; background: rgba(255,255,255,0.8); pointer-events: none; gap: 12px; }
+        .pl-page { position: fixed; top: var(--shell-top, 0px); left: var(--shell-left, 0px); right: 0; bottom: 0; z-index: 40; background: #fff; pointer-events: none; gap: 12px; }
         .pl-inline { padding: 56px 16px; width: 100%; }
         .pl-logo { animation: pl-thump 1.1s ease-in-out infinite; }
         .pl-logo img { border-radius: 16px; box-shadow: 0 8px 22px rgba(18,63,43,0.14); }
