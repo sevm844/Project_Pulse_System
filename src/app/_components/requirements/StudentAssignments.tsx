@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import FormsShelf from "./FormsShelf";
@@ -231,7 +232,7 @@ export default function StudentAssignments({
           </p>
         )}
 
-        {loading && !otherPane && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+        {loading && !otherPane && <PulseLoader />}
 
         {!loading && !otherPane && ordered.length === 0 && (
           <p className="mt-10 text-center text-sm text-[#9aa59e]">

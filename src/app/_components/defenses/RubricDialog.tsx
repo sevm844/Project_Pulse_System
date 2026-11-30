@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { errorMessage } from "../../_lib/groups";
@@ -106,7 +107,7 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
               {error}
             </p>
           )}
-          {!form && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
+          {!form && !error && <PulseLoader />}
           {form && <PaperFor form={form} />}
         </div>
       </div>

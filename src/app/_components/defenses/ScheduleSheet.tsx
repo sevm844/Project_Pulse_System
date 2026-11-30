@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, apiFetch } from "../../_lib/api";
@@ -530,7 +531,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           )}
         </div>
 
-        {loading && <p className="px-5 py-8 text-sm text-[#7b877f]">Loading...</p>}
+        {loading && <PulseLoader />}
 
         {!loading && rows.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#9aa59e]">

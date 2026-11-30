@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ConsultationFormRow from "./ConsultationFormRow";
 import RemoveIconButton from "../RemoveIconButton";
@@ -75,7 +76,7 @@ export default function StudentConsultation() {
         {error}
       </p>
     ) : (
-      <p className="mt-6 text-sm text-[#7b877f]">Loading...</p>
+      <PulseLoader />
     );
   }
 

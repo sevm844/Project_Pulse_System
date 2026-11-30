@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useState } from "react";
 import { approveMonitoringRow, fetchMonitoringForm, saveMonitoringForm, signMonitoringRow, type MonitoringFormData } from "../../_lib/advisers";
 import { deleteSignature, fetchSignature, saveSignature, signatureDataUrl } from "../../_lib/certificates";
@@ -111,7 +112,7 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
   const typed = Object.values(drafts).some((text) => text.trim());
 
   if (!form) {
-    return error ? <p role="alert" className="text-xs font-semibold text-[#b42318]">{error}</p> : <p className="text-sm text-[#7b877f]">Loading...</p>;
+    return error ? <p role="alert" className="text-xs font-semibold text-[#b42318]">{error}</p> : <PulseLoader />;
   }
 
   // The cover is filled in by the system from the group (team name, members leader first, chosen title): students write only the milestones.

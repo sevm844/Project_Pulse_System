@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchConsultationGroups, giveConsultationForms, type ConsultationGroup } from "../../_lib/consultation";
 import { useAcademics } from "../../_lib/academics";
@@ -118,7 +119,7 @@ export default function GiveConsultationForms({ onGiven }: { onGiven: () => void
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search a group" aria-label="Search a group" className={`${select} w-48`} />
           </div>
 
-          {!groups && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
+          {!groups && !error && <PulseLoader />}
 
           {groups && (
             <>

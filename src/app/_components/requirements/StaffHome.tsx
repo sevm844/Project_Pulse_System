@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
@@ -113,7 +114,7 @@ export default function StaffHome({ role }: { role: HomeRole }) {
           />
 
           {loading ? (
-            <p className="text-sm text-[#7b877f]">Loading...</p>
+            <PulseLoader />
           ) : waiting.length === 0 ? (
             <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">{copy[role].idle}</p>
           ) : (

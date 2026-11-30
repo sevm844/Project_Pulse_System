@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
@@ -84,7 +85,7 @@ export default function StudentSchedule() {
           {error}
         </p>
       )}
-      {rows === null && !error && <p className="mt-6 text-sm text-[#7b877f]">Loading...</p>}
+      {rows === null && !error && <PulseLoader />}
 
       {rows !== null && shown.length === 0 && (
         <p className="mt-5 rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">

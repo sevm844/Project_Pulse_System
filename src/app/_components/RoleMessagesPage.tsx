@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "./PulseLoader";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   clockLabel,
@@ -271,7 +272,7 @@ export default function RoleMessagesPage({
                 ))
               )
             ) : loading ? (
-              <p className="px-4 py-6 text-center text-sm text-[#7b877f]">Loading...</p>
+              <PulseLoader />
             ) : filtered.length === 0 ? (
               <p className="px-4 py-6 text-center text-sm leading-6 text-[#7b877f]">
                 {conversations.length === 0

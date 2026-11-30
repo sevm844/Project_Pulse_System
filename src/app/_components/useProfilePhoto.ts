@@ -26,8 +26,15 @@ const clearLegacy = (slug: string) => {
   }
 };
 
+// Every page draws its own header, so the photo is remembered for this tab: a page change shows it at once and does not ask the server again.
+let known: { slug: string; photo: string | null } | null = null;
+
 export function useProfilePhoto(slug: string) {
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photo, setPhotoState] = useState<string | null>(() => (known && known.slug === slug ? known.photo : null));
+  const setPhoto = useCallback((value: string | null) => {
+    known = { slug, photo: value };
+    setPhotoState(value);
+  }, [slug]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,6 +42,8 @@ export function useProfilePhoto(slug: string) {
     let cancelled = false;
 
     (async () => {
+      if (known && known.slug === slug) return;
+
       try {
         let current = await fetchProfilePhoto();
         const old = readLegacy(slug);
@@ -64,7 +73,7 @@ export function useProfilePhoto(slug: string) {
       cancelled = true;
       window.removeEventListener(updatedEvent(slug), sync);
     };
-  }, [slug]);
+  }, [slug, setPhoto]);
 
   const change = useCallback(
     async (file: File) => {
@@ -82,7 +91,7 @@ export function useProfilePhoto(slug: string) {
 
       setBusy(false);
     },
-    [slug],
+    [slug, setPhoto],
   );
 
   const remove = useCallback(async () => {
@@ -99,7 +108,7 @@ export function useProfilePhoto(slug: string) {
     }
 
     setBusy(false);
-  }, [slug]);
+  }, [slug, setPhoto]);
 
   return { photo, busy, error, change, remove };
 }

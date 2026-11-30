@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../_components/PulseLoader";
 import Link from "next/link";
 import { classLabel } from "../../_lib/academics";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
@@ -155,7 +156,7 @@ export default function GrammarianCertificatesPage() {
             {error}
           </p>
         )}
-        {!queue && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
+        {!queue && !error && <PulseLoader />}
 
         {queue && (
           <>

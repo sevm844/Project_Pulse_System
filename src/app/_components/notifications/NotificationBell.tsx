@@ -30,21 +30,28 @@ const KIND: Record<string, { label: string; icon: string }> = {
 };
 const OTHER = { label: "Notice", icon: "M12 4a5 5 0 0 0-5 5v3l-1.5 3h13L17 12V9a5 5 0 0 0-5-5zM10 18a2 2 0 0 0 4 0" };
 
+// Every page draws its own header, so the last answer is remembered for this tab: the count shows at once after a page change and the server is not asked
+// again until it is a little old (the bell still checks every minute, and straight away when it is opened).
+let lastFeed: { unread: number; items: ApiNotification[]; at: number } | null = null;
+const FRESH_MS = 20000;
+
 // The header bell. It shows how many notices are unread and opens a small window under it (newest first, unread marked); the full list stays one link away.
 export default function NotificationBell({ href }: { href: string }) {
   const router = useRouter();
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(() => lastFeed?.unread ?? 0);
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<ApiNotification[] | null>(null);
+  const [items, setItems] = useState<ApiNotification[] | null>(() => lastFeed?.items ?? null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const box = useRef<HTMLDivElement>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (force = true) => {
     if (!getStoredToken()) return;
+    if (!force && lastFeed && Date.now() - lastFeed.at < FRESH_MS) return;
 
     try {
       const feed = await fetchNotifications();
+      lastFeed = { unread: feed.unread_count, items: feed.items, at: Date.now() };
       setUnread(feed.unread_count);
       setItems(feed.items);
       setFailed(false);
@@ -55,13 +62,14 @@ export default function NotificationBell({ href }: { href: string }) {
   }, []);
 
   useEffect(() => {
-    queueMicrotask(() => void refresh());
+    queueMicrotask(() => void refresh(false));
     const timer = window.setInterval(() => void refresh(), 60000);
-    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
+    const onChanged = () => void refresh();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
 
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, refresh);
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChanged);
     };
   }, [refresh]);
 

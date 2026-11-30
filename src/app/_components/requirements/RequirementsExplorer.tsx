@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
 import { readFocus } from "../../_lib/focus";
@@ -244,7 +245,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
 
       {error && <p role="alert" className="mt-4 text-sm text-[#b42318]">{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm text-[#2f6f3a]">{notice}</p>}
-      {loading && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+      {loading && <PulseLoader />}
 
       {/* 1. Courses */}
       {!loading && !nav.course && (

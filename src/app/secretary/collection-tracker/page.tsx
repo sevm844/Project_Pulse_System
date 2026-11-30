@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../_components/PulseLoader";
 import { useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
@@ -128,7 +129,7 @@ export default function CollectionTrackerPage() {
           </p>
         )}
 
-        {loading && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+        {loading && <PulseLoader />}
 
         {!loading && columns.length === 0 && !error && (
           <p className="mt-12 text-center text-sm text-[#9aa59e]">

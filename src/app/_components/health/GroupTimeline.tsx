@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage } from "../../_lib/groups";
@@ -60,7 +61,7 @@ export default function GroupTimeline({ groupId }: { groupId: number }) {
     );
   }
 
-  if (!events) return <p className="text-sm text-[#7b877f]">Loading...</p>;
+  if (!events) return <PulseLoader />;
 
   const today = todayKey();
   const dated = events.filter((event) => event.date);

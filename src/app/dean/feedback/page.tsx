@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../_components/PulseLoader";
 import { useCallback, useEffect, useState } from "react";
 import DeanShell from "../_components/DeanShell";
 import { apiFetch } from "../../_lib/api";
@@ -96,7 +97,7 @@ export default function DeanFeedbackPage() {
             </select>
           </div>
 
-          {loading && <p className="mt-6 text-sm text-[#7b877f]">Loading...</p>}
+          {loading && <PulseLoader />}
 
           {!loading && visible.length === 0 && (
             <p className="mt-10 text-center text-sm text-[#9aa59e]">

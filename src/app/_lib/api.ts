@@ -47,7 +47,7 @@ export type ApiRole = {
   role_description: string | null;
 };
 
-export async function apiFetch<T>(
+async function send<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
@@ -65,9 +65,17 @@ export async function apiFetch<T>(
   }
 
   let response: Response;
+  const isRead = (options.method ?? "GET").toUpperCase() === "GET";
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+
+    // A busy moment on the server: a read is quietly tried again (at most twice) instead of showing an error.
+    for (let tries = 0; isRead && response.status === 429 && tries < 2; tries++) {
+      const wait = Number(response.headers.get("Retry-After")) || 3;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 6) * 1000));
+      response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+    }
   } catch {
     throw new ApiError(
       "Cannot reach the server. Please check that the backend is running.",
@@ -109,6 +117,53 @@ export async function apiFetch<T>(
   }
 
   return data as T;
+}
+
+// Moving quickly between pages used to ask the server for the same lists again and again (and use up its allowance, which showed "Too many attempts").
+// Reads are therefore shared: the same read asked while it is still on its way gets the same answer, and an answer is reused for a few seconds.
+// Any change (POST, PUT, DELETE) throws the saved answers away, so what a person has just done is always read fresh.
+const READ_REUSE_MS = 4000;
+const recentReads = new Map<string, { at: number; data: unknown }>();
+const readsOnTheWay = new Map<string, Promise<unknown>>();
+
+export async function apiFetch<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
+
+  if (method !== "GET") {
+    try {
+      return await send<T>(path, options);
+    } finally {
+      recentReads.clear();
+      readsOnTheWay.clear();
+    }
+  }
+
+  // A read that must never be shared (a poll, a call that can be cancelled) says so with cache: "no-store" or a signal.
+  if (options.cache === "no-store" || options.signal) return send<T>(path, options);
+
+  const key = `${getStoredToken() ?? ""}|${path}`;
+  const saved = recentReads.get(key);
+
+  if (saved && Date.now() - saved.at < READ_REUSE_MS) return structuredClone(saved.data) as T;
+
+  const pending = readsOnTheWay.get(key);
+  if (pending) return structuredClone(await pending) as T;
+
+  const request = send<T>(path, options);
+  readsOnTheWay.set(key, request);
+
+  try {
+    const data = await request;
+    // Only keep it if nothing was changed meanwhile (a change clears the map and the request is no longer the one on its way).
+    if (readsOnTheWay.get(key) === request) recentReads.set(key, { at: Date.now(), data });
+
+    return structuredClone(data) as T;
+  } finally {
+    if (readsOnTheWay.get(key) === request) readsOnTheWay.delete(key);
+  }
 }
 
 // Files are private: they are fetched with the login token, then saved or shown from memory.

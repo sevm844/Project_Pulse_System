@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../../_components/PulseLoader";
 import { useCallback, useEffect, useState } from "react";
 import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
@@ -151,7 +152,7 @@ export default function AuditLogsPage() {
 
         <div className="mt-5 divide-y divide-[#edf2ec]">
           {loading ? (
-            <p className="py-8 text-center text-sm text-[#7b877f]">Loading...</p>
+            <PulseLoader />
           ) : logs.length === 0 ? (
             <p className="py-8 text-center text-sm text-[#7b877f]">No activity matches these filters.</p>
           ) : (

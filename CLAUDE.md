@@ -286,6 +286,7 @@ Dean, Student, Adviser, Panelist, Grammarian, Dean's Secretary (the database rol
 - It automatically attaches the Bearer token from storage
 - On a 401 response, it auto-redirects to /login
 - On a 429 response, it shows a friendly rate-limit message
+- **Smooth page changes (UAT feedback, 2026-12-01: students switching pages fast saw lag and "Too many attempts")**: the server allows 600 requests a minute per person (`api` limiter, was 120). `apiFetch` shares reads: the same GET asked while it is on its way gets the same answer, an answer is reused for 4 seconds, any POST/PUT/DELETE throws the saved answers away, a 429 on a read is retried twice quietly; pass `cache: "no-store"` (or a `signal`) for a read that must never be shared. `RoleShell` no longer flashes "checking access" between pages of one portal and asks `/me` at most once a minute; the bell and `useProfilePhoto` remember their last answer for the tab. **Loading screens use `_components/PulseLoader.tsx` (the landing page logo heartbeat, `fullScreen` when opening a portal), never a bare "Loading..." paragraph.**
 - Auth token helpers live in `src/app/_utils/authStorage.ts`
   (`saveStoredToken`, `getStoredToken`, `AUTH_TOKEN_KEY`)
 - To log out, always call `logoutFromApi()` from `src/app/_lib/api.ts` —

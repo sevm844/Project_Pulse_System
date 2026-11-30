@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
@@ -104,7 +105,7 @@ export default function NotificationsFeed() {
         </p>
       )}
 
-      {loading && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+      {loading && <PulseLoader />}
 
       {!loading && visible.length === 0 && !error && (
         <p className="mt-12 text-center text-sm text-[#9aa59e]">

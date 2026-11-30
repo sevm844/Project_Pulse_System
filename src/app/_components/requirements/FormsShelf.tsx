@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
@@ -260,7 +261,7 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
         </p>
       )}
 
-      {forms === null && !error && <p className="mt-8 text-sm text-[#7b877f]">Loading...</p>}
+      {forms === null && !error && <PulseLoader />}
 
       {forms !== null && forms.length === 0 && (
         <p className="mt-10 text-center text-sm text-[#9aa59e]">

@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import ConsultationPaper from "./ConsultationPaper";
 import RowToggle from "../RowToggle";
@@ -93,7 +94,7 @@ export default function ConsultationFormRow({
               {error}
             </p>
           )}
-          {!shown && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
+          {!shown && !error && <PulseLoader />}
 
           {shown && (
             <>

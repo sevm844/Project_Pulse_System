@@ -21,6 +21,7 @@ import {
   initialsOf,
 } from "../_utils/authStorage";
 import CloseX from "./CloseX";
+import PulseLoader from "./PulseLoader";
 import FeedbackDialog from "./feedback/FeedbackDialog";
 import NotificationBell from "./notifications/NotificationBell";
 import ProfileMenu from "./ProfileMenu";
@@ -32,6 +33,12 @@ import { useProfilePhoto } from "./useProfilePhoto";
 
 // The menu types live with the menu itself (a link, or a parent that opens in place to show its links).
 export type { NavEntry, NavGroup, NavItem } from "./SidebarNav";
+
+// Every page draws its own shell, so moving between pages builds it again. These two remember (for this tab) that access was already checked and when the
+// server was last asked what roles this person holds, so a page change does not flash a "checking" screen or ask again.
+let accessVerifiedFor: string | null = null;
+let rolesAskedAt = 0;
+const ROLES_FRESH_MS = 60000;
 
 export type RoleShellProps = {
   title: string;
@@ -66,7 +73,8 @@ export default function RoleShell({
   const collapsedKey = `project-pulse-${slug}-sidebar-collapsed`;
   const home = `/${slug}`;
 
-  const [checkingAccess, setCheckingAccess] = useState(true);
+  // Opening the site: check first (the server and the first browser paint agree). Moving between pages of the same portal: already checked.
+  const [checkingAccess, setCheckingAccess] = useState(() => !(typeof window !== "undefined" && accessVerifiedFor === role && getStoredUserRole() === role));
   const [heldRoles, setHeldRoles] = useState<UserRole[]>(() => getStoredUserRoles());
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // On a phone the sidebar is a drawer that slides over the page.
@@ -84,7 +92,11 @@ export default function RoleShell({
       return;
     }
 
+    accessVerifiedFor = role;
     queueMicrotask(() => setCheckingAccess(false));
+
+    if (Date.now() - rolesAskedAt < ROLES_FRESH_MS) return;
+    rolesAskedAt = Date.now();
 
     // The Dean may have added or taken away one of this person's roles since they signed in: ask the server what they hold now.
     void apiFetch<{ role: string; roles?: string[] }>("/me")
@@ -135,8 +147,8 @@ export default function RoleShell({
 
   if (checkingAccess) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-white text-[#1f2a24]">
-        <p className="text-sm text-[#7b877f]">Checking access...</p>
+      <main className="min-h-screen bg-white">
+        <PulseLoader fullScreen label="Opening Project Pulse" />
       </main>
     );
   }

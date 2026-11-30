@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../_components/PulseLoader";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
@@ -162,7 +163,7 @@ function ResetPage() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-sm text-[#7b877f]">Loading...</p>}>
+    <Suspense fallback={<PulseLoader />}>
       <ResetPage />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../../_components/PulseLoader";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
@@ -152,7 +153,7 @@ export default function PanelistRubricPage() {
           </Link>
         </div>
 
-        {!loaded && <p className="text-sm text-[#7b877f]">Loading...</p>}
+        {!loaded && <PulseLoader />}
 
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">

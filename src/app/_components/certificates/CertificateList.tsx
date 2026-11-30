@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { errorMessage } from "../../_lib/groups";
@@ -53,7 +54,7 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
   }
 
   if (hideWhenEmpty && !error && (items === null || items.length === 0)) return null;
-  if (items === null && !error) return <p className="text-sm text-[#7b877f]">Loading...</p>;
+  if (items === null && !error) return <PulseLoader />;
 
   return (
     <div>

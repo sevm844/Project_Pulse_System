@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../PulseLoader";
 import { useEffect, useState } from "react";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { apiFetch } from "../../_lib/api";
@@ -42,7 +43,7 @@ export default function StudentDefenses() {
         </p>
       )}
 
-      {defenses === null && !error && <p className="text-sm text-[#7b877f]">Loading...</p>}
+      {defenses === null && !error && <PulseLoader />}
 
       {defenses?.length === 0 && (
         <div className="mt-16 text-center">

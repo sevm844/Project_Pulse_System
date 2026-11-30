@@ -1,5 +1,6 @@
 "use client";
 
+import PulseLoader from "../../../_components/PulseLoader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import StudentShell from "../../_components/StudentShell";
@@ -33,7 +34,7 @@ export default function StudentOfficialManuscriptPage() {
       <Link href="/student/manuscript" className="mb-3 inline-block text-xs font-semibold text-[#123f2b] hover:underline">
         ← All documents
       </Link>
-      {google === undefined && <p className="text-sm text-[#7b877f]">Loading...</p>}
+      {google === undefined && <PulseLoader />}
       {google?.enabled ? <GoogleManuscriptPanel docUrl={google.doc_url} /> : google !== undefined && <ManuscriptEditor />}
     </StudentShell>
   );
