@@ -75,17 +75,21 @@ export default function Toolbar({ editor, onError }: { editor: Editor; onError: 
     else chain().setHeading({ level: value === "chapter" ? 1 : value === "h1" ? 2 : 3 }).run();
   }
 
-  async function addImage(file: File | undefined) {
-    if (!file) return;
+  // Several pictures can be chosen at once (a capstone paper holds many screenshots); they go in one after another, in the order chosen.
+  async function addImages(files: FileList | null) {
+    const chosen = files ? Array.from(files) : [];
 
-    try {
-      const src = await imageToDataUrl(file);
-      // A paragraph follows the picture so the cursor lands after it (typing over a selected picture would delete it).
-      chain()
-        .insertContent([{ type: "image", attrs: { src, alt: file.name.replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
-        .run();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : "That image could not be added.");
+    for (const file of chosen) {
+      try {
+        const src = await imageToDataUrl(file);
+        // A paragraph follows the picture so the cursor lands after it (typing over a selected picture would delete it).
+        chain()
+          .insertContent([{ type: "image", attrs: { src, alt: file.name.replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
+          .run();
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : "That image could not be added.";
+        onError(chosen.length > 1 ? `${file.name}: ${reason}` : reason);
+      }
     }
 
     if (fileRef.current) fileRef.current.value = "";
@@ -203,14 +207,15 @@ export default function Toolbar({ editor, onError }: { editor: Editor; onError: 
         <Sep />
 
         <Btn title="Insert table" disabled={!on} onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>▦</Btn>
-        <Btn title="Insert image" disabled={!on} onClick={() => fileRef.current?.click()}>🖼</Btn>
+        <Btn title="Insert images from your computer" disabled={!on} onClick={() => fileRef.current?.click()}>🖼</Btn>
         <input
           ref={fileRef}
           type="file"
+          multiple
           accept="image/png,image/jpeg,image/gif,image/webp"
           className="sr-only"
-          aria-label="Choose an image"
-          onChange={(event) => void addImage(event.target.files?.[0])}
+          aria-label="Choose images"
+          onChange={(event) => void addImages(event.target.files)}
         />
         <Btn
           title="Link"

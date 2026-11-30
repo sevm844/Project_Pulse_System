@@ -1,7 +1,9 @@
-// Pictures are kept inside the document (as data), so each one is shrunk first: at most 1200 px wide and under the
-// server's 1 MB-per-image limit. Animated GIFs become still pictures.
+// Pictures are kept inside the document (as data), so each one is shrunk first. A capstone paper can hold many screenshots of the system, so the aim is about
+// 100 KB per picture (a page is 6.5 inches wide, so 1000 px is already sharper than print): the first of the choices below that reaches the aim is used, and a
+// picture that cannot reach it is kept at its smallest form as long as it stays under the server's limit. Animated GIFs become still pictures.
 const ALLOWED = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 const MAX_CHARS = 1_400_000;
+const TARGET_CHARS = 135_000; // about 100 KB of picture
 
 type Decoded = { source: CanvasImageSource; width: number; height: number; release: () => void };
 
@@ -38,11 +40,13 @@ export async function imageToDataUrl(file: File): Promise<string> {
 
   try {
     const attempts: { width: number; type: string; quality?: number }[] = [
-      { width: 1200, type: "image/png" },
-      { width: 1200, type: "image/jpeg", quality: 0.85 },
-      { width: 900, type: "image/jpeg", quality: 0.75 },
-      { width: 640, type: "image/jpeg", quality: 0.7 },
+      { width: 1000, type: "image/png" },
+      { width: 1000, type: "image/jpeg", quality: 0.82 },
+      { width: 1000, type: "image/jpeg", quality: 0.7 },
+      { width: 900, type: "image/jpeg", quality: 0.62 },
+      { width: 760, type: "image/jpeg", quality: 0.55 },
     ];
+    let smallest = "";
 
     for (const attempt of attempts) {
       const scale = Math.min(1, attempt.width / image.width);
@@ -61,8 +65,11 @@ export async function imageToDataUrl(file: File): Promise<string> {
       context.drawImage(image.source, 0, 0, canvas.width, canvas.height);
 
       const data = canvas.toDataURL(attempt.type, attempt.quality);
-      if (data.length <= MAX_CHARS) return data;
+      if (data.length <= TARGET_CHARS) return data;
+      if (smallest === "" || data.length < smallest.length) smallest = data;
     }
+
+    if (smallest !== "" && smallest.length <= MAX_CHARS) return smallest;
   } finally {
     image.release();
   }
