@@ -427,7 +427,6 @@ export default function DeanUsersPage() {
                 <th className="px-5 py-3 font-medium">Role</th>
                 <th className="px-5 py-3 font-medium">Status</th>
                 <th className="px-5 py-3 font-medium">Actions</th>
-                <th className="px-5 py-3 font-medium">ID</th>
               </tr>
             </thead>
 
@@ -508,16 +507,13 @@ export default function DeanUsersPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-xs text-[#7b877f]">
-                    {user.user_id}
-                  </td>
                 </tr>
               ))}
 
               {!loading && users.length === 0 && !error && (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={5}
                     className="px-5 py-8 text-center text-[#7b877f]"
                   >
                     {search || roleFilter || statusFilter ? "No accounts match these filters." : "No users found."}
