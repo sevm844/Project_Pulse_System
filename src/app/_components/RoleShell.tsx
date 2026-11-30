@@ -21,7 +21,6 @@ import {
   initialsOf,
 } from "../_utils/authStorage";
 import CloseX from "./CloseX";
-import DashboardSearchIcon from "./DashboardSearchIcon";
 import FeedbackDialog from "./feedback/FeedbackDialog";
 import NotificationBell from "./notifications/NotificationBell";
 import ProfileMenu from "./ProfileMenu";
@@ -237,10 +236,6 @@ export default function RoleShell({
                 >
                   Feedback
                 </button>
-
-                <div className="hidden sm:block">
-                  <DashboardSearchIcon />
-                </div>
 
                 <NotificationBell href={`${home}/notifications`} />
 
