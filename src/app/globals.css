@@ -143,3 +143,8 @@ input[type="password"]::-ms-clear {
   .picker-list { animation: none; }
 }
 
+
+/* A line of a table of contents (pasted from Google Docs or Word): the title, a dotted leader, and the page number on the right edge. */
+.manuscript-sheet p[data-toc-page] { display: flex; align-items: baseline; text-indent: 0; margin-bottom: 0.1em; }
+.manuscript-sheet p[data-toc-page]::before { content: ""; order: 1; flex: 1 1 auto; min-width: 1.5em; height: 0; margin: 0 0.3em 0.3em; border-bottom: 2px dotted currentColor; align-self: flex-end; }
+.manuscript-sheet p[data-toc-page]::after { content: attr(data-toc-page); order: 2; }

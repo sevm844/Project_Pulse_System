@@ -1,4 +1,4 @@
-import { BODY_FONT, BODY_SIZE, HEADING_SIZE, headingsOf, marginsOf, placeCells, plainText, type Block, type ExportOptions, type Para, type Run, type TableBlock, type TitlePage } from "./model";
+import { BODY_FONT, BODY_SIZE, HEADING_SIZE, contentWidthOf, headingsOf, marginsOf, placeCells, plainText, type Block, type ExportOptions, type Para, type Run, type TableBlock, type TitlePage } from "./model";
 
 // The PDF is drawn by pdfmake from the shared model. Arimo, Tinos and Cousine are look-alikes of Arial, Times New Roman
 // and Courier New with the very same letter widths, so lines and pages break where they would in the original fonts.
@@ -54,7 +54,43 @@ function spacing(para: Para, inCell: boolean): [number, number, number, number] 
   return [0, 0, 0, 0.4 * size];
 }
 
+// The width of the text area, set by buildPdf; a table-of-contents line needs it to place its dotted leader.
+let textWidth = 468;
+
+function measure(text: string, bold: boolean): number {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return text.length * BODY_SIZE * 0.5;
+  // A font of N px measures N pt text, the same proportions (Arial and Arimo have the same letter widths).
+  context.font = `${bold ? "bold " : ""}${BODY_SIZE}px Arial, Arimo, sans-serif`;
+
+  return context.measureText(text).width;
+}
+
+// Title, dotted leader, page number on the right edge: two columns, the leader is made of dots sized to fill the left one.
+function tocNode(para: Para): Node {
+  const toc = para.toc as { page: string; level: number };
+  const title = para.runs.map((run) => run.text).join("");
+  const bold = para.runs.some((run) => run.bold);
+  const indent = toc.level * 16;
+  const numberWidth = measure(toc.page, false) + 6;
+  const leftWidth = textWidth - indent - numberWidth;
+  const dot = measure(".", false);
+  const room = leftWidth - measure(title, bold) - 8;
+  const dots = room > dot * 3 ? ".".repeat(Math.floor(room / dot) - 1) : "";
+
+  return {
+    columns: [
+      { text: [{ text: title, bold }, { text: dots ? ` ${dots}` : "" }], width: leftWidth },
+      { text: toc.page, width: numberWidth, alignment: "right" },
+    ],
+    fontSize: BODY_SIZE,
+    margin: [indent, 0, 0, 3],
+  };
+}
+
 function paragraph(para: Para, inCell: boolean): Node {
+  if (para.toc && !inCell) return tocNode(para);
+
   const node: Node = {
     // An empty paragraph keeps its height, like a blank line in the editor.
     text: para.runs.length ? para.runs.map((r) => inline(r, para)) : [{ text: " ", fontSize: sizeOf(para) }],
@@ -216,6 +252,7 @@ export async function buildPdf(blocks: Block[], options: ExportOptions): Promise
   const layout = options.layout ?? "thesis";
   const thesis = layout === "thesis";
   const margins = marginsOf(layout);
+  textWidth = contentWidthOf(layout);
   const headings = headingsOf(blocks);
   const wantsToc = options.toc && headings.length > 0;
 

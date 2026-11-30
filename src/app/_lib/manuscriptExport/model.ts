@@ -27,6 +27,7 @@ export type Para = {
   lineHeight: number; // lines, the way Word and Google Docs count them (1, 1.15, 1.5, 2)
   indent: number; // first-line indent, pt
   heading?: 1 | 2 | 3;
+  toc?: { page: string; level: number }; // a line of a table of contents: the page number goes on the right edge after a dotted leader
 };
 export type ListBlock = { t: "list"; ordered: boolean; items: Block[][] };
 export type Cell = { header: boolean; colSpan: number; rowSpan: number; align?: Align; blocks: Block[] };
@@ -136,6 +137,7 @@ function paragraph(node: JSONContent): Para {
     lineHeight: spacing >= 0.5 && spacing <= 5 ? spacing : 1.5,
     indent: toPt(typeof node.attrs?.textIndent === "string" ? node.attrs.textIndent : null),
     heading: level,
+    toc: typeof node.attrs?.tocPage === "string" && node.attrs.tocPage ? { page: node.attrs.tocPage, level: Math.min(5, Math.max(0, parseInt(String(node.attrs?.tocLevel ?? "0"), 10) || 0)) } : undefined,
   };
 }
 

@@ -13,6 +13,7 @@ import PagedScroll from "./PagedScroll";
 import Toolbar from "./Toolbar";
 import ZoomBox from "./ZoomBox";
 import { createManuscriptExtensions } from "./extensions";
+import PasteNote from "./PasteNote";
 import { CollabProvider, cursorColor, type CollabStatus } from "../../_lib/collab";
 import {
   fetchGroupDocument,
@@ -396,6 +397,8 @@ function DocumentEditorBody({ documentId, provider, collabStatus, fromFormId }: 
           </button>
         </div>
       )}
+
+      <PasteNote />
 
       {removedNote && (
         <div role="status" className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">

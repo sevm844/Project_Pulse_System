@@ -60,6 +60,16 @@ export async function buildDocx(blocks: Block[], options: ExportOptions): Promis
     const first = firstBodyParagraph;
     firstBodyParagraph = false;
 
+    // A table-of-contents line: a right tab stop at the edge of the text with a dotted leader, then the page number.
+    if (para.toc && !ctx.inCell && !ctx.list) {
+      return new d.Paragraph({
+        tabStops: [{ type: d.TabStopType.RIGHT, position: contentTwips, leader: d.LeaderType.DOT }],
+        indent: { left: para.toc.level * 320 },
+        spacing: { line: 276, lineRule: d.LineRuleType.AUTO, after: 60 },
+        children: [...runs(para), new d.TextRun({ children: [new d.Tab(), para.toc.page] })],
+      });
+    }
+
     return new d.Paragraph({
       heading: headingStyle,
       keepNext: para.heading ? true : undefined,

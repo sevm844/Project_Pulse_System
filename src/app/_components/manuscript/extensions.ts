@@ -11,6 +11,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import { TextStyleKit } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import { Pagination } from "./pagination";
+import { PasteHelpers } from "./paste";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -74,6 +75,30 @@ const BlockFormat = Extension.create({
           },
         },
       },
+      {
+        // A line of a table of contents: the page number sits on the right edge after a dotted leader, the level indents it (see paste.ts).
+        types: ["paragraph"],
+        attributes: {
+          tocPage: {
+            default: null,
+            parseHTML: (element) => {
+              const value = element.getAttribute("data-toc-page");
+
+              return value && /^([0-9]{1,4}|[ivxlcdmIVXLCDM]{1,8})$/.test(value) ? value : null;
+            },
+            renderHTML: (attributes) => (attributes.tocPage ? { "data-toc-page": attributes.tocPage } : {}),
+          },
+          tocLevel: {
+            default: null,
+            parseHTML: (element) => {
+              const value = element.getAttribute("data-toc-level");
+
+              return value && /^[0-5]$/.test(value) ? value : null;
+            },
+            renderHTML: (attributes) => (attributes.tocPage && attributes.tocLevel ? { "data-toc-level": attributes.tocLevel, style: `padding-left: calc(${attributes.tocLevel} * 1.6em)` } : attributes.tocPage ? { "data-toc-level": "0" } : {}),
+          },
+        },
+      },
     ];
   },
   addCommands() {
@@ -123,6 +148,7 @@ export const createManuscriptExtensions = (onPages?: (pages: number) => void, co
   Image.configure({ inline: false, allowBase64: true }),
   PageBreak,
   BlockFormat,
+  PasteHelpers,
   Pagination.configure({ onPages }),
   ...(collab
     ? [

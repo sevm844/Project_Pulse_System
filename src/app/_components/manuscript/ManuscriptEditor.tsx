@@ -16,6 +16,7 @@ import PagedScroll from "./PagedScroll";
 import ZoomBox from "./ZoomBox";
 import Toolbar from "./Toolbar";
 import { createManuscriptExtensions } from "./extensions";
+import PasteNote from "./PasteNote";
 import { ApiError } from "../../_lib/api";
 import { CollabProvider, cursorColor, type CollabStatus, type ManuscriptLock } from "../../_lib/collab";
 import { getStoredUserName, getStoredUserUid } from "../../_utils/authStorage";
@@ -487,6 +488,8 @@ function ManuscriptEditorBody({ provider, collabStatus, lock }: { provider: Coll
           </button>
         </div>
       )}
+
+      <PasteNote />
 
       {removed && (
         <div role="status" className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
