@@ -33,6 +33,22 @@ export default function DefenseBoard({ role }: { role: Role }) {
   const [dialog, setDialog] = useState<{ defense?: ApiDefense } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // An adviser schedules only the Proposal Defense of groups she is the working AppDev adviser of; a Capstone or Technical adviser only reads (no button).
+  const [canSchedule, setCanSchedule] = useState(role === "Dean");
+
+  useEffect(() => {
+    if (role !== "Adviser") return;
+
+    let cancelled = false;
+
+    apiFetch<unknown[]>("/defenses/eligible?type=Proposal%20Defense")
+      .then((rows) => !cancelled && setCanSchedule(rows.length > 0))
+      .catch(() => !cancelled && setCanSchedule(false));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [role]);
 
   const load = useCallback(async () => {
     try {
@@ -83,13 +99,15 @@ export default function DefenseBoard({ role }: { role: Role }) {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-xl text-sm leading-6 text-[#7b877f]">{blurb[role]}</p>
-        <Link
+        <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
+          {role === "Adviser" && !canSchedule ? "You can read the defenses of your groups and their results. Only the AppDev adviser schedules the Proposal Defense, and the Dean schedules the later defenses." : blurb[role]}
+        </p>
+        {canSchedule && <Link
           href={role === "Adviser" ? "/adviser/defense/schedule" : "/dean/defense/schedule"}
           className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324]"
         >
           Schedule defense
-        </Link>
+        </Link>}
       </div>
 
       <div className="mt-6 flex gap-5 border-b border-[#edf2ec] text-xs font-semibold">
