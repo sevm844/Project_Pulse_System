@@ -107,7 +107,7 @@ export default function RubricDialog({ defenseId, panelistId, panelistName, onCl
               {error}
             </p>
           )}
-          {!form && !error && <PulseLoader />}
+          {!form && !error && <PulseLoader size={40} />}
           {form && <PaperFor form={form} />}
         </div>
       </div>

@@ -85,7 +85,7 @@ export default function StudentSchedule() {
           {error}
         </p>
       )}
-      {rows === null && !error && <PulseLoader />}
+      {rows === null && !error && <PulseLoader page />}
 
       {rows !== null && shown.length === 0 && (
         <p className="mt-5 rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">

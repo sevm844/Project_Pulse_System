@@ -304,7 +304,7 @@ export default function DocumentLibrary({ role }: { role: Role }) {
         </section>
       )}
 
-      {loading && <PulseLoader />}
+      {loading && <PulseLoader page />}
 
       {!loading && visible.length === 0 && !error && hits.length === 0 && (
         <p className="mt-12 text-center text-sm text-[#9aa59e]">

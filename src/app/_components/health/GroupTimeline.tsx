@@ -61,7 +61,7 @@ export default function GroupTimeline({ groupId }: { groupId: number }) {
     );
   }
 
-  if (!events) return <PulseLoader />;
+  if (!events) return <PulseLoader size={40} />;
 
   const today = todayKey();
   const dated = events.filter((event) => event.date);

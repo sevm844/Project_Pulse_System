@@ -245,7 +245,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
 
       {error && <p role="alert" className="mt-4 text-sm text-[#b42318]">{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm text-[#2f6f3a]">{notice}</p>}
-      {loading && <PulseLoader />}
+      {loading && <PulseLoader page />}
 
       {/* 1. Courses */}
       {!loading && !nav.course && (

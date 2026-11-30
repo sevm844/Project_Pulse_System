@@ -97,7 +97,7 @@ export default function DeanFeedbackPage() {
             </select>
           </div>
 
-          {loading && <PulseLoader />}
+          {loading && <PulseLoader page />}
 
           {!loading && visible.length === 0 && (
             <p className="mt-10 text-center text-sm text-[#9aa59e]">

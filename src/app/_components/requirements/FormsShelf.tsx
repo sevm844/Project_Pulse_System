@@ -261,7 +261,7 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
         </p>
       )}
 
-      {forms === null && !error && <PulseLoader />}
+      {forms === null && !error && <PulseLoader page />}
 
       {forms !== null && forms.length === 0 && (
         <p className="mt-10 text-center text-sm text-[#9aa59e]">

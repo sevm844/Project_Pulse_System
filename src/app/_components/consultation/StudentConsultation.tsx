@@ -76,7 +76,7 @@ export default function StudentConsultation() {
         {error}
       </p>
     ) : (
-      <PulseLoader />
+      <PulseLoader page />
     );
   }
 

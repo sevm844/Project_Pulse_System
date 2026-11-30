@@ -152,7 +152,7 @@ export default function AuditLogsPage() {
 
         <div className="mt-5 divide-y divide-[#edf2ec]">
           {loading ? (
-            <PulseLoader />
+            <PulseLoader page />
           ) : logs.length === 0 ? (
             <p className="py-8 text-center text-sm text-[#7b877f]">No activity matches these filters.</p>
           ) : (

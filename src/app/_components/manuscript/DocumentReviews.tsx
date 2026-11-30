@@ -169,7 +169,7 @@ export default function DocumentReviews({
               )}
 
               {error && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>}
-              {list === null && !error && <PulseLoader />}
+              {list === null && !error && <PulseLoader size={40} />}
               {list && list.length === 0 && (
                 <p className="py-6 text-center text-sm text-[#7b877f]">{role === "Student" ? "Nothing sent for review yet." : "The students have not sent a copy for review yet."}</p>
               )}

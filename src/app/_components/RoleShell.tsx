@@ -156,7 +156,10 @@ export default function RoleShell({
   const displayEmail = getStoredUserEmail() ?? "";
 
   return (
-    <main className={`${fitViewport ? "h-dvh" : "h-screen"} overflow-hidden bg-white text-[#1f2a24]`}>
+    <main
+      className={`shell-main ${fitViewport ? "h-dvh" : "h-screen"} overflow-hidden bg-white text-[#1f2a24]`}
+      style={{ ["--sidebar-w" as string]: sidebarCollapsed ? "60px" : "200px" }}
+    >
       <div className="flex h-full w-full overflow-hidden bg-white">
         {/* The sidebar is its own switch: a click on its empty space folds it to icons, another click opens it again. Links and buttons inside keep doing their own job. */}
         <aside
@@ -256,7 +259,7 @@ export default function RoleShell({
               </div>
             </header>
 
-            <div className={`min-h-0 flex-1 px-5 py-6 lg:px-8 ${fitViewport ? "overflow-hidden" : "overflow-y-auto"}`}>
+            <div className={`page-enter min-h-0 flex-1 px-5 py-6 lg:px-8 ${fitViewport ? "overflow-hidden" : "overflow-y-auto"}`}>
               {!hideContentTitle && (
                 <div className="mb-5">
                   <h2 className="text-2xl font-semibold tracking-tight text-[#203028]">

@@ -156,7 +156,7 @@ export default function GrammarianCertificatesPage() {
             {error}
           </p>
         )}
-        {!queue && !error && <PulseLoader />}
+        {!queue && !error && <PulseLoader page />}
 
         {queue && (
           <>

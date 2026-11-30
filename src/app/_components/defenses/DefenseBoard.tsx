@@ -151,7 +151,7 @@ export default function DefenseBoard({ role }: { role: Role }) {
         </p>
       )}
 
-      {loading && <PulseLoader />}
+      {loading && <PulseLoader page />}
 
       {!loading && visible.length === 0 && !error && (
         <p className="mt-12 text-center text-sm text-[#9aa59e]">

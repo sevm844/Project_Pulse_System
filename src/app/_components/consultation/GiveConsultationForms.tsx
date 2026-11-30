@@ -119,7 +119,7 @@ export default function GiveConsultationForms({ onGiven }: { onGiven: () => void
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search a group" aria-label="Search a group" className={`${select} w-48`} />
           </div>
 
-          {!groups && !error && <PulseLoader />}
+          {!groups && !error && <PulseLoader size={40} />}
 
           {groups && (
             <>

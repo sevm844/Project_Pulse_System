@@ -5,10 +5,13 @@ import Image from "next/image";
 // No state or effects, so it also draws on the server and in the first paint.
 export default function PulseLoader({
   fullScreen = false,
+  page = false,
   label = "Loading",
   size = 56,
 }: {
   fullScreen?: boolean;
+  // The page itself is loading: the logo sits in the exact middle of the content area (beside the menu, under the top bar) on every page, whatever it is nested in.
+  page?: boolean;
   label?: string;
   size?: number;
 }) {
@@ -17,11 +20,12 @@ export default function PulseLoader({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className={`pl-root ${fullScreen ? "pl-full" : "pl-inline"}`}
+      className={`pl-root ${fullScreen ? "pl-full" : page ? "pl-page" : "pl-inline"}`}
     >
       <style>{`
         .pl-root { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
         .pl-full { position: fixed; inset: 0; z-index: 9000; background: #fff; gap: 14px; }
+        .pl-page { position: fixed; top: var(--shell-top, 0px); left: var(--shell-left, 0px); right: 0; bottom: 0; z-index: 40; background: rgba(255,255,255,0.8); pointer-events: none; gap: 12px; }
         .pl-inline { padding: 56px 16px; width: 100%; }
         .pl-logo { animation: pl-thump 1.1s ease-in-out infinite; }
         .pl-logo img { border-radius: 16px; box-shadow: 0 8px 22px rgba(18,63,43,0.14); }
@@ -47,7 +51,7 @@ export default function PulseLoader({
       <svg viewBox="0 0 150 30" className="pl-line" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M0 15H50L58 4L68 26L76 10L82 15H150" pathLength={1} stroke="#4ac214" />
       </svg>
-      {fullScreen && <p className="pl-name">Project Pulse</p>}
+      {(fullScreen || page) && <p className="pl-name">Project Pulse</p>}
       <div className="pl-dots" aria-hidden="true">
         <span />
         <span />

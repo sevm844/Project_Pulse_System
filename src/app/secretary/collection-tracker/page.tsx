@@ -129,7 +129,7 @@ export default function CollectionTrackerPage() {
           </p>
         )}
 
-        {loading && <PulseLoader />}
+        {loading && <PulseLoader page />}
 
         {!loading && columns.length === 0 && !error && (
           <p className="mt-12 text-center text-sm text-[#9aa59e]">

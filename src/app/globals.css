@@ -143,3 +143,14 @@ input[type="password"]::-ms-clear {
 .manuscript-sheet p[data-toc-page] { display: flex; align-items: baseline; text-indent: 0; margin-bottom: 0.1em; }
 .manuscript-sheet p[data-toc-page]::before { content: ""; order: 1; flex: 1 1 auto; min-width: 1.5em; height: 0; margin: 0 0.3em 0.3em; border-bottom: 2px dotted currentColor; align-self: flex-end; }
 .manuscript-sheet p[data-toc-page]::after { content: attr(data-toc-page); order: 2; }
+
+/* Where the content area starts, so a page loader can sit in its exact middle on every page (RoleShell sets --sidebar-w). */
+.shell-main { --shell-left: 0px; --shell-top: 73px; }
+@media (min-width: 1024px) {
+  .shell-main { --shell-left: var(--sidebar-w, 0px); }
+}
+
+/* A page opens with a short fade, so a change of page is soft instead of a jump (opacity only: a transform would move the page loader). */
+@keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
+.page-enter { animation: page-enter 0.22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }

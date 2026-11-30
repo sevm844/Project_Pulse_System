@@ -184,7 +184,7 @@ export default function DeanCertificatesPage() {
 
         <section aria-label="What was sent">
           <h3 className="mb-3 text-base font-semibold text-[#203028]">Sent to the Grammarian ({referrals?.length ?? 0})</h3>
-          {!referrals && !error && <PulseLoader />}
+          {!referrals && !error && <PulseLoader page />}
           {referrals && referrals.length === 0 && <p className="rounded-2xl border border-dashed border-[#cfd9d1] bg-white p-6 text-center text-sm text-[#7b877f]">Nothing has been sent yet.</p>}
           <ul className="space-y-3">
             {(referrals ?? []).map((r) => {

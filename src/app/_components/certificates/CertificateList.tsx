@@ -54,7 +54,7 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
   }
 
   if (hideWhenEmpty && !error && (items === null || items.length === 0)) return null;
-  if (items === null && !error) return <PulseLoader />;
+  if (items === null && !error) return <PulseLoader size={40} />;
 
   return (
     <div>

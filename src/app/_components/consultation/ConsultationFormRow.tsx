@@ -94,7 +94,7 @@ export default function ConsultationFormRow({
               {error}
             </p>
           )}
-          {!shown && !error && <PulseLoader />}
+          {!shown && !error && <PulseLoader size={40} />}
 
           {shown && (
             <>

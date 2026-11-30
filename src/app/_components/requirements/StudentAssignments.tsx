@@ -232,7 +232,7 @@ export default function StudentAssignments({
           </p>
         )}
 
-        {loading && !otherPane && <PulseLoader />}
+        {loading && !otherPane && <PulseLoader page />}
 
         {!loading && !otherPane && ordered.length === 0 && (
           <p className="mt-10 text-center text-sm text-[#9aa59e]">

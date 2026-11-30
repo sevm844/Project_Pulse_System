@@ -43,7 +43,7 @@ export default function StudentDefenses() {
         </p>
       )}
 
-      {defenses === null && !error && <PulseLoader />}
+      {defenses === null && !error && <PulseLoader page />}
 
       {defenses?.length === 0 && (
         <div className="mt-16 text-center">

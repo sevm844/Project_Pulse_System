@@ -108,7 +108,7 @@ export default function StaffConsultation({ role }: { role: StaffRole }) {
           {error}
         </p>
       )}
-      {!forms && !error && <PulseLoader />}
+      {!forms && !error && <PulseLoader page />}
       {forms && shown.length === 0 && <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">{forms.length === 0 ? "No consultation forms yet." : "No form matches."}</p>}
 
       <ul className="space-y-3">
