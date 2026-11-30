@@ -531,7 +531,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           )}
         </div>
 
-        {loading && <PulseLoader size={40} />}
+        {loading && <PulseLoader page />}
 
         {!loading && rows.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#9aa59e]">

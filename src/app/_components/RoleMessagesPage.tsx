@@ -272,7 +272,7 @@ export default function RoleMessagesPage({
                 ))
               )
             ) : loading ? (
-              <PulseLoader size={40} />
+              <PulseLoader page />
             ) : filtered.length === 0 ? (
               <p className="px-4 py-6 text-center text-sm leading-6 text-[#7b877f]">
                 {conversations.length === 0

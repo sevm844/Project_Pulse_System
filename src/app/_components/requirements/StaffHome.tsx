@@ -114,7 +114,7 @@ export default function StaffHome({ role }: { role: HomeRole }) {
           />
 
           {loading ? (
-            <PulseLoader size={40} />
+            <PulseLoader page />
           ) : waiting.length === 0 ? (
             <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">{copy[role].idle}</p>
           ) : (

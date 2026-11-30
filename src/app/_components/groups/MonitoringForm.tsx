@@ -112,7 +112,7 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
   const typed = Object.values(drafts).some((text) => text.trim());
 
   if (!form) {
-    return error ? <p role="alert" className="text-xs font-semibold text-[#b42318]">{error}</p> : <PulseLoader size={40} />;
+    return error ? <p role="alert" className="text-xs font-semibold text-[#b42318]">{error}</p> : <PulseLoader page />;
   }
 
   // The cover is filled in by the system from the group (team name, members leader first, chosen title): students write only the milestones.
