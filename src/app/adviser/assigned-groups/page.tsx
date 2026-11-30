@@ -1,5 +1,6 @@
 "use client";
 
+import RowToggle from "../../_components/RowToggle";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -84,6 +85,7 @@ export default function AssignedGroupsPage() {
   const [actionNotice, setActionNotice] = useState("");
   // Finished groups that were put away: shown only when this is ticked.
   const [showArchived, setShowArchived] = useState(false);
+  const [invitesOpen, setInvitesOpen] = useState(false);
   const [archivedGroups, setArchivedGroups] = useState<ApiGroup[]>([]);
   const [timelineOpen, setTimelineOpen] = useState<number | null>(null);
   const progressItems = useProgress().items;
@@ -196,7 +198,12 @@ export default function AssignedGroupsPage() {
     focusDone.current = true;
 
     const wanted = readFocus().group;
-    if (wanted && groups.some((item) => item.group_id === wanted)) scrollToFocus(focusId.group(wanted));
+    if (wanted && groups.some((item) => item.group_id === wanted)) {
+      window.setTimeout(() => {
+        setInvitesOpen(true);
+        window.setTimeout(() => scrollToFocus(focusId.group(wanted)), 150);
+      }, 0);
+    }
   }, [groupsLoaded, groups]);
 
   useEffect(() => {
@@ -352,6 +359,146 @@ export default function AssignedGroupsPage() {
     <AdviserShell title="Assigned Groups">
       <div className="space-y-5">
         {/* Filters */}
+        <Card className="p-5">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <label className="text-xs font-semibold text-[#7b877f]">
+                Course
+              </label>
+              <select
+                value={course}
+                onChange={(e) => { setCourse(e.target.value); setSection("All"); }}
+                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
+              >
+                <option>All</option>
+                {academics.codes.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[#7b877f]">
+                Section
+              </label>
+              <select
+                value={section}
+                onChange={(e) => setSection(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
+              >
+                <option>All</option>
+                {(course === "All" ? academics.allSections : academics.sectionsOf(course)).map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[#7b877f]">
+                Stage
+              </label>
+              <select
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
+              >
+                <option>All</option>
+                {PHASE_CHOICES.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </Card>
+
+        {/* Groups table */}
+        <Card className="overflow-hidden">
+          <div className="border-b border-[#edf2ec] p-5">
+            <h2 className="text-lg font-semibold text-[#203028]">
+              Group List
+            </h2>
+            <p className="mt-1 text-sm text-[#7b877f]">
+              Confirmed groups you advise, filtered by course, section, and stage.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[960px] text-left text-sm">
+              <thead className="border-b border-[#edf2ec] bg-[#fbfdfb] text-xs text-[#7b877f]">
+                <tr>
+                  <th className="px-5 py-3 font-medium">Course</th>
+                  <th className="px-5 py-3 font-medium">Section</th>
+                  <th className="px-5 py-3 font-medium">Group</th>
+                  <th className="px-5 py-3 font-medium">Project Title</th>
+                  <th className="px-5 py-3 font-medium">Stage</th>
+                  <th className="px-5 py-3 font-medium">Members</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-[#edf2ec]">
+                {filteredGroups.map((group) => (
+                  <tr key={group.group_id} className="hover:bg-[#fbfdfb]">
+                    <td className="px-5 py-4 font-medium text-[#203028]">
+                      {group.course}
+                    </td>
+                    <td className="px-5 py-4 text-[#59645d]">
+                      {group.section}
+                    </td>
+                    <td className="px-5 py-4 font-semibold text-[#203028]">
+                      {group.group_name}
+                    </td>
+                    <td className="px-5 py-4 text-[#59645d]">
+                      {group.project?.project_title || NO_TITLE_YET}
+                    </td>
+                    <td className="px-5 py-4">
+                      {group.project ? <StageBadge stage={phaseOf(group.project.proposal_stage, progressByGroup.get(group.group_id))} /> : "-"}
+                    </td>
+                    <td className="px-5 py-4 text-[#59645d]">
+                      {group.members.length}
+                    </td>
+                    <td className="px-5 py-4">
+                      <StatusBadge status="Active" />
+                    </td>
+                    <td className="px-5 py-4">
+                      {group.my_access && !(group.my_access.roles.includes("AppDev") && group.my_access.level === "full") ? (
+                        <span className="text-xs font-semibold text-[#59645d]">{group.my_access.label}</span>
+                      ) : (
+                      <div className="flex flex-wrap gap-2">
+                        <Link
+                          href="/adviser/requirements"
+                          className="rounded-lg bg-[#123f2b] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0f3324]"
+                        >
+                          Title Proposals
+                        </Link>
+                        <Link
+                          href="/adviser/messages"
+                          className="rounded-lg border border-[#dfe8df] px-3 py-1.5 text-xs font-semibold hover:bg-[#f3f7f1]"
+                        >
+                          Chat
+                        </Link>
+                      </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+
+                {filteredGroups.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="px-5 py-8 text-center text-sm text-[#7b877f]"
+                    >
+                      No confirmed groups found. A group appears here once all its members accept.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
         {/* The first thing on the page: a dark green banner with one big button (the user's choice, 2026-11-24, so an adviser never has to hunt for Create Group). */}
         {canFormGroups && <HeroCard tone="green">
           <div className="flex flex-col gap-6 p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
@@ -408,57 +555,6 @@ export default function AssignedGroupsPage() {
         </HeroCard>}
 
         {canFormGroups && importOpen && <StudentImportDialog onClose={() => setImportOpen(false)} onChanged={() => setImportedKey((key) => key + 1)} />}
-        <Card className="p-5">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <label className="text-xs font-semibold text-[#7b877f]">
-                Course
-              </label>
-              <select
-                value={course}
-                onChange={(e) => { setCourse(e.target.value); setSection("All"); }}
-                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
-              >
-                <option>All</option>
-                {academics.codes.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-[#7b877f]">
-                Section
-              </label>
-              <select
-                value={section}
-                onChange={(e) => setSection(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
-              >
-                <option>All</option>
-                {(course === "All" ? academics.allSections : academics.sectionsOf(course)).map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-[#7b877f]">
-                Stage
-              </label>
-              <select
-                value={stage}
-                onChange={(e) => setStage(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#dfe8df] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
-              >
-                <option>All</option>
-                {PHASE_CHOICES.map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </Card>
 
         {showCreateWizard && createPortal(
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1f2a24]/55 p-2 sm:p-4 backdrop-blur-sm">
@@ -668,11 +764,15 @@ export default function AssignedGroupsPage() {
         )}
 
         <Card className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-[#203028]">Group Invitations</h2>
-          <p className="mt-1 text-sm text-[#7b877f]">Sending an invitation completes setup. Student Confirmation completes only when all members accept.</p>
-            </div>
+          <button type="button" onClick={() => setInvitesOpen((open) => !open)} aria-expanded={invitesOpen} className="group flex w-full items-center justify-between gap-3 text-left">
+            <span>
+              <span className="block text-lg font-semibold text-[#203028]">Group Invitations</span>
+              <span className="mt-1 block text-sm text-[#7b877f]">{groups.filter((group) => !isGroupConfirmed(group)).length} waiting for students to accept · {groups.length} in all</span>
+            </span>
+            <RowToggle open={invitesOpen} />
+          </button>
+          {invitesOpen && <>
+          <div className="mt-3 flex justify-end">
             <label className="flex items-center gap-2 text-xs font-semibold text-[#59645d]">
               <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} className="h-4 w-4 accent-[#123f2b]" />
               Show archived groups
@@ -780,94 +880,7 @@ export default function AssignedGroupsPage() {
               )}
             </div>
           )}
-        </Card>
-
-        {/* Groups table */}
-        <Card className="overflow-hidden">
-          <div className="border-b border-[#edf2ec] p-5">
-            <h2 className="text-lg font-semibold text-[#203028]">
-              Group List
-            </h2>
-            <p className="mt-1 text-sm text-[#7b877f]">
-              Confirmed groups you advise, filtered by course, section, and stage.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left text-sm">
-              <thead className="border-b border-[#edf2ec] bg-[#fbfdfb] text-xs text-[#7b877f]">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Course</th>
-                  <th className="px-5 py-3 font-medium">Section</th>
-                  <th className="px-5 py-3 font-medium">Group</th>
-                  <th className="px-5 py-3 font-medium">Project Title</th>
-                  <th className="px-5 py-3 font-medium">Stage</th>
-                  <th className="px-5 py-3 font-medium">Members</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-[#edf2ec]">
-                {filteredGroups.map((group) => (
-                  <tr key={group.group_id} className="hover:bg-[#fbfdfb]">
-                    <td className="px-5 py-4 font-medium text-[#203028]">
-                      {group.course}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {group.section}
-                    </td>
-                    <td className="px-5 py-4 font-semibold text-[#203028]">
-                      {group.group_name}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {group.project?.project_title || NO_TITLE_YET}
-                    </td>
-                    <td className="px-5 py-4">
-                      {group.project ? <StageBadge stage={phaseOf(group.project.proposal_stage, progressByGroup.get(group.group_id))} /> : "-"}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {group.members.length}
-                    </td>
-                    <td className="px-5 py-4">
-                      <StatusBadge status="Active" />
-                    </td>
-                    <td className="px-5 py-4">
-                      {group.my_access && !(group.my_access.roles.includes("AppDev") && group.my_access.level === "full") ? (
-                        <span className="text-xs font-semibold text-[#59645d]">{group.my_access.label}</span>
-                      ) : (
-                      <div className="flex flex-wrap gap-2">
-                        <Link
-                          href="/adviser/requirements"
-                          className="rounded-lg bg-[#123f2b] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0f3324]"
-                        >
-                          Title Proposals
-                        </Link>
-                        <Link
-                          href="/adviser/messages"
-                          className="rounded-lg border border-[#dfe8df] px-3 py-1.5 text-xs font-semibold hover:bg-[#f3f7f1]"
-                        >
-                          Chat
-                        </Link>
-                      </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-
-                {filteredGroups.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={8}
-                      className="px-5 py-8 text-center text-sm text-[#7b877f]"
-                    >
-                      No confirmed groups found. A group appears here once all its members accept.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          </>}
         </Card>
       </div>
 
