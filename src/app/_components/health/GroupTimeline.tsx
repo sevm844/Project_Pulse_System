@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage } from "../../_lib/groups";
 import type { ApiTimelineEvent, TimelineState } from "../../_lib/health";
@@ -65,20 +65,31 @@ export default function GroupTimeline({ groupId }: { groupId: number }) {
   const today = todayKey();
   const dated = events.filter((event) => event.date);
   const undated = events.filter((event) => !event.date);
-  // The "Today" line goes before the first thing still ahead: later than today, or today but not done yet.
-  const todayAt = dated.findIndex((event) => (event.date as string) > today || ((event.date as string) === today && event.state !== "done"));
+  const isAhead = (event: ApiTimelineEvent) => (event.date as string) > today || ((event.date as string) === today && event.state !== "done");
+  // Newest on top (the user's rule: a timeline starts with what happened last, so nobody searches for it): the "Today" line, then what already happened,
+  // the most recent first. What is still coming (soonest first) follows under its own heading.
+  const past = dated.filter((event) => !isAhead(event)).reverse();
+  const ahead = dated.filter(isAhead);
 
   return (
     <div>
       <ol className="relative ml-1.5 border-l border-[#e2ebe1]">
-        {dated.map((event, index) => (
-          <Fragment key={`${event.title}-${index}`}>
-            {index === todayAt && <TodayMarker />}
-            <TimelineItem event={event} />
-          </Fragment>
+        <TodayMarker />
+        {past.map((event, index) => (
+          <TimelineItem key={`p-${event.title}-${index}`} event={event} />
         ))}
-        {todayAt === -1 && <TodayMarker />}
       </ol>
+
+      {ahead.length > 0 && (
+        <>
+          <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">Coming up</p>
+          <ol className="relative ml-1.5 mt-2 border-l border-[#e2ebe1]">
+            {ahead.map((event, index) => (
+              <TimelineItem key={`a-${event.title}-${index}`} event={event} />
+            ))}
+          </ol>
+        </>
+      )}
 
       {undated.length > 0 && (
         <>
