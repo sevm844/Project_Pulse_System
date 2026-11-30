@@ -41,6 +41,8 @@ export type ApiGroup = {
     project_description: string | null;
     project_status: string | null;
     proposal_stage: ProposalStage;
+    // True once the group left the Title Proposal stage: the adviser can no longer add or remove people (only the Dean, as an exception).
+    membership_locked?: boolean;
     chosen_title_id: number | null;
     // The Dean's note when the group was sent back to the adviser; null once the adviser sends it again.
     dean_return: { note: string; returned_by: string | null; returned_at: string | null } | null;
@@ -136,6 +138,10 @@ export const leaveGroup = (groupId: number, reason: string) =>
 
 export const removeGroupMember = (groupId: number, userId: number, reasonCategory: RemovalReason, reason: string, exception = false) =>
   post(`/groups/${groupId}/members/${userId}/${exception ? "exception-remove" : "remove"}`, { reason_category: reasonCategory, reason: reason || undefined });
+
+// Adviser or Dean: put a free student into an existing group (for example one who pressed Leave by mistake). `reason` is required after the titles are settled (Dean only).
+export const addGroupMember = (groupId: number, userId: number, reason?: string) =>
+  post(`/groups/${groupId}/members`, { user_id: userId, reason: reason || undefined });
 
 export const setGroupLeader = (groupId: number, userId: number) =>
   apiFetch<ApiGroup>(`/groups/${groupId}/leader`, { method: "PUT", body: JSON.stringify({ user_id: userId }) });

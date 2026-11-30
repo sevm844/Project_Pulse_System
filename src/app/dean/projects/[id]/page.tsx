@@ -8,6 +8,7 @@ import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
 import CloseGroupDialog from "../../../_components/groups/CloseGroupDialog";
 import RemoveMemberDialog from "../../../_components/groups/RemoveMemberDialog";
+import AddMemberDialog from "../../../_components/groups/AddMemberDialog";
 import { GroupStatusNote } from "../../../_components/ProposalStage";
 import GroupTimeline from "../../../_components/health/GroupTimeline";
 import TimelineStrip from "../../../_components/health/TimelineStrip";
@@ -24,6 +25,7 @@ import {
   NO_ADVISER_YET,
   NO_TITLE_YET,
   removeGroupMember,
+  addGroupMember,
   setGroupLeader,
   type ApiGroup,
   type ApiGroupMember,
@@ -48,6 +50,8 @@ export default function DeanProjectProfilePage() {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<ApiGroupMember | null>(null);
   const [removeError, setRemoveError] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState("");
   const [closing, setClosing] = useState(false);
   const [closeError, setCloseError] = useState("");
   const [reopening, setReopening] = useState(false);
@@ -112,6 +116,23 @@ export default function DeanProjectProfilePage() {
       setRemoving(null);
     } catch (err) {
       setRemoveError(errorMessage(err, "Unable to remove this member."));
+    }
+
+    setBusy(false);
+  }
+
+  async function addMember(userId: number, reason: string) {
+    if (!group) return;
+
+    setBusy(true);
+    setAddError("");
+
+    try {
+      setGroup(await addGroupMember(group.group_id, userId, reason));
+      setNotice("The student was added. They get an invitation to accept.");
+      setAdding(false);
+    } catch (err) {
+      setAddError(errorMessage(err, "Unable to add this student."));
     }
 
     setBusy(false);
@@ -339,6 +360,17 @@ export default function DeanProjectProfilePage() {
                 <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">This group has no members left.</p>
               )}
 
+              {group.group_status !== "Closed" && group.members.length < 3 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => { setAddError(""); setAdding(true); }}
+                  className="w-full rounded-full border border-[#dfe8df] px-4 py-2.5 text-xs font-semibold text-[#123f2b] hover:bg-[#edf9e9] disabled:opacity-60"
+                >
+                  Add a student{endorsed ? " (exception)" : ""}
+                </button>
+              )}
+
               {endorsed && (
                 <p className="text-[11px] leading-4 text-[#7b877f]">
                   Membership is locked once the titles are settled. Removal is only available as a recorded exception.
@@ -450,6 +482,17 @@ export default function DeanProjectProfilePage() {
           error={closeError}
           onCancel={() => setClosing(false)}
           onSubmit={(category, details) => void closeWithReason(category, details)}
+        />
+      )}
+
+      {adding && (
+        <AddMemberDialog
+          groupName={group.group_name}
+          needsReason={endorsed}
+          busy={busy}
+          error={addError}
+          onCancel={() => setAdding(false)}
+          onSubmit={(userId, reason) => void addMember(userId, reason)}
         />
       )}
 

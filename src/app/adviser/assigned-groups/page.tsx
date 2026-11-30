@@ -11,6 +11,7 @@ import { HeroCard } from "../../_components/DashboardCard";
 import StudentImportDialog from "../../_components/students/StudentImportDialog";
 import GroupAdvisers from "../../_components/groups/GroupAdvisers";
 import RemoveMemberDialog from "../../_components/groups/RemoveMemberDialog";
+import AddMemberDialog from "../../_components/groups/AddMemberDialog";
 import { GroupStatusNote, StageBadge } from "../../_components/ProposalStage";
 import GroupTimeline from "../../_components/health/GroupTimeline";
 import TimelineStrip from "../../_components/health/TimelineStrip";
@@ -28,6 +29,7 @@ import {
   isGroupConfirmed,
   NO_TITLE_YET,
   removeGroupMember,
+  addGroupMember,
   setGroupLeader,
   type ApiGroup,
   type ApiGroupMember,
@@ -81,6 +83,8 @@ export default function AssignedGroupsPage() {
   const [adviserName] = useState(() => getStoredUserName() || getStoredUserEmail() || "Adviser");
   const [removing, setRemoving] = useState<{ group: ApiGroup; member: ApiGroupMember } | null>(null);
   const [removeError, setRemoveError] = useState("");
+  const [adding, setAdding] = useState<ApiGroup | null>(null);
+  const [addError, setAddError] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
   // Finished groups that were put away: shown only when this is ticked.
@@ -185,6 +189,24 @@ export default function AssignedGroupsPage() {
       setRemoving(null);
     } catch (err) {
       setRemoveError(errorMessage(err, "Unable to remove this member."));
+    }
+
+    setActionBusy(false);
+  }
+
+  async function addMember(userId: number) {
+    if (!adding) return;
+
+    setActionBusy(true);
+    setAddError("");
+
+    try {
+      await addGroupMember(adding.group_id, userId);
+      await loadGroups();
+      setActionNotice("The student was added. They get an invitation to accept.");
+      setAdding(null);
+    } catch (err) {
+      setAddError(errorMessage(err, "Unable to add this student."));
     }
 
     setActionBusy(false);
@@ -837,6 +859,9 @@ export default function AssignedGroupsPage() {
                   {group.members.map((member) => <li key={member.member_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{member.name} <span className="text-xs text-[#7b877f]">({member.role_in_group})</span></span><span className="flex flex-wrap items-center gap-2"><span className={member.accepted_at ? "text-[#4f8f58]" : "text-amber-700"}>{member.accepted_at ? "Accepted" : "Pending acceptance"}</span>{canManage && group.group_status === "Active" && member.role_in_group !== "Leader" && <button type="button" disabled={actionBusy} onClick={() => void groupAction(() => setGroupLeader(group.group_id, member.user_id), `${member.name} is now the leader of ${group.group_name}.`)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-[11px] font-semibold hover:bg-[#edf9e9] disabled:opacity-60">Make leader</button>}{canManage && group.group_status === "Active" && !group.project?.endorsement && <button type="button" disabled={actionBusy} onClick={() => { setRemoveError(""); setRemoving({ group, member }); }} className="rounded-full border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60">Remove</button>}</span></li>)}
                   {group.members.length === 0 && <li className="py-2 text-sm text-[#7b877f]">No members left.</li>}
                 </ul>
+                {canManage && group.group_status !== "Closed" && !group.project?.membership_locked && group.members.length < 3 && (
+                  <button type="button" disabled={actionBusy} onClick={() => { setAddError(""); setAdding(group); }} className="mt-2 rounded-full border border-[#dfe8df] px-3 py-1 text-[11px] font-semibold hover:bg-[#edf9e9] disabled:opacity-60">Add a student</button>
+                )}
                 <GroupAdvisers group={group} canAssign={canManage && group.group_status === "Active"} onChanged={() => { void loadGroups(); }} />
                 {group.project && group.project.proposal_stage !== "Title Proposal" && group.group_status === "Active" && <p className="mt-2 text-[11px] text-[#7b877f]">Membership is locked once the titles are settled. Only the Dean&apos;s office can make an exception.</p>}
                 {canManage && group.group_status === "Pending Closure" && <div className="mt-3 flex flex-wrap items-center gap-3"><p className="text-xs text-amber-700">Every member left. Confirm to close this group; its history is kept.</p><button type="button" disabled={actionBusy} onClick={() => void groupAction(() => closeGroup(group.group_id), `${group.group_name} was closed. Its history is kept.`)} className="rounded-full bg-[#123f2b] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:opacity-60">Confirm closure</button></div>}
@@ -892,6 +917,15 @@ export default function AssignedGroupsPage() {
           error={removeError}
           onCancel={() => setRemoving(null)}
           onSubmit={(category, details) => void removeMember(category, details)}
+        />
+      )}
+      {adding && (
+        <AddMemberDialog
+          groupName={adding.group_name}
+          busy={actionBusy}
+          error={addError}
+          onCancel={() => setAdding(null)}
+          onSubmit={(userId) => void addMember(userId)}
         />
       )}
     </AdviserShell>
