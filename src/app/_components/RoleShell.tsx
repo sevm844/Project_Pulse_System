@@ -194,7 +194,7 @@ export default function RoleShell({
             type="button"
             onClick={requestLogout}
             title="Log out"
-            className="mt-auto flex w-full items-center rounded-lg px-3 py-[7px] text-[13px] font-semibold text-[#4d5751] transition-colors hover:bg-[#edf9e9] hover:text-[#203028]"
+            className="mb-10 mt-auto flex w-full items-center rounded-lg px-3 py-[7px] text-[13px] font-semibold text-[#4d5751] transition-colors hover:bg-[#edf9e9] hover:text-[#203028]"
           >
             <svg
               aria-hidden="true"
