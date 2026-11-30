@@ -371,7 +371,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
         course: `${r.course} ${r.section}`,
         type,
         venue: r.venue,
-        panel: r.panel.map((id) => `${names.get(id) ?? "Panelist"}${id === r.chair ? " (Chair)" : ""}`).join(", "),
+        panel: r.panel.map((id) => `${names.get(id) ?? "Panelist"}`).join(", "),
       }));
 
     await downloadSchedulePdf(lines, `${type} schedule`, `University of Batangas, College of Information and Communications Technology. ${lines.length} group${lines.length === 1 ? "" : "s"}.`, `${type} schedule`);
@@ -505,19 +505,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
                 );
               })}
               {panelists.length === 0 && <span className="text-xs text-[#7b877f]">No panelists have an account yet.</span>}
-              {fill.panel.length > 0 && (
-                <label className="ml-2 flex items-center gap-2 text-xs font-semibold text-[#59645d]">
-                  Chair
-                  <select value={fill.chair ?? ""} onChange={(event) => setFill({ ...fill, chair: event.target.value ? Number(event.target.value) : null })} className="h-9 rounded-lg border border-[#dfe8df] bg-white px-2 text-xs">
-                    <option value="">None</option>
-                    {fill.panel.map((id) => (
-                      <option key={id} value={id}>
-                        {names.get(id)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+
             </div>
           </div>
           )}

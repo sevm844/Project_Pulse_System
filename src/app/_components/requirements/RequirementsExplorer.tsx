@@ -310,7 +310,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
                 <Tile
                   key={item.requirement_id}
                   title={item.title}
-                  note={`${item.stage}${item.due_date ? ` · Due ${formatDate(item.due_date)}` : ""}`}
+                  note={item.due_date ? `Due ${formatDate(item.due_date)}` : "No due date"}
                   review={isTitle ? undefined : reviewNote(toReview(rows))}
                   showReview={!isTitle}
                   onOpen={() => go({ ...nav, requirementId: item.requirement_id })}

@@ -101,7 +101,7 @@ function DefenseCard({ defense }: { defense: ApiDefense }) {
         <p className="mt-3 text-xs leading-5 text-[#59645d]">
           <span className="font-semibold text-[#203028]">Panel: </span>
           {defense.panel
-            .map((member) => `${member.name}${member.role === "Chair" ? " (Chair)" : ""}`)
+            .map((member) => `${member.name}`)
             .join(", ")}
         </p>
       )}

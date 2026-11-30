@@ -164,7 +164,6 @@ function PanelistRow({
   const state = defenseState(defense);
   const opensToday = (defense.defense_date ?? "") <= todayInManila();
   const canEvaluate = defense.status === "Scheduled" && opensToday;
-  const chair = defense.panel.find((member) => member.role === "Chair");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -217,7 +216,6 @@ function PanelistRow({
           <p className="text-xs text-[#7b877f]">
             {defense.course} {defense.section}
             {` · ${defense.project_title ?? "No title chosen yet"}`}
-            {chair ? ` · Chair ${chair.name}` : ""}
           </p>
 
           <DefenseDocuments defenseId={defense.defense_id} />

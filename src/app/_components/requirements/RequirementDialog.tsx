@@ -5,7 +5,6 @@ import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
 import { errorMessage, type ApiGroup } from "../../_lib/groups";
 import { useAcademics } from "../../_lib/academics";
 import { FILE_TYPES, type ApiRequirement } from "../../_lib/requirements";
-import { REQUIREMENT_STAGES } from "../../_utils/projectWorkflow";
 
 // A dropdown with checkboxes: pick the sections an assignment is for. Nothing picked = all of them.
 function SectionPicker({
@@ -93,7 +92,6 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
   const academics = useAcademics();
   const [title, setTitle] = useState(requirement?.title ?? "");
   const [description, setDescription] = useState(requirement?.description ?? "");
-  const [stage, setStage] = useState(requirement?.stage ?? REQUIREMENT_STAGES[0]);
   // New assignments are always a file. An older assignment that asks for a link keeps asking for one.
   const type: "File" | "Link" = requirement?.submission_type ?? "File";
   const [dueDate, setDueDate] = useState(requirement?.due_date ?? "");
@@ -150,7 +148,6 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
           body: JSON.stringify({
             title: title.trim(),
             description: description.trim() || null,
-            stage,
             submission_type: type,
             due_date: dueDate || null,
             course: role === "Dean" ? course || null : null,
@@ -249,18 +246,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
               <span className={hintClass}>{description.length} of 2000 characters</span>
             </label>
 
-            <div className={isTitle ? "" : "grid gap-4 sm:grid-cols-2"}>
-              {!isTitle && (
-                <label className={labelClass}>
-                  Stage
-                  <select value={stage} onChange={(event) => setStage(event.target.value)} className={fieldClass}>
-                    {REQUIREMENT_STAGES.map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-
+            <div>
               <label className={labelClass}>
                 Due date
                 <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} className={fieldClass} />

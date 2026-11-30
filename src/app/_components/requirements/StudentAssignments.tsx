@@ -339,7 +339,7 @@ function RequirementRow({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#203028]">{requirement.title}</p>
           <p className={`mt-0.5 text-xs ${overdue ? "text-[#b42318]" : "text-[#7b877f]"}`}>
-            {requirement.stage} · {requirement.due_date ? `Due ${formatDate(requirement.due_date)}` : "No due date"}
+            {requirement.due_date ? `Due ${formatDate(requirement.due_date)}` : "No due date"}
             {overdue ? " · overdue" : ""}
             {requirement.submission_type === "Link" ? " · link" : ""}
           </p>

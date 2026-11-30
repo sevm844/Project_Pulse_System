@@ -263,7 +263,7 @@ function DefenseRow({
         <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#203028]">{formatTime(defense.defense_time)}</td>
         <td className="px-4 py-3.5 text-xs text-[#203028]">{defense.venue}</td>
         <td className="px-4 py-3.5 text-xs leading-5 text-[#59645d]">
-          {defense.uses_monitoring_form ? <span className="text-[#9aa59e]">The Dean alone</span> : defense.panel.length === 0 ? <span className="text-[#9aa59e]">No panel yet</span> : defense.panel.map((member) => <p key={member.panelist_id}>{member.name}{member.role === "Chair" ? " (Chair)" : ""}</p>)}
+          {defense.uses_monitoring_form ? <span className="text-[#9aa59e]">The Dean alone</span> : defense.panel.length === 0 ? <span className="text-[#9aa59e]">No panel yet</span> : defense.panel.map((member) => <p key={member.panelist_id}>{member.name}</p>)}
         </td>
         <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#59645d]">{defense.uses_monitoring_form ? "-" : `${evaluated}/${defense.panel.length}`}</td>
         <td className="px-4 py-3.5 text-xs text-[#59645d]">
@@ -300,10 +300,7 @@ function DefenseRow({
             <ul className="mt-1.5 space-y-1 text-xs text-[#59645d]">
               {defense.panel.map((member) => (
                 <li key={member.panelist_id} className="flex items-center justify-between gap-4">
-                  <span>
-                    {member.name}
-                    {member.role === "Chair" ? " · Chair" : ""}
-                  </span>
+                  <span>{member.name}</span>
                   <span className="text-[#9aa59e]">{member.evaluated ? "Evaluated" : "Waiting"}</span>
                 </li>
               ))}

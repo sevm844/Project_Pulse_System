@@ -42,7 +42,7 @@ export default function StudentSchedule() {
         course: `${r.course} ${r.section}`,
         type: r.defense_type,
         venue: r.venue ?? "",
-        panel: r.panel.map((m) => `${m.name ?? "Panelist"}${m.role === "Chair" ? " (Chair)" : ""}`).join(", "),
+        panel: r.panel.map((m) => `${m.name ?? "Panelist"}`).join(", "),
       })),
       type === "All" ? "Defense schedule" : `${type} schedule`,
       "University of Batangas, College of Information and Communications Technology.",
@@ -123,7 +123,7 @@ export default function StudentSchedule() {
                         <>
                           {" · "}
                           <span className="font-semibold text-[#203028]">Panel: </span>
-                          {row.panel.map((m) => `${m.name ?? "Panelist"}${m.role === "Chair" ? " (Chair)" : ""}`).join(", ")}
+                          {row.panel.map((m) => `${m.name ?? "Panelist"}`).join(", ")}
                         </>
                       )}
                     </p>

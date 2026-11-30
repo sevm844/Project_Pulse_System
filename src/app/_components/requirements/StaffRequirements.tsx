@@ -248,10 +248,9 @@ function FlatRequirements({ role }: { role: StaffRole }) {
                     {requirement.title}
                   </p>
                   <p className="mt-0.5 text-xs text-[#7b877f]">
-                    {requirement.stage}
                     {requirement.due_date
-                      ? ` · Due ${formatDate(requirement.due_date)}`
-                      : ""}
+                      ? `Due ${formatDate(requirement.due_date)}`
+                      : "No due date"}
                     {` · ${scopeLabel(requirement, role)}`}
                     {requirement.needs_grammar_check ? " · Grammar check" : ""}
                     {requirement.is_final_output ? " · Final output" : ""}

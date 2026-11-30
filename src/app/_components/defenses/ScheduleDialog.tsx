@@ -212,17 +212,6 @@ export default function ScheduleDialog({ defense, onClose, onSaved }: Props) {
                         <span className="truncate text-[#203028]">{panelist.name}</span>
                       </label>
 
-                      {on && (
-                        <button
-                          type="button"
-                          onClick={() => setChairId(chairId === panelist.user_id ? null : panelist.user_id)}
-                          className={`shrink-0 text-xs font-semibold ${
-                            chairId === panelist.user_id ? "text-[#2f6f3a]" : "text-[#9aa59e] hover:text-[#203028]"
-                          }`}
-                        >
-                          {chairId === panelist.user_id ? "Chair" : "Make chair"}
-                        </button>
-                      )}
                     </li>
                   );
                 })}

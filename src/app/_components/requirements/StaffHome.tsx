@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
 import type { ApiGroup } from "../../_lib/groups";
 import { errorMessage } from "../../_lib/groups";
+import { formatDate } from "../../_lib/requirements";
 import DashboardCard, { DashboardHeader } from "../DashboardCard";
 import CardHeading from "../CardHeading";
 import RoleCalendar from "../RoleCalendar";
@@ -125,7 +126,7 @@ export default function StaffHome({ role }: { role: HomeRole }) {
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-[#203028]">{requirement.title}</span>
-                      <span className="mt-0.5 block text-xs text-[#7b877f]">{requirement.stage}</span>
+                      <span className="mt-0.5 block text-xs text-[#7b877f]">{requirement.due_date ? `Due ${formatDate(requirement.due_date)}` : "No due date"}</span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2 text-xs text-[#59645d]">
                       <span className="h-2 w-2 rounded-full bg-[#3a7f35]" />
