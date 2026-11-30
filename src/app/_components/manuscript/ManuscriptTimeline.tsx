@@ -135,13 +135,13 @@ export default function ManuscriptTimeline({
   const changeCount = diff ? diff.rows.filter((row) => row.type !== "same").length : 0;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Version history">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="History">
       <div className="flex flex-wrap items-center gap-3 border-b border-[#dfe8df] px-4 py-3">
         <button type="button" onClick={onClose} className="rounded-full border border-[#dfe8df] px-4 py-1.5 text-xs font-semibold hover:bg-[#f3f7f1]">
           &larr; Back to the manuscript
         </button>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-semibold text-[#203028]">{selected ? fullDate(selected.at) : "Version history"}</h2>
+          <h2 className="truncate text-base font-semibold text-[#203028]">{selected ? fullDate(selected.at) : "History"}</h2>
           {selected && (
             <p className="truncate text-xs text-[#59645d]">
               {selected.kind === "current" ? "The draft as it is now" : selected.kind === "version" ? `Version ${selected.version_no} submitted` : "A saved copy while the group was typing"}
@@ -252,7 +252,7 @@ export default function ManuscriptTimeline({
 
         <aside className="flex min-h-0 flex-col border-t border-[#dfe8df] bg-white lg:border-l lg:border-t-0" aria-label="History">
           <div className="border-b border-[#edf2ec] px-4 py-4">
-            <h3 className="text-base font-semibold text-[#203028]">Version history</h3>
+            <h3 className="text-base font-semibold text-[#203028]">History</h3>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">

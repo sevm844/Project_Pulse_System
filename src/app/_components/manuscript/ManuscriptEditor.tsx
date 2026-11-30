@@ -432,7 +432,7 @@ function ManuscriptEditorBody({ provider, collabStatus, lock }: { provider: Coll
           title="See every edit since the start, who made it, and go back to an earlier copy"
           className="flex items-center gap-2 rounded-full border border-[#cfe0d3] bg-white px-4 py-2.5 text-xs font-semibold text-[#123f2b] hover:bg-[#f3f8f4] disabled:opacity-50"
         >
-          <ClockIcon /> Version history
+          <ClockIcon /> History
         </button>
         <button
           type="button"

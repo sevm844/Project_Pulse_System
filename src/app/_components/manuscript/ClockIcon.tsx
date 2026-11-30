@@ -1,4 +1,4 @@
-// The small clock (a hand going back) used for "Version history", like Google Docs.
+// The small clock (a hand going back) used for "History", like Google Docs.
 export function ClockIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
