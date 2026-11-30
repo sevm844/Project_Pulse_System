@@ -252,7 +252,7 @@ export default function StudentSetupPage() {
                   onClick={handleAcceptInvitation}
                   className={buttonClass}
                 >
-                  {accepting ? "Accepting..." : "Accept and Continue to Dashboard"}
+                  {accepting ? "Accepting..." : "Accept and Continue"}
                 </button>
               </Card>
             )}

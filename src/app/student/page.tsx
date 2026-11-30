@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StudentShell from "./_components/StudentShell";
 import DeadlineCalendar from "../_components/calendar/DeadlineCalendar";
+import LatestNotices from "../_components/dashboard/LatestNotices";
+import PulseLoader from "../_components/PulseLoader";
 import TimelineStrip from "../_components/health/TimelineStrip";
 import Card from "./_components/Card";
 import CardHeading from "../_components/CardHeading";
@@ -57,7 +59,7 @@ export default function StudentDashboardPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(errorMessage(err, "Unable to load your dashboard."));
+          setError(errorMessage(err, "Unable to load your home page."));
         }
       }
 
@@ -74,9 +76,7 @@ export default function StudentDashboardPage() {
   if (loading || !group) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-white text-[#1f2a24]">
-        <p className={`text-sm ${error ? "text-[#b42318]" : "text-[#7b877f]"}`}>
-          {error || "Checking student group..."}
-        </p>
+        {error ? <p className="text-sm text-[#b42318]">{error}</p> : <PulseLoader fullScreen label="Opening your home page" />}
       </main>
     );
   }
@@ -212,46 +212,73 @@ export default function StudentDashboardPage() {
 
           <DeadlineCalendar />
 
+          <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.8fr]">
+            <div className="space-y-5">
+              <Card className={emptyCardClass}>
+                <CardHeading title="Next Step" tone="lime" />
+                <p className="text-sm font-semibold text-[#203028]">
+                  {nextStep.heading}
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[#59645d]">
+                  {nextStep.text}
+                </p>
+                <Link
+                  href={nextStep.href}
+                  className="mt-5 inline-block rounded-lg bg-[#123f2b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324]"
+                >
+                  {nextStep.action}
+                </Link>
+              </Card>
 
+              <LatestNotices href="/student/notifications" />
+            </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_0.8fr]">
-            <Card className={emptyCardClass}>
-              <CardHeading title="Next Step" tone="lime" />
-              <p className="text-sm font-semibold text-[#203028]">
-                {nextStep.heading}
-              </p>
-              <p className="mt-2 text-sm leading-6 text-[#59645d]">
-                {nextStep.text}
-              </p>
-              <Link
-                href={nextStep.href}
-                className="mt-5 inline-block rounded-lg bg-[#123f2b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324]"
-              >
-                {nextStep.action}
-              </Link>
-            </Card>
+            <div className="space-y-5">
+              <Card className={emptyCardClass}>
+                <CardHeading title="Group Members" tone="aqua" />
 
-            <Card className={emptyCardClass}>
-              <CardHeading title="Group Members" tone="aqua" />
+                <div className="space-y-3">
+                  {group.members.map((member) => (
+                    <div
+                      key={member.member_id}
+                      className="rounded-xl border border-[#dfe8df] bg-[#fbfdfb] px-4 py-3"
+                    >
+                      <p className="text-sm font-semibold text-[#203028]">
+                        {member.name}
+                      </p>
 
-              <div className="space-y-3">
-                {group.members.map((member) => (
-                  <div
-                    key={member.member_id}
-                    className="rounded-xl border border-[#dfe8df] bg-[#fbfdfb] px-4 py-3"
-                  >
-                    <p className="text-sm font-semibold text-[#203028]">
-                      {member.name}
-                    </p>
+                      <p className="text-xs text-[#7b877f]">
+                        {member.role_in_group} •{" "}
+                        {member.accepted_at ? "Accepted" : "Invitation pending"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
 
-                    <p className="text-xs text-[#7b877f]">
-                      {member.role_in_group} •{" "}
-                      {member.accepted_at ? "Accepted" : "Invitation pending"}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </Card>
+              <Card className={emptyCardClass}>
+                <CardHeading title="Go To" tone="mint" />
+                <ul className="divide-y divide-[#edf2ec]">
+                  {[
+                    ["Requirements", "Assignments and what to hand in", "/student/requirements"],
+                    ["Manuscript", "Write and submit your paper", "/student/manuscript"],
+                    ["Documents", "Everything your group has sent", "/student/documents"],
+                    ["Defense", "Schedules and results", "/student/defense"],
+                    ["Messages", "Your adviser and your group", "/student/chat"],
+                  ].map(([label, hint, href]) => (
+                    <li key={href}>
+                      <Link href={href} className="flex items-center justify-between gap-3 px-1 py-3 transition hover:bg-[#f7fbf6]">
+                        <span className="min-w-0">
+                          <span className="block text-[13px] font-semibold text-[#203028]">{label}</span>
+                          <span className="block truncate text-xs text-[#7b877f]">{hint}</span>
+                        </span>
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-[#9aa59e]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </div>
           </div>
 
           {progress && (

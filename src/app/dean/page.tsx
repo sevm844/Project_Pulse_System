@@ -8,6 +8,8 @@ import RoleCalendar from "../_components/RoleCalendar";
 import Card, { HeroCard, greetingFor, heroEyebrowClass, heroTextClass, heroTitleClass } from "../_components/DashboardCard";
 import CardHeading from "../_components/CardHeading";
 import { getStoredUserName } from "../_utils/authStorage";
+import LatestNotices from "../_components/dashboard/LatestNotices";
+import UpcomingDefenses from "../_components/dashboard/UpcomingDefenses";
 import RiskList from "../_components/health/RiskList";
 import { useRisks } from "../_components/health/useRisks";
 import { apiFetch } from "../_lib/api";
@@ -79,7 +81,7 @@ export default function DeanDashboardPage() {
   }, [projects]);
 
   return (
-    <DeanShell title="Dean Dashboard">
+    <DeanShell title="Dean Home">
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-6">
           <HeroCard tone="green">
@@ -112,6 +114,7 @@ export default function DeanDashboardPage() {
                 withoutAdviser,
                 "/dean/administration/groups",
               ],
+              ["Groups at Risk", risks.length, "/dean/projects"],
             ].map(([label, value, href]) => (
               <Link key={label} href={String(href)}>
                 <Card className="p-5 transition hover:bg-[#fbfdfb]">
@@ -243,8 +246,10 @@ export default function DeanDashboardPage() {
         </div>
 
         {/* Calendar */}
-        <div className="xl:sticky xl:top-6 xl:self-start">
+        <div className="space-y-5 xl:sticky xl:top-6 xl:self-start">
           <RoleCalendar role="Dean" />
+          <UpcomingDefenses role="Dean" href="/dean/defense" />
+          <LatestNotices href="/dean/notifications" />
         </div>
       </div>
     </DeanShell>

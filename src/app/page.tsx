@@ -149,7 +149,7 @@ const roles = [
 const gettingStarted = [
   ["Create your account", "Use your UB email (your 7-digit number @ub.edu.ph). You can log in right away."],
   ["Wait for your adviser", "Your adviser adds you to your group. The page checks by itself, so you don't have to keep refreshing."],
-  ["Accept and start", "Accept the invitation and your dashboard opens, with your next step ready."],
+  ["Accept and start", "Accept the invitation and your home page opens, with your next step ready."],
 ];
 
 const faqItems = [
@@ -567,7 +567,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <Eyebrow>Who it&apos;s for</Eyebrow>
           <h2 className="mt-3 max-w-2xl text-4xl font-extrabold leading-tight text-[#123f2b] md:text-5xl">Everyone sees exactly what they need.</h2>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-[#4d5751]">Each person has their own dashboard and menu. Someone who is both an adviser and a panelist can switch profiles with one tap.</p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-[#4d5751]">Each person has their own home page and menu. Someone who is both an adviser and a panelist can switch profiles with one tap.</p>
           <Roles />
         </div>
       </section>

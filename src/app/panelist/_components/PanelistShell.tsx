@@ -6,7 +6,7 @@ import RoleShell, {
 } from "../../_components/RoleShell";
 
 const navItems: NavEntry[] = [
-  { label: "Defenses", icon: "/nav/defense.png", href: "/panelist" },
+  { label: "Home", icon: "/nav/dashboard.png", href: "/panelist" },
   { label: "Review Materials", icon: "/nav/documents.png", children: [
     { label: "Manuscripts", icon: "/nav/manuscript.png", href: "/panelist/manuscripts" },
     { label: "Forms", icon: "/nav/documents.png", href: "/panelist/forms" },
