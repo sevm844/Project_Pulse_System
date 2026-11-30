@@ -245,9 +245,10 @@ export default function RoleShell({
                 <NotificationBell href={`${home}/notifications`} />
 
                 <div className="flex items-center gap-2 pl-1">
-                  <ProfileSwitcher name={displayName} email={displayEmail} image={profileImage} roles={heldRoles} />
+                  <ProfileSwitcher name={displayName} email={displayEmail} image={profileImage} roles={heldRoles} settingsHref={`${home}/profile`} />
 
-                  <ProfileMenu name={displayName} email={displayEmail} image={profileImage} initials={initialsOf(displayName)} settingsHref={`${home}/profile`} />
+                  {/* A person with 2 or more roles uses the profile buttons above (the current one opens Settings and Log out). */}
+                  {heldRoles.length < 2 && <ProfileMenu name={displayName} email={displayEmail} image={profileImage} initials={initialsOf(displayName)} settingsHref={`${home}/profile`} />}
                 </div>
               </div>
             </header>
