@@ -3,7 +3,7 @@
 import type { Editor } from "@tiptap/react";
 import { useRef, useState, type ReactNode } from "react";
 import { DEFAULT_FONT, DEFAULT_SIZE, FONT_FAMILIES, FONT_SIZES, LINE_SPACINGS } from "../../_lib/manuscript";
-import { imageToDataUrl } from "./images";
+import { imageToPicture } from "./images";
 
 const HIGHLIGHTS: { label: string; color: string | null }[] = [
   { label: "No highlight", color: null },
@@ -81,10 +81,10 @@ export default function Toolbar({ editor, onError }: { editor: Editor; onError: 
 
     for (const file of chosen) {
       try {
-        const src = await imageToDataUrl(file);
+        const { src, width, height } = await imageToPicture(file);
         // A paragraph follows the picture so the cursor lands after it (typing over a selected picture would delete it).
         chain()
-          .insertContent([{ type: "image", attrs: { src, alt: file.name.replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
+          .insertContent([{ type: "image", attrs: { src, width, height, alt: file.name.replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
           .run();
       } catch (err) {
         const reason = err instanceof Error ? err.message : "That image could not be added.";

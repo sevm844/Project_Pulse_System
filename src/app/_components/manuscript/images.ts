@@ -32,7 +32,10 @@ async function decode(file: File): Promise<Decoded> {
   });
 }
 
-export async function imageToDataUrl(file: File): Promise<string> {
+export type Picture = { src: string; width: number; height: number };
+
+// The picture as data plus its size: the size goes into the document so the page keeps room for the picture before it has loaded (no jumping while pasting).
+export async function imageToPicture(file: File): Promise<Picture> {
   if (!ALLOWED.includes(file.type)) throw new Error("Use a PNG, JPEG, GIF or WebP picture.");
   if (file.size > 15 * 1024 * 1024) throw new Error("That picture is too large. Choose one under 15 MB.");
 
@@ -46,7 +49,7 @@ export async function imageToDataUrl(file: File): Promise<string> {
       { width: 900, type: "image/jpeg", quality: 0.62 },
       { width: 760, type: "image/jpeg", quality: 0.55 },
     ];
-    let smallest = "";
+    let smallest: Picture | null = null;
 
     for (const attempt of attempts) {
       const scale = Math.min(1, attempt.width / image.width);
@@ -65,14 +68,19 @@ export async function imageToDataUrl(file: File): Promise<string> {
       context.drawImage(image.source, 0, 0, canvas.width, canvas.height);
 
       const data = canvas.toDataURL(attempt.type, attempt.quality);
-      if (data.length <= TARGET_CHARS) return data;
-      if (smallest === "" || data.length < smallest.length) smallest = data;
+      const picture = { src: data, width: canvas.width, height: canvas.height };
+      if (data.length <= TARGET_CHARS) return picture;
+      if (!smallest || data.length < smallest.src.length) smallest = picture;
     }
 
-    if (smallest !== "" && smallest.length <= MAX_CHARS) return smallest;
+    if (smallest && smallest.src.length <= MAX_CHARS) return smallest;
   } finally {
     image.release();
   }
 
   throw new Error("That picture is too detailed to keep in the document. Try a smaller one.");
+}
+
+export async function imageToDataUrl(file: File): Promise<string> {
+  return (await imageToPicture(file)).src;
 }

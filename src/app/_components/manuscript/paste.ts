@@ -1,6 +1,6 @@
 import { Extension, type Editor } from "@tiptap/react";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
-import { imageToDataUrl } from "./images";
+import { imageToPicture, type Picture } from "./images";
 
 // What happens when a student pastes or drops something into the manuscript:
 //  1. A table of contents copied from Google Docs or Word keeps its look: each line becomes a paragraph with its page number on the right edge, dotted leader and indent.
@@ -107,7 +107,7 @@ export function withTableOfContents(html: string): string {
 
 const ADDRESS = /^(https?:|blob:)/i;
 
-async function fetchPicture(src: string): Promise<string> {
+async function fetchPicture(src: string): Promise<Picture> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 20000);
 
@@ -116,7 +116,7 @@ async function fetchPicture(src: string): Promise<string> {
     if (!response.ok) throw new Error("not available");
     const blob = await response.blob();
 
-    return await imageToDataUrl(new File([blob], "picture", { type: blob.type }));
+    return await imageToPicture(new File([blob], "picture", { type: blob.type }));
   } finally {
     window.clearTimeout(timer);
   }
@@ -136,7 +136,10 @@ async function withStoredPictures(html: string): Promise<{ html: string; added: 
       const img = images[next++];
 
       try {
-        img.setAttribute("src", await fetchPicture(img.getAttribute("src") as string));
+        const picture = await fetchPicture(img.getAttribute("src") as string);
+        img.setAttribute("src", picture.src);
+        img.setAttribute("width", String(picture.width));
+        img.setAttribute("height", String(picture.height));
         img.removeAttribute("srcset");
         added += 1;
       } catch {
@@ -161,12 +164,12 @@ async function insertPictureFiles(editor: Editor, files: File[], at?: number) {
 
   for (const file of files) {
     try {
-      const src = await imageToDataUrl(file);
+      const { src, width, height } = await imageToPicture(file);
       // A paragraph follows each picture so the cursor lands after it. insertContentAt splits the paragraph the picture lands in.
       editor
         .chain()
         .focus()
-        .insertContentAt(Math.min(position, editor.state.doc.content.size), [{ type: "image", attrs: { src, alt: (file.name || "picture").replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
+        .insertContentAt(Math.min(position, editor.state.doc.content.size), [{ type: "image", attrs: { src, width, height, alt: (file.name || "picture").replace(/\.[^.]+$/, "") } }, { type: "paragraph" }])
         .run();
       position = editor.state.selection.to;
       done += 1;

@@ -203,12 +203,18 @@ export const Pagination = Extension.create<PaginationOptions>({
           let timer: ReturnType<typeof setTimeout> | null = null;
           let reported = 0;
           let destroyed = false;
+          // A long paper takes a while to measure (hundreds of ms). Measuring again and again while pasted pictures load or the page settles made the pages jump and lag,
+          // so: wait until the pictures have loaded, wait longer the slower the last measuring was, and ignore the size change our own page breaks cause.
+          let lastCost = 0;
+          let quietUntil = 0;
+          let generation = 0; // only the newest request measures, however many came while the pictures were loading
 
           const run = () => {
             timer = null;
             const root = view.dom as HTMLElement;
             if (destroyed || !root.isConnected || root.clientWidth === 0) return;
 
+            const started = performance.now();
             const { breaks, pages } = layout(view);
             const id = JSON.stringify(breaks.map((b) => [b.pos, b.height])) + pages;
 
@@ -219,16 +225,30 @@ export const Pagination = Extension.create<PaginationOptions>({
             }
 
             if (id !== key.getState(view.state)?.id) {
+              quietUntil = performance.now() + 500;
               view.dispatch(view.state.tr.setMeta(key, { breaks, pages, id }).setMeta("addToHistory", false));
             }
+            lastCost = performance.now() - started;
+          };
+
+          // Pictures that are still loading change the height of the page when they arrive: measure after them, not before.
+          const picturesLoaded = () => {
+            const waiting = [...(view.dom as HTMLElement).querySelectorAll("img")].filter((img) => !img.complete);
+            if (waiting.length === 0) return Promise.resolve();
+
+            return Promise.race([Promise.all(waiting.map((img) => img.decode().catch(() => undefined))), new Promise((resolve) => setTimeout(resolve, 3000))]);
           };
 
           const schedule = () => {
             if (timer) clearTimeout(timer);
-            timer = setTimeout(() => requestAnimationFrame(run), 120);
+            const wait = Math.min(1500, Math.max(120, Math.round(lastCost * 3)));
+            const mine = ++generation;
+            timer = setTimeout(() => void picturesLoaded().then(() => mine === generation && requestAnimationFrame(run)), wait);
           };
 
-          const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+          const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+            if (performance.now() >= quietUntil) schedule();
+          });
           resize?.observe(view.dom);
           view.dom.addEventListener("load", schedule, true);
           void document.fonts?.ready.then(schedule);
