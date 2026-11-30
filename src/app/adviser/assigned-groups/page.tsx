@@ -320,7 +320,8 @@ export default function AssignedGroupsPage() {
   const confirmedGroups = useMemo(() => groups.filter(isGroupConfirmed), [groups]);
 
   const filteredGroups = useMemo(() => {
-    return confirmedGroups.filter((group) => {
+    // A to Z by team name (numbers in order: Team 2 before Team 10).
+    return [...confirmedGroups].sort((x, y) => x.group_name.localeCompare(y.group_name, undefined, { numeric: true, sensitivity: "base" })).filter((group) => {
       const matchesCourse = course === "All" || group.course === course;
       const matchesSection = section === "All" || group.section === section;
       const matchesStage = stage === "All" || (group.project ? phaseOf(group.project.proposal_stage, progressByGroup.get(group.group_id)) === stage : false);
