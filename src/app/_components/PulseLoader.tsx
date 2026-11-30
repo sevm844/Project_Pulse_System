@@ -30,18 +30,19 @@ export default function PulseLoader({
         .pl-logo { animation: pl-thump 1.1s ease-in-out infinite; }
         .pl-logo img { border-radius: 16px; box-shadow: 0 8px 22px rgba(18,63,43,0.14); }
         .pl-line { width: 120px; height: auto; overflow: visible; }
-        .pl-line path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pl-draw 1.1s ease-in-out infinite; }
+        /* The whole line is always there (so the loader is symmetrical and exactly centred); a bright beat runs along it. */
+        .pl-line .pl-run { stroke-dasharray: 0.28 1.28; stroke-dashoffset: 0.28; animation: pl-run 1.2s linear infinite; }
         .pl-name { font-size: 17px; font-weight: 800; color: #123f2b; letter-spacing: -0.01em; }
         .pl-dots { display: flex; gap: 6px; }
         .pl-dots span { width: 8px; height: 8px; border-radius: 9999px; background: #4ac214; animation: pl-hop 0.9s ease-in-out infinite; }
         .pl-dots span:nth-child(2) { animation-delay: 0.15s; background: #3a7f35; }
         .pl-dots span:nth-child(3) { animation-delay: 0.3s; background: #a8e87a; }
         @keyframes pl-thump { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.12); } 32% { transform: scale(0.98); } 46% { transform: scale(1.07); } 62% { transform: scale(1); } }
-        @keyframes pl-draw { 0% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+        @keyframes pl-run { 0% { stroke-dashoffset: 0.28; } 100% { stroke-dashoffset: -1; } }
         @keyframes pl-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
         @media (prefers-reduced-motion: reduce) {
           .pl-logo, .pl-dots span { animation: none; }
-          .pl-line path { animation: none; stroke-dashoffset: 0; }
+          .pl-line .pl-run { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
         }
       `}</style>
 
@@ -49,7 +50,8 @@ export default function PulseLoader({
         <Image src="/logotop.png" alt="" width={size} height={size} priority />
       </div>
       <svg viewBox="0 0 150 30" className="pl-line" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M0 15H50L58 4L68 26L76 10L82 15H150" pathLength={1} stroke="#4ac214" />
+        <path d="M0 15H50L58 4L68 26L76 10L82 15H150" pathLength={1} stroke="#cdeec2" />
+        <path className="pl-run" d="M0 15H50L58 4L68 26L76 10L82 15H150" pathLength={1} stroke="#4ac214" />
       </svg>
       {(fullScreen || page) && <p className="pl-name">Project Pulse</p>}
       <div className="pl-dots" aria-hidden="true">
