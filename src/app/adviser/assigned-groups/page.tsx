@@ -358,6 +358,62 @@ export default function AssignedGroupsPage() {
   return (
     <AdviserShell title="Assigned Groups">
       <div className="space-y-5">
+        {/* The first thing on the page: a dark green banner with one big button (the user's choice, 2026-11-24, so an adviser never has to hunt for Create Group). */}
+        {canFormGroups && <HeroCard tone="green">
+          <div className="flex flex-col gap-6 p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a8e87a]">Title proposal phase</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Form your next group</h2>
+
+              <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-white/90">
+                {["Choose the leader", "Add up to 2 members", "Send the invitation"].map((step, index) => (
+                  <li key={step} className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold text-white">{index + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+
+              <p className="mt-3 text-xs text-white/70">A group has 1 to 3 students: the leader plus up to 2 members, chosen from registered student accounts.</p>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
+              {waitingStudents !== null && (
+                <p className="text-sm font-semibold text-white">
+                  {waitingStudents === 0 ? "Every student already has a group" : `${waitingStudents} ${waitingStudents === 1 ? "student is" : "students are"} waiting for a group`}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setCreateMessage("");
+                  setCreateMessageType("");
+                  setShowCreateWizard(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-bold text-[#123f2b] shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition hover:bg-[#d7f7d8]"
+              >
+                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#123f2b] text-white">
+                  {/* Drawn, not typed: a "+" letter sits a little low and to one side in its circle. */}
+                  <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                    <path d="M6 1.5v9M1.5 6h9" />
+                  </svg>
+                </span>
+                Create Group
+              </button>
+              <button type="button" onClick={() => setImportOpen(true)} className="text-sm font-semibold text-white/90 underline underline-offset-4 hover:text-white">
+                Import the student list
+              </button>
+            </div>
+          </div>
+
+          {createMessage && createMessageType === "success" && (
+            <p className="mx-6 mb-6 -mt-1 rounded-lg bg-white/12 px-4 py-3 text-xs font-semibold text-white sm:mx-7">
+              {createMessage}
+            </p>
+          )}
+        </HeroCard>}
+
+        {canFormGroups && importOpen && <StudentImportDialog onClose={() => setImportOpen(false)} onChanged={() => setImportedKey((key) => key + 1)} />}
         {/* Filters */}
         <Card className="p-5">
           <div className="grid gap-4 md:grid-cols-3">
@@ -499,62 +555,6 @@ export default function AssignedGroupsPage() {
           </div>
         </Card>
 
-        {/* The first thing on the page: a dark green banner with one big button (the user's choice, 2026-11-24, so an adviser never has to hunt for Create Group). */}
-        {canFormGroups && <HeroCard tone="green">
-          <div className="flex flex-col gap-6 p-6 sm:p-7 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a8e87a]">Title proposal phase</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Form your next group</h2>
-
-              <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-white/90">
-                {["Choose the leader", "Add up to 2 members", "Send the invitation"].map((step, index) => (
-                  <li key={step} className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold text-white">{index + 1}</span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-
-              <p className="mt-3 text-xs text-white/70">A group has 1 to 3 students: the leader plus up to 2 members, chosen from registered student accounts.</p>
-            </div>
-
-            <div className="flex shrink-0 flex-col items-start gap-3 md:items-end">
-              {waitingStudents !== null && (
-                <p className="text-sm font-semibold text-white">
-                  {waitingStudents === 0 ? "Every student already has a group" : `${waitingStudents} ${waitingStudents === 1 ? "student is" : "students are"} waiting for a group`}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setCreateMessage("");
-                  setCreateMessageType("");
-                  setShowCreateWizard(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-base font-bold text-[#123f2b] shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition hover:bg-[#d7f7d8]"
-              >
-                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#123f2b] text-white">
-                  {/* Drawn, not typed: a "+" letter sits a little low and to one side in its circle. */}
-                  <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                    <path d="M6 1.5v9M1.5 6h9" />
-                  </svg>
-                </span>
-                Create Group
-              </button>
-              <button type="button" onClick={() => setImportOpen(true)} className="text-sm font-semibold text-white/90 underline underline-offset-4 hover:text-white">
-                Import the student list
-              </button>
-            </div>
-          </div>
-
-          {createMessage && createMessageType === "success" && (
-            <p className="mx-6 mb-6 -mt-1 rounded-lg bg-white/12 px-4 py-3 text-xs font-semibold text-white sm:mx-7">
-              {createMessage}
-            </p>
-          )}
-        </HeroCard>}
-
-        {canFormGroups && importOpen && <StudentImportDialog onClose={() => setImportOpen(false)} onChanged={() => setImportedKey((key) => key + 1)} />}
 
         {showCreateWizard && createPortal(
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1f2a24]/55 p-2 sm:p-4 backdrop-blur-sm">
