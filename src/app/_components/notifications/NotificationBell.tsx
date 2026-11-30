@@ -146,20 +146,16 @@ export default function NotificationBell({ href }: { href: string }) {
           aria-label="Notifications"
           className="fixed inset-x-3 top-[72px] z-[80] overflow-hidden rounded-2xl border border-[#dfe8df] bg-white shadow-[0_24px_60px_rgba(18,63,43,0.18)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[400px]"
         >
-          {/* A soft holographic sheen in the system greens only: a moving-looking gradient, a light glare and a thin bright edge. */}
-          <div className="relative flex items-center justify-between gap-3 overflow-hidden bg-[linear-gradient(115deg,#0d3323_0%,#1f6b3a_32%,#4ac214_52%,#2c7a3b_68%,#0f3a27_100%)] px-5 py-4 text-white">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(255,255,255,0.38),transparent_45%),radial-gradient(circle_at_85%_120%,rgba(168,232,122,0.45),transparent_50%)]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -inset-y-4 left-[38%] w-12 rotate-[20deg] bg-white/15 blur-md" />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d7f7d8] to-transparent" />
-            <div className="relative">
+          <div className="flex items-center justify-between gap-3 border-b border-[#cfe9cf] bg-[linear-gradient(120deg,#e9f8e4_0%,#d7f7d8_55%,#eefbe6_100%)] px-5 py-4 text-[#123f2b]">
+            <div>
               <h3 className="text-sm font-semibold">Notifications</h3>
-              <p className="mt-0.5 text-[11px] text-[#e3f5dc]">{unread === 0 ? "You are all caught up" : `${unread} unread`}</p>
+              <p className="mt-0.5 text-[11px] text-[#4d6b55]">{unread === 0 ? "You are all caught up" : `${unread} unread`}</p>
             </div>
             <button
               type="button"
               onClick={() => void markAllRead()}
               disabled={unread === 0}
-              className="relative text-[11px] font-semibold text-white hover:underline disabled:opacity-50 disabled:no-underline"
+              className="text-[11px] font-semibold text-[#2f6b2b] hover:underline disabled:opacity-40 disabled:no-underline"
             >
               Mark all as read
             </button>
