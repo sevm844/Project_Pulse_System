@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { describeLastActive } from "./ManuscriptActivity";
 import ManuscriptHistory from "./ManuscriptHistory";
@@ -145,7 +146,7 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
                 <div className="bg-[#154530] px-5 py-3">
                   <h3 className="text-sm font-bold text-white">{group.group_name}</h3>
                   <p className="mt-0.5 text-xs text-[#d7f7d8]">
-                    {group.course} {group.section}
+                    {classLabel(group.course, group.section)}
                     {role === "Dean" ? ` · Adviser: ${group.adviser ?? "Not assigned"}` : ""}
                   </p>
                 </div>

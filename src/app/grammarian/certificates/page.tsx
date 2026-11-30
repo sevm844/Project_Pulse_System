@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { focusId } from "../../_lib/focus";
 import { useFocusGroup } from "../../_lib/useFocusGroup";
@@ -170,7 +171,7 @@ export default function GrammarianCertificatesPage() {
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#203028]">{row.group_name}</p>
                           <p className="text-xs text-[#59645d]">
-                            {row.course} {row.section} &middot; Adviser: {row.adviser ?? "Not assigned"}
+                            {classLabel(row.course, row.section)} &middot; Adviser: {row.adviser ?? "Not assigned"}
                           </p>
                           {row.project_title && <p className="mt-0.5 break-words text-[11px] text-[#7b877f]">{row.project_title}</p>}
                           <p className="mt-1 text-xs text-[#59645d]">

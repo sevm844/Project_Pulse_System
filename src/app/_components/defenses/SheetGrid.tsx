@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { classLabel } from "../../_lib/academics";
 import { createPortal } from "react-dom";
 import { formatTime, type ApiPanelist } from "../../_lib/defenses";
 import { availableEnds, availableStarts, endTime, toMinutes, type BusySlot, type SheetRow, type TimeWindow } from "../../_lib/scheduleSheet";
@@ -138,7 +139,7 @@ export default function SheetGrid({ mode, rows, panelists, issues, serverIssues,
                 <td className="px-2 py-1.5 align-top">
                   <p className="pt-1.5 text-sm font-semibold text-[#203028]">{row.groupName}</p>
                   <p className="text-[11px] text-[#7b877f]">
-                    {row.course} {row.section}
+                    {classLabel(row.course, row.section)}
                   </p>
                 </td>
 

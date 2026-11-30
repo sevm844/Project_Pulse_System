@@ -1,6 +1,7 @@
 "use client";
 
 import { useAcademics } from "../../../_lib/academics";
+import { classLabel } from "../../../_lib/academics";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
@@ -300,7 +301,7 @@ export default function DeanGroupsPage() {
                   return (
                     <tr key={group.group_id}>
                       <td className="px-5 py-4 font-medium text-[#203028]">
-                        {group.course} {group.section}
+                        {classLabel(group.course, group.section)}
                       </td>
 
                       <td className="px-5 py-4 font-semibold text-[#203028]">

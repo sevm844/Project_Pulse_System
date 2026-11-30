@@ -1,6 +1,7 @@
 "use client";
 
 import type { JSONContent } from "@tiptap/react";
+import { classLabel } from "../../_lib/academics";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import DeanShell from "../_components/DeanShell";
@@ -134,7 +135,7 @@ export default function DeanCertificatesPage() {
                   <option value="">Choose a group...</option>
                   {offered.map((c) => (
                     <option key={c.project_id} value={c.project_id}>
-                      {c.group_name} ({c.course} {c.section}){c.final_defense_passed ? "" : ` - not yet through the Final Defense (${c.current_phase})`}
+                      {c.group_name} ({classLabel(c.course, c.section)}){c.final_defense_passed ? "" : ` - not yet through the Final Defense (${c.current_phase})`}
                       {c.status === "Not Passed" ? " - returned before" : c.status === "Passed" ? " - certificate received" : ""}
                     </option>
                   ))}
@@ -197,7 +198,7 @@ export default function DeanCertificatesPage() {
                         <span className={`ml-2 text-[10px] font-bold uppercase tracking-wide ${style}`}>{text}</span>
                       </p>
                       <p className="mt-0.5 text-xs text-[#59645d]">
-                        {r.course} {r.section} &middot; Sent {formatDateTime(r.sent_at)}
+                        {classLabel(r.course, r.section)} &middot; Sent {formatDateTime(r.sent_at)}
                         {r.decided_at && ` · Answered ${formatDateTime(r.decided_at)}`}
                       </p>
                       {r.note && <p className="mt-1 break-words text-xs italic text-[#7b877f]">You wrote: &ldquo;{r.note}&rdquo;</p>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import { GroupStatusNote } from "../ProposalStage";
 import { ProgressTracker } from "../progress/ProgressViews";
 import type { ApiProgress } from "../../_lib/progress";
@@ -232,7 +233,7 @@ export default function AdviserTitleReview({
                   <GroupStatusNote status={group.group_status} />
                 </h3>
                 <p className="mt-0.5 text-xs text-[#7b877f]">
-                  {group.course} {group.section} · <span className={status === "Waiting for my review" ? "font-semibold text-amber-700" : ""}>{status}</span>
+                  {classLabel(group.course, group.section)} · <span className={status === "Waiting for my review" ? "font-semibold text-amber-700" : ""}>{status}</span>
                   {titles.length > 0 && ` · ${titles.length} title${titles.length === 1 ? "" : "s"}`}
                 </p>
               </div>

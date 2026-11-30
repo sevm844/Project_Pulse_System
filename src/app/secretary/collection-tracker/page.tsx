@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import {
   downloadCsv,
@@ -155,7 +156,7 @@ export default function CollectionTrackerPage() {
                     <td className="py-3 pr-4">
                       <p className="font-semibold text-[#203028]">{record.group_name}</p>
                       <p className="text-[#7b877f]">
-                        {record.course} {record.section}
+                        {classLabel(record.course, record.section)}
                         {record.archived_at ? " · Archived" : ""}
                       </p>
                     </td>

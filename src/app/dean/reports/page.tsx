@@ -1,6 +1,7 @@
 "use client";
 
 import { useAcademics } from "../../_lib/academics";
+import { classLabel } from "../../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "../_components/DeanShell";
 import Card from "../_components/Card";
@@ -230,7 +231,7 @@ export default function DeanReportsPage() {
                 {filteredProjects.map((project) => (
                   <tr key={project.project_id}>
                     <td className="px-5 py-4 text-[#59645d]">
-                      {project.course} {project.section}
+                      {classLabel(project.course, project.section)}
                     </td>
                     <td className="px-5 py-4 font-semibold text-[#203028]">
                       {project.group_name}

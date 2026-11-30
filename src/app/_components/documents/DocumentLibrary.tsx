@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import Link from "next/link";
 import VersionHistory from "../requirements/VersionHistory";
 import { apiFetch, downloadProjectDocuments, downloadSubmission, openSubmissionInTab } from "../../_lib/api";
@@ -344,7 +345,7 @@ export default function DocumentLibrary({ role }: { role: Role }) {
                     {role !== "Student" && (
                       <td className="px-4 py-3.5 text-xs text-[#203028]">
                         <p className="font-semibold">{item.group_name}</p>
-                        <p className="mt-0.5 text-[#7b877f]">{item.course} {item.section}</p>
+                        <p className="mt-0.5 text-[#7b877f]">{classLabel(item.course, item.section)}</p>
                       </td>
                     )}
                     <td className="px-4 py-3.5 text-xs text-[#203028]">{item.submitted_by ?? <span className="text-[#9aa59e]">Not recorded</span>}</td>

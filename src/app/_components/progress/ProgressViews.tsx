@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { phasesDone, type ApiPhase, type ApiProgress, type PhaseState } from "../../_lib/progress";
 
 const lineClass: Record<PhaseState, string> = {
@@ -96,7 +97,7 @@ export function ProgressList({ items, href }: { items: ApiProgress[]; href: stri
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold text-[#203028]">{item.group_name}</span>
               <span className="mt-0.5 block text-xs text-[#7b877f]">
-                {item.course} {item.section}
+                {classLabel(item.course, item.section)}
               </span>
             </span>
             <ProgressMini progress={item} />

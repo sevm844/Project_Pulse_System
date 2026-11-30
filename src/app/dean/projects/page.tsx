@@ -1,6 +1,7 @@
 "use client";
 
 import { useAcademics } from "../../_lib/academics";
+import { classLabel } from "../../_lib/academics";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "../_components/DeanShell";
@@ -303,7 +304,7 @@ export default function DeanProjectsPage() {
                         </div>
 
                         <p className="mt-2 text-xs text-[#7b877f]">
-                          {project.course} {project.section} • Adviser: {project.adviser || NO_ADVISER_YET}
+                          {classLabel(project.course, project.section)} • Adviser: {project.adviser || NO_ADVISER_YET}
                         </p>
 
                         {progressByGroup.get(project.group_id) && (

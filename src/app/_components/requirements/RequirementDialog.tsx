@@ -1,5 +1,6 @@
 "use client";
 
+import { shortClassText } from "../../_lib/academics";
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
 import { errorMessage, type ApiGroup } from "../../_lib/groups";
@@ -17,7 +18,7 @@ function SectionPicker({
   onChange: (next: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const summary = value.length === 0 ? "All of my sections" : value.join(", ");
+  const summary = value.length === 0 ? "All of my sections" : value.map(shortClassText).join(", ");
 
   function toggle(option: string) {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
@@ -58,7 +59,7 @@ function SectionPicker({
               className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]"
             >
               <input type="checkbox" checked={value.includes(option)} onChange={() => toggle(option)} />
-              {option}
+              {shortClassText(option)}
             </label>
           ))}
 

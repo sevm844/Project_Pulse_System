@@ -54,3 +54,17 @@ export function useAcademics() {
     nameOf: (code: string) => courses.find((course) => course.code === code)?.name ?? code,
   };
 }
+
+/** How a class is shown to people: "BSIT 4-1" (the stored section "IT4-1" repeats the course, so its letters are left out). Display only: stored labels keep the full section. */
+export function classLabel(course: string | null | undefined, section: string | null | undefined): string {
+  const c = (course ?? "").trim();
+  const s = (section ?? "").trim();
+  const short = s.replace(/^[A-Za-z]+(?=\d)/, "");
+  return [c, short].filter(Boolean).join(" ");
+}
+
+/** Same as classLabel, for a stored label such as "BSIT IT4-1" (course, space, section). */
+export function shortClassText(label: string): string {
+  const [course, ...rest] = label.trim().split(/\s+/);
+  return rest.length ? classLabel(course, rest.join(" ")) : label;
+}

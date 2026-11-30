@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import { apiFetch, downloadSubmission, openSubmissionInTab } from "../../_lib/api";
 import { errorMessage } from "../../_lib/groups";
 import RowToggle from "../RowToggle";
@@ -158,7 +159,7 @@ export default function SubmissionRow({
             {row.group_name}
           </p>
           <p className="mt-0.5 text-xs text-[#7b877f]">
-            {row.course} {row.section}
+            {classLabel(row.course, row.section)}
             {role !== "Adviser" && row.adviser ? ` · ${row.adviser}` : ""}
             {submission
               ? ` · Version ${submission.version_no} · ${submission.submitted_by ? `Submitted by ${submission.submitted_by} · ` : "Submitted "}${formatDateTime(submission.submitted_at)}`

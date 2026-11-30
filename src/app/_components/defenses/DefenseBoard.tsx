@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../../_lib/api";
 import {
@@ -256,7 +257,7 @@ function DefenseRow({
       <tr id={focusId.defense(defense.defense_id)} onClick={onToggle} className={`cursor-pointer align-top transition hover:bg-[#fbfdfb] ${open ? "bg-[#fbfdfb]" : ""}`}>
         <td className="px-4 py-3.5">
           <p className="font-bold text-[#123f2b]">{defense.group_name}</p>
-          <p className="mt-0.5 text-xs text-[#7b877f]">{defense.course} {defense.section}</p>
+          <p className="mt-0.5 text-xs text-[#7b877f]">{classLabel(defense.course, defense.section)}</p>
         </td>
         <td className="px-4 py-3.5 text-xs font-semibold text-[#2f6b3c]">{defense.defense_type}</td>
         <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#203028]">{formatDate(defense.defense_date)}</td>
@@ -284,7 +285,7 @@ function DefenseRow({
           <td colSpan={9} className="p-0">
         <div className="space-y-5 border-t border-[#edf2ec] bg-[#fbfdfb] p-5 text-sm">
           <p className="text-xs text-[#7b877f]">
-            {defense.course} {defense.section}
+            {classLabel(defense.course, defense.section)}
             {defense.adviser ? ` · Adviser ${defense.adviser}` : ""}
             {` · ${defense.project_title ?? "No title chosen yet"}`}
           </p>

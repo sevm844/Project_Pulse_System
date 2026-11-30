@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../_lib/academics";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StudentShell from "./_components/StudentShell";
@@ -174,7 +175,7 @@ export default function StudentDashboardPage() {
                 </p>
                 <h1 className={`mt-1 text-2xl font-semibold tracking-tight ${approvedTitle ? "text-white" : "text-white/60"}`}>{approvedTitle || NO_TITLE_YET}</h1>
                 <p className="mt-1 text-xs font-semibold text-white/75">
-                  {group.group_name} · {group.course} {group.section}
+                  {group.group_name} · {classLabel(group.course, group.section)}
                 </p>
               </div>
 

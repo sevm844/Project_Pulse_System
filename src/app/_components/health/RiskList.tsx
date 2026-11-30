@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import type { ApiRisk } from "../../_lib/health";
 
 // Groups that are late, stuck or waiting too long, most serious first, each with its reasons.
@@ -20,7 +21,7 @@ export default function RiskList({
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-[#203028]">{risk.group_name}</span>
                 <span className="mt-0.5 block text-xs text-[#7b877f]">
-                  {risk.course} {risk.section} · {risk.current_phase}
+                  {classLabel(risk.course, risk.section)} · {risk.current_phase}
                   {showAdviser ? ` · ${risk.adviser ?? "No adviser"}` : ""}
                 </span>
               </span>

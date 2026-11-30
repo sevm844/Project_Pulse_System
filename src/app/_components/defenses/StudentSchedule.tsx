@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
 import { DEFENSE_TYPES, formatTime, type ApiScheduleRow } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
@@ -113,7 +114,7 @@ export default function StudentSchedule() {
                     <p className="text-sm font-semibold text-[#203028]">
                       {row.group_name}
                       <span className="ml-2 text-xs font-normal text-[#7b877f]">
-                        {row.course} {row.section}
+                        {classLabel(row.course, row.section)}
                       </span>
                       {row.mine && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-[#123f2b]">Your group</span>}
                     </p>

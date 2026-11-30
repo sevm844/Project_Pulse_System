@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { classLabel } from "../../_lib/academics";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../../_lib/api";
@@ -233,7 +234,7 @@ export default function StudentSetupPage() {
                         Course & Section
                       </p>
                       <p className="mt-2 font-bold text-[#171c19]">
-                        {group.course} {group.section}
+                        {classLabel(group.course, group.section)}
                       </p>
                     </div>
                   </div>

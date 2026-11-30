@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import StudentShell from "../_components/StudentShell";
@@ -135,7 +136,7 @@ export default function ProjectPage() {
           </h2>
 
           <p className="mt-1 text-sm text-[#7b877f]">
-            {group.group_name} • {group.course} {group.section}
+            {group.group_name} • {classLabel(group.course, group.section)}
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">

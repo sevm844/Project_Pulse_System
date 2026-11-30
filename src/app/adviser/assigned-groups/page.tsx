@@ -16,7 +16,7 @@ import TimelineStrip from "../../_components/health/TimelineStrip";
 import { ProgressMini } from "../../_components/progress/ProgressViews";
 import { useProgress } from "../../_components/progress/useProgress";
 import type { UserProfile } from "../../_lib/types";
-import { useAcademics } from "../../_lib/academics";
+import { classLabel, useAcademics } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
 import { formatDate } from "../../_lib/requirements";
 import {
@@ -578,7 +578,7 @@ export default function AssignedGroupsPage() {
                           {pickable.slice(0, PICKER_LIMIT).map((student) => (
                             <li key={student.uid}>
                               <button type="button" onClick={() => { toggleStudent(student.uid); setStudentSearch(""); setPickerOpen(false); }} className="block w-full px-3 py-2 text-left font-normal text-[#203028] hover:bg-[#f2f8f3]">
-                                {student.fullName} <span className="text-[#7b877f]">/ {student.email}{student.course ? ` · ${student.course}${student.section ? ` ${student.section}` : ""}` : ""}</span>
+                                {student.fullName} <span className="text-[#7b877f]">/ {student.email}{student.course ? ` · ${classLabel(student.course, student.section)}` : ""}</span>
                               </button>
                             </li>
                           ))}
@@ -690,7 +690,7 @@ export default function AssignedGroupsPage() {
               const canManage = !access || (access.roles.includes("AppDev") && access.level === "full");
               return <div id={focusId.group(group.group_id)} key={group.group_id} className="rounded-xl border border-[#dfe8df] p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div><h3 className="inline-block rounded-lg border border-[#cfe0d3] bg-[#eef6ef] px-3 py-1.5 font-semibold text-[#123f2b]">{group.group_name}<GroupStatusNote status={group.group_status} /></h3><p className="mt-2 text-xs text-[#7b877f]">{group.course} · {group.section} · {group.school_year || "Academic year not recorded"} / {group.semester || "Semester not recorded"}</p>{group.project && <div className="mt-2"><StageBadge stage={phaseOf(group.project.proposal_stage, progressByGroup.get(group.group_id))} /></div>}{progressByGroup.get(group.group_id) && <div className="mt-2"><ProgressMini progress={progressByGroup.get(group.group_id)!} /></div>}</div>
+                  <div><h3 className="inline-block rounded-lg border border-[#cfe0d3] bg-[#eef6ef] px-3 py-1.5 font-semibold text-[#123f2b]">{group.group_name}<GroupStatusNote status={group.group_status} /></h3><p className="mt-2 text-xs text-[#7b877f]">{classLabel(group.course, group.section)} · {group.school_year || "Academic year not recorded"} / {group.semester || "Semester not recorded"}</p>{group.project && <div className="mt-2"><StageBadge stage={phaseOf(group.project.proposal_stage, progressByGroup.get(group.group_id))} /></div>}{progressByGroup.get(group.group_id) && <div className="mt-2"><ProgressMini progress={progressByGroup.get(group.group_id)!} /></div>}</div>
                   <span className={`text-xs font-semibold ${confirmed ?"text-[#123f2b]" : " text-amber-800"}`}>{confirmed ? "✓ Student Confirmation complete" : "Student Confirmation pending"} · {accepted}/{group.members.length} accepted</span>
                 </div>
                 {access && (
@@ -760,7 +760,7 @@ export default function AssignedGroupsPage() {
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#203028]">{group.group_name}</p>
                           <p className="mt-0.5 text-xs text-[#7b877f]">
-                            {group.course} · {group.section} · {group.school_year || "Academic year not recorded"} / {group.semester || "Semester not recorded"} · Archived {group.archived_at ? formatDate(group.archived_at) : ""}
+                            {classLabel(group.course, group.section)} · {group.school_year || "Academic year not recorded"} / {group.semester || "Semester not recorded"} · Archived {group.archived_at ? formatDate(group.archived_at) : ""}
                           </p>
                         </div>
                         {canRestore && (

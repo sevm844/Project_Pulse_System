@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "./_components/DeanShell";
 import RoleCalendar from "../_components/RoleCalendar";
@@ -189,7 +190,7 @@ export default function DeanDashboardPage() {
                   {projects.slice(0, 8).map((project) => (
                     <tr key={project.project_id} className="transition hover:bg-[#fbfdfb]">
                       <td className="px-4 py-4 text-[#59645d]">
-                        {project.course} {project.section}
+                        {classLabel(project.course, project.section)}
                       </td>
                       <td className="px-4 py-4 font-medium text-[#203028]">
                         {project.group_name}

@@ -14,6 +14,7 @@ import {
 } from "../../_lib/requirements";
 import AdviserTitleReview from "../groups/AdviserTitleReview";
 import GroupFilterBar, { NO_GROUP_FILTER, type GroupFilter } from "./GroupFilterBar";
+import { classLabel } from "../../_lib/academics";
 import RequirementDialog from "./RequirementDialog";
 import SubmissionRow, { filterRows, rowFacts } from "./SubmissionRow";
 
@@ -210,7 +211,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
   // The path across the top: Courses > BSIT > IT4-1 > Chapter 1.
   const crumbs: { text: string; to: Nav }[] = [{ text: "Courses", to: {} }];
   if (nav.course) crumbs.push({ text: nav.course, to: { course: nav.course } });
-  if (nav.course && nav.section) crumbs.push({ text: nav.section, to: { course: nav.course, section: nav.section } });
+  if (nav.course && nav.section) crumbs.push({ text: classLabel(nav.course, nav.section), to: { course: nav.course, section: nav.section } });
   if (requirement) crumbs.push({ text: requirement.title, to: nav });
 
   return (
@@ -281,7 +282,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
             return (
               <Tile
                 key={section}
-                title={section}
+                title={classLabel(nav.course, section)}
                 note={academics.nameOf(nav.course!)}
                 review={reviewNote(toReview(rowsIn(nav.course!, section)))}
                 onOpen={() => go({ course: nav.course, section })}

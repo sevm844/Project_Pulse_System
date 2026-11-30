@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatTime, todayInManila, type ApiDefense } from "../../_lib/defenses";
 import { formatDate } from "../../_lib/requirements";
@@ -144,7 +145,7 @@ export default function PanelistHero({ defenses, loading, onOpen }: { defenses: 
               <>
                 <p className="mt-2 text-lg font-semibold leading-snug text-[#203028]">{next.group_name}</p>
                 <p className="text-sm text-[#59645d]">
-                  {next.defense_type} · {next.course} {next.section}
+                  {next.defense_type} · {classLabel(next.course, next.section)}
                 </p>
                 <p className="mt-1 text-sm text-[#7b877f]">
                   {formatDate(next.defense_date)} · {formatTime(next.defense_time)} to {formatTime(next.end_time)} · {next.venue}

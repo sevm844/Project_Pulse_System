@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { classLabel } from "../../_lib/academics";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage, type ApiGroup } from "../../_lib/groups";
 import PanelPicker from "./PanelPicker";
@@ -134,7 +135,7 @@ export default function ScheduleDialog({ defense, onClose, onSaved }: Props) {
                   <option value="">{loading ? "Loading..." : "Choose a group"}</option>
                   {groups.map((group) => (
                     <option key={group.group_id} value={group.project?.project_id}>
-                      {group.group_name} · {group.course} {group.section}
+                      {group.group_name} · {classLabel(group.course, group.section)}
                     </option>
                   ))}
                 </select>

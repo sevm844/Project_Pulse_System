@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import GrammarianShell from "../_components/GrammarianShell";
 import ManuscriptHistory from "../../_components/manuscript/ManuscriptHistory";
 import { errorMessage } from "../../_lib/groups";
@@ -85,7 +86,7 @@ export default function GrammarianManuscriptsPage() {
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[#203028]">{group.group_name}</h3>
                     <p className="mt-0.5 text-xs text-[#59645d]">
-                      {group.course} {group.section} &middot; Adviser: {group.adviser ?? "Not assigned"}
+                      {classLabel(group.course, group.section)} &middot; Adviser: {group.adviser ?? "Not assigned"}
                     </p>
                     <p className="mt-1 text-xs text-[#7b877f]">
                       {group.versions === 0

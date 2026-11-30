@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
 import OutputList from "../../_components/records/OutputList";
@@ -111,7 +112,7 @@ export default function GroupFoldersPage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#203028]">{record.group_name}</p>
                     <p className="mt-0.5 truncate text-xs text-[#7b877f]">
-                      {record.course} {record.section} · {record.project_title ?? "No title chosen yet"}
+                      {classLabel(record.course, record.section)} · {record.project_title ?? "No title chosen yet"}
                     </p>
                   </div>
 

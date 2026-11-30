@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../../_lib/academics";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import DeanShell from "../../_components/DeanShell";
@@ -164,7 +165,7 @@ export default function DeanProjectProfilePage() {
               </h2>
 
               <p className="mt-3 text-sm text-[#59645d]">
-                {group.course} {group.section} • {group.group_name} • Adviser:{" "}
+                {classLabel(group.course, group.section)} • {group.group_name} • Adviser:{" "}
                 {group.adviser?.name || NO_ADVISER_YET}
                 <GroupStatusNote status={group.group_status} />
               </p>

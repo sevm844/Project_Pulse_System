@@ -1,6 +1,7 @@
 "use client";
 
 import { useAcademics } from "../../_lib/academics";
+import { classLabel } from "../../_lib/academics";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
@@ -175,7 +176,7 @@ export default function DeanAssignedGroupsPage() {
                 {filteredProjects.map((project) => (
                   <tr id={focusId.group(project.group_id)} key={project.project_id} className="hover:bg-[#fbfdfb]">
                     <td className="px-5 py-4 text-[#59645d]">
-                      {project.course} {project.section}
+                      {classLabel(project.course, project.section)}
                     </td>
                     <td className="px-5 py-4 font-semibold text-[#203028]">
                       {project.group_name}

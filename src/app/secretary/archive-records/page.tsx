@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
 import OutputList from "../../_components/records/OutputList";
@@ -139,7 +140,7 @@ export default function ArchiveRecordsPage() {
                       {record.project_title ?? record.group_name}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-[#7b877f]">
-                      {record.group_name} · {record.course} {record.section}
+                      {record.group_name} · {classLabel(record.course, record.section)}
                       {record.school_year ? ` · ${record.school_year}` : ""}
                     </p>
                   </div>

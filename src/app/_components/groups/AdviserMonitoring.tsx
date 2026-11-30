@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { classLabel } from "../../_lib/academics";
 import { fetchAdvising, type AdvisingRow } from "../../_lib/advisers";
 import { errorMessage } from "../../_lib/groups";
 import RowToggle from "../RowToggle";
@@ -39,7 +40,7 @@ export default function AdviserMonitoring() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-bold text-[#123f2b]">{group.group_name}</span>
                   <span className="mt-0.5 block text-xs text-[#7b877f]">
-                    {group.course} {group.section}
+                    {classLabel(group.course, group.section)}
                     {group.my_roles && group.my_roles.length > 0 ? ` · Your role: ${group.my_roles.join(" and ")}` : ""}
                   </span>
                 </span>

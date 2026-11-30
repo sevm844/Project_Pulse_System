@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { classLabel } from "../../_lib/academics";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "../../_lib/api";
 import {
@@ -214,7 +215,7 @@ function PanelistRow({
       {open && (
         <div className="space-y-5 rounded-xl border border-[#edf2ec] bg-[#fbfdfb] p-4 text-sm">
           <p className="text-xs text-[#7b877f]">
-            {defense.course} {defense.section}
+            {classLabel(defense.course, defense.section)}
             {` · ${defense.project_title ?? "No title chosen yet"}`}
           </p>
 
