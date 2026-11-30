@@ -95,7 +95,8 @@ export default function DeanProjectsPage() {
   const filteredProjects = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
 
-    return projects.filter((project) => {
+    // Groups are listed A to Z by name so a group is easy to find (numbers inside a name count as numbers: Team 2 before Team 10).
+    return [...projects].sort((a, b) => a.group_name.localeCompare(b.group_name, undefined, { numeric: true, sensitivity: "base" })).filter((project) => {
       const searchable = [
         project.course,
         project.section,

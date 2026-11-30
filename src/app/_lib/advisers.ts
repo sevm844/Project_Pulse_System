@@ -59,7 +59,7 @@ export const setGroupAdvisers = (projectId: number, capstoneId: number, technica
 
 export const fetchMonitoringForm = (projectId: number) => apiFetch<MonitoringFormData>(`/projects/${projectId}/monitoring-form`);
 
-export type MonitoringDraft = { team_name: string; members: string; project_title: string; milestones: Record<string, string> };
+export type MonitoringDraft = { milestones: Record<string, string> };
 
 // One Save for the whole form. What was saved once cannot be changed again.
 export const saveMonitoringForm = (draft: MonitoringDraft) => apiFetch<MonitoringFormData>("/my-monitoring-form", { method: "PUT", body: JSON.stringify(draft) });

@@ -29,7 +29,6 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   // What the students typed and have not saved yet: the cover fields and the milestones of each defense.
-  const [cover, setCover] = useState({ team_name: "", members: "", project_title: "" });
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState<{ type: string; passed: boolean } | null>(null);
 
@@ -85,7 +84,6 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
       setForm(await action());
       if (key === "save") {
         setDrafts({});
-        setCover({ team_name: "", members: "", project_title: "" });
       }
     } catch (err) {
       setError(errorMessage(err, "That did not work."));
@@ -110,29 +108,15 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
     }
   }
 
-  const typed = Object.values(drafts).some((text) => text.trim()) || Object.values(cover).some((text) => text.trim());
+  const typed = Object.values(drafts).some((text) => text.trim());
 
   if (!form) {
     return error ? <p role="alert" className="text-xs font-semibold text-[#b42318]">{error}</p> : <p className="text-sm text-[#7b877f]">Loading...</p>;
   }
 
-  // A cover place the students have already saved is plain text; an empty one is a box to write in (students only). Saved text cannot be changed.
-  function coverField(field: "team_name" | "members" | "project_title", saved: string | null, placeholder: string, rows: number) {
-    if (saved) return <p className="mt-1 whitespace-pre-wrap">{saved}</p>;
-    if (role !== "Student") return <p className="mt-1 text-[#7b877f]">Not written by the students yet.</p>;
+  // The cover is filled in by the system from the group (team name, members leader first, chosen title): students write only the milestones.
+  const coverField = (saved: string | null, empty: string) => <p className="mt-1 whitespace-pre-wrap">{saved || <span className="text-[#7b877f]">{empty}</span>}</p>;
 
-    return (
-      <textarea
-        value={cover[field]}
-        onChange={(event) => setCover((current) => ({ ...current, [field]: event.target.value }))}
-        rows={rows}
-        maxLength={field === "members" ? 2000 : 500}
-        aria-label={field}
-        placeholder={placeholder}
-        className="mt-1 w-full rounded-lg border border-[#cfd9d1] px-2 py-1.5 text-sm outline-none focus:border-[#4ac214]"
-      />
-    );
-  }
 
   return (
     <div className="space-y-4">
@@ -290,11 +274,11 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
 
       <section className="rounded-xl border border-[#dfe8df] bg-white p-4 text-sm text-[#203028]">
         <p className="font-semibold">Team name</p>
-        {coverField("team_name", form.team_name, "TEAM ALON", 1)}
-        <p className="mt-3 font-semibold">Team members <span className="font-normal text-[#7b877f]">(leader first, then the members: name and e-mail address, one per line)</span></p>
-        {coverField("members", form.members, "Santos, Maria Clara L. 2301234@ub.edu.ph\nReyes, Juan Miguel P. 2305678@ub.edu.ph", 4)}
+        {coverField(form.team_name, "")}
+        <p className="mt-3 font-semibold">Team members <span className="font-normal text-[#7b877f]">(leader first, with e-mail address)</span></p>
+        {coverField(form.members, "")}
         <p className="mt-3 font-semibold">Title of capstone project</p>
-        {coverField("project_title", form.project_title, "Barangay Health Records Management System with Appointment Scheduling", 2)}
+        {coverField(form.project_title, "No title chosen yet")}
       </section>
 
       {role === "Student" && (
@@ -305,7 +289,7 @@ export default function MonitoringForm({ projectId, role }: { projectId: number;
             disabled={busy !== "" || !typed}
             onClick={() => {
               if (!window.confirm("Save the Capstone Monitoring Form? What you wrote cannot be changed after this.")) return;
-              void run("save", () => saveMonitoringForm({ team_name: cover.team_name, members: cover.members, project_title: cover.project_title, milestones: drafts }));
+              void run("save", () => saveMonitoringForm({ milestones: drafts }));
             }}
             className={solidClass}
           >
