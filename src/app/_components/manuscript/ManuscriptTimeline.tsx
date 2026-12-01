@@ -3,7 +3,7 @@
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BlockView, ChangeLegend, ChangeRow } from "./ManuscriptCompare";
+import { BlockView, ChangeLegend, ChangeRunView, groupRuns } from "./ManuscriptCompare";
 import ManuscriptView from "./ManuscriptView";
 import { todayInManila } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
@@ -216,8 +216,8 @@ export default function ManuscriptTimeline({
                         The words are the same as in the entry before. Only formatting (fonts, sizes or spacing) may differ.
                       </p>
                     )}
-                    {sections.map((section) => {
-                      if (section.kind === "change") return <ChangeRow key={`c${section.index}`} row={section.row} index={section.index} active={false} />;
+                    {groupRuns(sections).map((section) => {
+                      if (section.kind === "run") return <ChangeRunView key={`r${section.items[0].index}`} run={section} activeIndex={null} />;
                       if (section.kind === "folded") {
                         return (
                           <button

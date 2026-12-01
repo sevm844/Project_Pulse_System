@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { errorMessage } from "../../_lib/groups";
 import { fetchManuscriptComments, fetchManuscriptVersion, type ManuscriptComment, type ManuscriptVersion } from "../../_lib/manuscript";
-import { commentState, compareDocuments, toSections, type AddressedState, type Block, type DiffRow, type Part } from "../../_lib/manuscriptDiff";
+import { commentState, compareDocuments, toSections, type AddressedState, type Block, type DiffRow, type Part, type Section } from "../../_lib/manuscriptDiff";
 import { formatDateTime } from "../../_lib/requirements";
 
 type Loaded = { from: number; to: number; fromDoc?: JSONContent; toDoc?: JSONContent; error?: string };
@@ -202,9 +202,9 @@ export default function ManuscriptCompare({
                   </p>
                 )}
 
-                {sections.map((section) => {
-                  if (section.kind === "change") {
-                    return <ChangeRow key={`c${section.index}`} row={section.row} index={section.index} active={section.index === current} />;
+                {groupRuns(sections).map((section) => {
+                  if (section.kind === "run") {
+                    return <ChangeRunView key={`r${section.items[0].index}`} run={section} activeIndex={current} />;
                   }
                   if (section.kind === "folded") {
                     return (
@@ -352,17 +352,41 @@ export function ChangeLegend() {
   );
 }
 
-export function ChangeRow({ row, index, active }: { row: DiffRow; index: number; active: boolean }) {
-  if (row.type === "same") return null;
-  const tag = TAG[row.type];
+// Changed paragraphs that follow each other and are of the same kind (all added, all removed, all reworded) form one run, drawn as ONE block with a single bar
+// at its side; the paragraphs inside only have a little space between them.
+export type ChangeRun = { kind: "run"; type: "added" | "removed" | "changed"; items: { row: DiffRow; index: number }[] };
+
+export function groupRuns(sections: Section[]): (ChangeRun | Exclude<Section, { kind: "change" }>)[] {
+  const out: (ChangeRun | Exclude<Section, { kind: "change" }>)[] = [];
+
+  for (const section of sections) {
+    if (section.kind !== "change" || section.row.type === "same") {
+      if (section.kind !== "change") out.push(section);
+      continue;
+    }
+
+    const last = out[out.length - 1];
+    if (last && last.kind === "run" && last.type === section.row.type) last.items.push({ row: section.row, index: section.index });
+    else out.push({ kind: "run", type: section.row.type, items: [{ row: section.row, index: section.index }] });
+  }
+
+  return out;
+}
+
+export function ChangeRunView({ run, activeIndex }: { run: ChangeRun; activeIndex: number | null }) {
+  const tag = TAG[run.type];
 
   return (
-    <div data-change={index} className={`my-3 rounded-r-lg border-l-4 py-2 pl-3 pr-3 ${tag.bar} ${active ? "ring-2 ring-[#123f2b]/40" : ""}`}>
+    <div className={`my-3 rounded-r-lg border-l-4 py-1 pl-3 pr-3 ${tag.bar}`}>
       {/* The colour already says what happened (the legend at the top explains it); the word is only for screen readers. */}
       <span className="sr-only">{tag.text}: </span>
-      {row.type === "added" && <BlockView block={row.block} mark="add" />}
-      {row.type === "removed" && <BlockView block={row.block} mark="del" />}
-      {row.type === "changed" && <BlockView block={row.after} parts={row.parts} />}
+      {run.items.map(({ row, index }) => (
+        <div key={index} data-change={index} className={`my-1 rounded ${activeIndex === index ? "ring-2 ring-[#123f2b]/40" : ""}`}>
+          {row.type === "added" && <BlockView block={row.block} mark="add" />}
+          {row.type === "removed" && <BlockView block={row.block} mark="del" />}
+          {row.type === "changed" && <BlockView block={row.after} parts={row.parts} />}
+        </div>
+      ))}
     </div>
   );
 }
