@@ -167,6 +167,10 @@ export default function SubmissionRow({
           </p>
         </div>
 
+        {role === "Secretary" ? (
+          // The Dean's Secretary only keeps final outputs: no workflow status, only whether she has received it.
+          <span className="w-32 shrink-0 text-xs font-semibold text-[#2f6f3a]">{submission?.received_at ? "Received" : ""}</span>
+        ) : (
         <span
           className={`flex w-32 shrink-0 items-center gap-2 text-xs ${overdue ? "text-[#b42318]" : "text-[#59645d]"}`}
         >
@@ -175,6 +179,7 @@ export default function SubmissionRow({
           />
           {overdue ? "Overdue" : status.label}
         </span>
+        )}
         <RowToggle open={expanded} />
       </button>
 

@@ -34,6 +34,7 @@ export default function GroupFilterBar({
   onChange,
   shown,
   compact = false,
+  hideStatus = false,
 }: {
   groups: GroupFacts[];
   filter: GroupFilter;
@@ -41,6 +42,8 @@ export default function GroupFilterBar({
   shown: number;
   // Course and section are already chosen higher up the page, so only status and name are offered.
   compact?: boolean;
+  // The Dean's Secretary only keeps final outputs, so a workflow status means nothing to her.
+  hideStatus?: boolean;
 }) {
   // Every course of the department is always offered, even before a group of it exists; the sections are the chosen course's own.
   const academics = useAcademics();
@@ -68,6 +71,7 @@ export default function GroupFilterBar({
       </label>
         </>
       )}
+      {!hideStatus && (
       <label className="min-w-[130px] flex-1 text-[11px] font-semibold text-[#7b877f]">
         Status
         <select value={filter.status} onChange={(event) => onChange({ ...filter, status: event.target.value })} className={selectClass}>
@@ -75,6 +79,7 @@ export default function GroupFilterBar({
           {statuses.map((item) => <option key={item}>{item}</option>)}
         </select>
       </label>
+      )}
       <label className="min-w-[160px] flex-[2] text-[11px] font-semibold text-[#7b877f]">
         Group
         <input type="search" value={filter.search} onChange={(event) => onChange({ ...filter, search: event.target.value })} placeholder="Search team name" className={selectClass} />

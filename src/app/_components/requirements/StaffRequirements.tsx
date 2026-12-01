@@ -186,18 +186,21 @@ function FlatRequirements({ role }: { role: StaffRole }) {
           {visible.length} requirement{visible.length === 1 ? "" : "s"}
         </p>
 
-        <select
-          value={stage}
-          onChange={(event) => setStage(event.target.value)}
-          aria-label="Filter by stage"
-          className="rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs text-[#59645d] outline-none"
-        >
-          {["All", ...REQUIREMENT_STAGES].map((item) => (
-            <option key={item} value={item}>
-              {item === "All" ? "All stages" : item}
-            </option>
-          ))}
-        </select>
+        {/* The Dean's Secretary only keeps final outputs, so she has no stage filter. */}
+        {role !== "Secretary" && (
+          <select
+            value={stage}
+            onChange={(event) => setStage(event.target.value)}
+            aria-label="Filter by stage"
+            className="rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs text-[#59645d] outline-none"
+          >
+            {["All", ...REQUIREMENT_STAGES].map((item) => (
+              <option key={item} value={item}>
+                {item === "All" ? "All stages" : item}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {error && (
@@ -364,6 +367,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
 
                   {!isTitle && !rowsLoading && rows.length > 1 && (
                     <GroupFilterBar
+                      hideStatus={role === "Secretary"}
                       groups={rows.map((row) => rowFacts(requirement, row))}
                       filter={filter}
                       onChange={setFilter}
