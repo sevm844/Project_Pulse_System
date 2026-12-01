@@ -110,7 +110,7 @@ export default function DeanReportPage() {
   return (
     <DeanShell title={info.title} fitViewport hideContentTitle>
       {/* One frame that fits the screen: the top part stays where it is, only the preview below scrolls (on a phone the whole frame scrolls instead). */}
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-[110rem] flex-col gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
         <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <Link href="/dean/reports" className="text-xs font-semibold text-[#4f8f58] hover:underline">
@@ -175,7 +175,7 @@ export default function DeanReportPage() {
               />
             </div>
 
-            <ZoomFrame caption={`Letter size, ${info.orientation}. This is how it will print.`}>
+            <ZoomFrame landscape={info.orientation === "landscape"} caption={`Letter size, ${info.orientation}. This is how it will print.`}>
               {doc && <ReportPaper doc={doc} preparedBy={preparedBy} generatedAt={generatedAt} />}
             </ZoomFrame>
           </>
