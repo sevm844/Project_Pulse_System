@@ -27,7 +27,7 @@ export default function GroupFoldersPage() {
       setRecords(await fetchFinalRecords(false));
       setError("");
     } catch (err) {
-      setError(errorMessage(err, "Unable to load the group folders."));
+      setError(errorMessage(err, "Unable to load the final output records."));
     }
 
     setLoading(false);
@@ -38,7 +38,7 @@ export default function GroupFoldersPage() {
   }, [load]);
 
   async function archive(record: ApiFinalRecord) {
-    if (!window.confirm(`Archive ${record.group_name}? You can restore it later from Archive Records.`)) return;
+    if (!window.confirm(`Archive ${record.group_name}? You can restore it later from Archived Capstone Projects.`)) return;
 
     setBusy(true);
 
@@ -60,7 +60,7 @@ export default function GroupFoldersPage() {
   useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));
 
   return (
-    <SecretaryShell title="Group Folders" card>
+    <SecretaryShell title="Final Output Records" card>
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
@@ -71,7 +71,7 @@ export default function GroupFoldersPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search group, title or adviser"
-            aria-label="Search group folders"
+            aria-label="Search final output records"
             className="w-64 rounded-lg border border-[#dfe8df] bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#d7f7d8]"
           />
         </div>

@@ -26,7 +26,7 @@ export default function CollectionTrackerPage() {
   useEffect(() => {
     async function load() {
       try {
-        // The tracker follows EVERY group, also the ones already archived (they only leave Group Folders), so archiving never empties it.
+        // The tracker follows EVERY group, also the ones already archived (they only leave Final Output Records), so archiving never empties it.
         const [working, archived] = await Promise.all([fetchFinalRecords(false), fetchFinalRecords(true)]);
 
         setRecords([...working, ...archived]);

@@ -48,7 +48,7 @@ Open a different team to see a different stage. The students are named by their 
 - **Dean Reyes:** *Defenses*, *Manuscripts* (Team 4), *Certificates*, *Requirements > Consultation*.
 - **A student:** the dashboard, then Requirements (Assignments, Pending, Completed, Forms, **Consultation**), My Project, Defense.
 - **Panelists:** *Defenses* (open the rubric of Team 3 and Team 6).
-- **Grammarian:** *Certificates*. **Secretary:** *Forms > Consultation*, *Group Folders*.
+- **Grammarian:** *Certificates*. **Secretary:** *Forms > Consultation*, *Final Output Records*.
 
 ## The consultation form (F-ACAD-08)
 

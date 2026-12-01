@@ -147,9 +147,9 @@ Email: `uat-secretary@uat.test`
 | 1 | core | Log in. Open **Forms > Consultation**. Press **Give form**, choose the academic year and semester, tick a group (try the course and section filters) and give it. Try to give the same group another form: it should be skipped and tell you why. | | |
 | 2 | core | In the list under it, follow a form: can you tell where it is (with the students, the adviser, the Dean)? Download Team 5's form once the Dean has noted it. | | |
 | 3 | core | Open **Requirements**. Find the **Final poster** waiting to be received. Mark it received. | | |
-| 4 | core | Open **Group Folders**: find Team 5. After the Grammarian issues the certificate, can you see and open it? Open Team 4: does it say the certificate is missing? The **Archive this project** button stays off until the certificate exists. In a group's folder press **Download this group's documents (ZIP)**. | | |
+| 4 | core | Open **Final Output Records**: find Team 5. After the Grammarian issues the certificate, can you see and open it? Open Team 4: does it say the certificate is missing? The **Archive this project** button stays off until the certificate exists. In a group's folder press **Download this group's documents (ZIP)**. | | |
 | 5 | | Open **Collection Tracker**: can you tell what is still missing, per group? **Export CSV**. | | |
-| 6 | | Open **Archive Records**: can you tell what it is for? | | |
+| 6 | | Open **Archived Capstone Projects**: can you tell what it is for? | | |
 | 7 | | Open **Forms**: you only read the Dean's forms. | | |
 | 8 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |
 

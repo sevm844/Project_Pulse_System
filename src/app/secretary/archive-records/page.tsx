@@ -28,7 +28,7 @@ export default function ArchiveRecordsPage() {
       setRecords(sortedByName(rows, (row) => row.group_name));
       setError("");
     } catch (err) {
-      setError(errorMessage(err, "Unable to load the archive."));
+      setError(errorMessage(err, "Unable to load the archived projects."));
     }
 
     setLoading(false);
@@ -43,7 +43,7 @@ export default function ArchiveRecordsPage() {
 
     try {
       await apiFetch(`/projects/${record.project_id}/archive`, { method: "DELETE" });
-      setNotice(`${record.group_name} was restored to Group Folders.`);
+      setNotice(`${record.group_name} was restored to Final Output Records.`);
       setOpenId(null);
       await load();
     } catch (err) {
@@ -74,7 +74,7 @@ export default function ArchiveRecordsPage() {
   useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));
 
   return (
-    <SecretaryShell title="Archive Records" card>
+    <SecretaryShell title="Archived Capstone Projects" card>
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
@@ -86,7 +86,7 @@ export default function ArchiveRecordsPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search group, title or adviser"
-              aria-label="Search the archive"
+              aria-label="Search archived capstone projects"
               className="w-56 rounded-lg border border-[#dfe8df] bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#d7f7d8]"
             />
             <button
@@ -117,7 +117,7 @@ export default function ArchiveRecordsPage() {
         {!loading && visible.length === 0 && !error && (
           <p className="mt-12 text-center text-sm text-[#9aa59e]">
             {records.length === 0
-              ? "Nothing is archived yet. Archive a project from Group Folders once all its outputs are received."
+              ? "Nothing is archived yet. Archive a project from Final Output Records once all its outputs are received."
               : "No archived project matches your search."}
           </p>
         )}
@@ -170,7 +170,7 @@ export default function ArchiveRecordsPage() {
                         onClick={() => void restore(record)}
                         className="text-xs font-semibold text-[#59645d] hover:text-[#203028] hover:underline"
                       >
-                        Restore to Group Folders
+                        Restore to Final Output Records
                       </button>
                     </div>
                   </div>
