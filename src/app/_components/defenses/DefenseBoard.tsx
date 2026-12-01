@@ -91,7 +91,10 @@ export default function DefenseBoard({ role }: { role: Role }) {
     .filter((item) => item.status !== "Scheduled")
     .sort((a, b) => (b.defense_date ?? "").localeCompare(a.defense_date ?? ""));
   const [typeFilter, setTypeFilter] = useState("All");
-  const visible = (tab === "upcoming" ? upcoming : past).filter((item) => typeFilter === "All" || item.defense_type === typeFilter);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const visible = (tab === "upcoming" ? upcoming : past)
+    .filter((item) => typeFilter === "All" || item.defense_type === typeFilter)
+    .filter((item) => statusFilter === "All" || defenseState(item).label === statusFilter);
 
   async function changed(message: string) {
     setNotice(message);
@@ -130,7 +133,14 @@ export default function DefenseBoard({ role }: { role: Role }) {
             {label}
           </button>
         ))}
-        <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Show one kind of defense" className="mb-2 ml-auto rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs font-normal text-[#59645d] outline-none focus:ring-2 focus:ring-[#d7f7d8]">
+        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Show one status" className="mb-2 ml-auto rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs font-normal text-[#59645d] outline-none focus:ring-2 focus:ring-[#d7f7d8]">
+          {["All", "Scheduled", ...DEFENSE_RESULTS, "Cancelled"].map((item) => (
+            <option key={item} value={item}>
+              {item === "All" ? "All statuses" : item}
+            </option>
+          ))}
+        </select>
+        <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Show one kind of defense" className="mb-2 ml-3 rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs font-normal text-[#59645d] outline-none focus:ring-2 focus:ring-[#d7f7d8]">
           {["All", ...DEFENSE_TYPES].map((item) => (
             <option key={item} value={item}>
               {item === "All" ? "All defenses" : item}
@@ -155,7 +165,7 @@ export default function DefenseBoard({ role }: { role: Role }) {
 
       {!loading && visible.length === 0 && !error && (
         <p className="mt-12 text-center text-sm text-[#9aa59e]">
-          {tab === "upcoming" ? "No defenses are scheduled." : "No past defenses yet."}
+          {typeFilter !== "All" || statusFilter !== "All" ? "No defense matches these choices." : tab === "upcoming" ? "No defenses are scheduled." : "No past defenses yet."}
         </p>
       )}
 
