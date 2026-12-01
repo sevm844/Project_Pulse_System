@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createGroupDocument, deleteGroupDocument, fetchManuscriptHome, type ManuscriptHome as Home } from "../../_lib/groupDocuments";
 import { errorMessage } from "../../_lib/groups";
 import { formatDateTime } from "../../_lib/requirements";
+import { StudentRulesCard } from "./ManuscriptRules";
 
 function sharedText(adviser: boolean, dean: boolean, adviserName: string | null) {
   void adviser;
@@ -84,7 +85,11 @@ export default function ManuscriptHome() {
         </p>
       )}
 
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-[#9aa59e]">Start a new document</h2>
+      <div className="mt-6">
+        <StudentRulesCard />
+      </div>
+
+      <h2 className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#9aa59e]">Start a new document</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <button type="button" disabled={creating} onClick={() => void createBlank()} className={`${cardClass} items-start disabled:opacity-60`}>
           <span className="text-4xl font-light leading-none text-[#123f2b]">+</span>

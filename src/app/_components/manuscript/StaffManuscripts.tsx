@@ -6,6 +6,7 @@ import { classLabel } from "../../_lib/academics";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { describeLastActive } from "./ManuscriptActivity";
 import ManuscriptHistory from "./ManuscriptHistory";
+import { matchesFilter, RuleLines, RulesDetail, RulesSummary, useManuscriptRules, type RuleFilter } from "./ManuscriptRules";
 import SimilarityReports from "./SimilarityReports";
 import RowToggle from "../RowToggle";
 import { apiFetch } from "../../_lib/api";
@@ -27,6 +28,10 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
   const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // The Dean follows the 5-day group rule and the 7-day member rule here.
+  const rules = useManuscriptRules(role === "Dean");
+  const [ruleFilter, setRuleFilter] = useState<RuleFilter>("all");
+  const ruleOf = (projectId: number) => rules.data?.groups.find((item) => item.project_id === projectId);
 
   const load = useCallback(async () => {
     try {
@@ -66,10 +71,11 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
     () =>
       (groups ?? [])
         // A group with nothing submitted and nothing shared has nothing to read, so it is not listed (it appears as soon as it submits or shares).
-        .filter((g) => !isEmptyGroup(g) || g.group_id === pinnedId)
+        .filter((g) => !isEmptyGroup(g) || g.group_id === pinnedId || ruleFilter !== "all")
         .filter((g) => `${g.group_name} ${g.course} ${g.section} ${g.adviser ?? ""}`.toLowerCase().includes(needle))
+        .filter((g) => matchesFilter(rules.data?.groups.find((item) => item.project_id === g.project_id), ruleFilter))
         .sort((a, b) => compareNames(a.group_name, b.group_name)),
-    [groups, needle, pinnedId],
+    [groups, needle, pinnedId, rules.data, ruleFilter],
   );
 
   return (
@@ -81,6 +87,9 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
             ? "The manuscripts of the groups you will panel. Open a group to read the versions it submitted and compare them before the defense."
             : "The manuscripts submitted by every group and the documents they shared with you. Open a group to read a version or a shared document, compare two versions, and comment on the exact words."}
       </p>
+
+      {role === "Dean" && rules.data && <RulesSummary data={rules.data} filter={ruleFilter} onFilter={setRuleFilter} />}
+      {role === "Dean" && rules.error && <p className="text-xs text-red-600">{rules.error}</p>}
 
       <div className="flex flex-wrap items-center gap-3 border-b border-[#edf2ec] pb-3">
         <input
@@ -119,6 +128,7 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
         </p>
       )}
 
+      {ruleFilter !== "all" && <p className="text-xs text-[#59645d]">Showing only the groups you picked above. Press the same number again to show all.</p>}
       <ul className="space-y-4">
         {shown.map((group) => {
           const open = openId === group.project_id;
@@ -175,6 +185,8 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
                     </>
                   )}
 
+                  {role === "Dean" && ruleOf(group.project_id) && <RuleLines info={ruleOf(group.project_id)!} />}
+
                   {(group.members ?? []).length > 0 && (
                     <>
                       <dt className="font-semibold text-[#203028]">Member activity</dt>
@@ -201,6 +213,7 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
               {open && (
                 <div className="space-y-4 border-t border-[#edf2ec] bg-[#fbfdfb] p-5">
                   {/* The Dean checks the latest manuscript in Turnitin and uploads the report here, next to the versions it is about. */}
+                  {role === "Dean" && ruleOf(group.project_id) && <RulesDetail info={ruleOf(group.project_id)!} />}
                   {role === "Dean" && <SimilarityReports projectId={group.project_id} canUpload reloadKey={reloadKey} />}
                   <ManuscriptHistory
                     projectId={group.project_id}
