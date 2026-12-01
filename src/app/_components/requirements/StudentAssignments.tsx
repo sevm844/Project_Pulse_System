@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import Link from "next/link";
 import FormsShelf from "./FormsShelf";
 import StudentConsultation from "../consultation/StudentConsultation";
+import StudentVideo from "./StudentVideo";
 import StudentTitleProposals from "../groups/StudentTitleProposals";
 import VersionHistory from "./VersionHistory";
 import { apiFetch, downloadRequirementAttachment, openSubmissionInTab } from "../../_lib/api";
@@ -66,8 +67,9 @@ export default function StudentAssignments({
   const [openId, setOpenId] = useState<number | null>(null);
   const [showForms, setShowForms] = useState(startOnForms);
   const [showConsultation, setShowConsultation] = useState(false);
-  // Forms and Consultation are panes of their own; the assignment lists show only when neither is chosen.
-  const otherPane = showForms || showConsultation;
+  const [showVideo, setShowVideo] = useState(false);
+  // Forms, Consultation and Video are panes of their own; the assignment lists show only when none is chosen.
+  const otherPane = showForms || showConsultation || showVideo;
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +97,7 @@ export default function StudentAssignments({
     const wanted = readFocus();
 
     if (wanted.form) queueMicrotask(() => setShowConsultation(true));
+    else if (wanted.video) queueMicrotask(() => setShowVideo(true));
     // A notice about a form on the shelf (?sharedform=5) opens the Forms tab (FormsShelf scrolls to the row).
     else if (wanted.sharedform) queueMicrotask(() => setShowForms(true));
   }, []);
@@ -114,6 +117,7 @@ export default function StudentAssignments({
     queueMicrotask(() => {
       setShowForms(false);
       setShowConsultation(false);
+      setShowVideo(false);
       setTab(tabOf(target));
       setOpenId(target.requirement_id);
     });
@@ -168,6 +172,7 @@ export default function StudentAssignments({
               onClick={() => {
                 setShowForms(false);
                 setShowConsultation(false);
+                setShowVideo(false);
                 setTab(id);
               }}
               className={`-mb-px border-b-2 pb-3 transition ${
@@ -188,6 +193,7 @@ export default function StudentAssignments({
               onClick={() => {
                 setShowForms(true);
                 setShowConsultation(false);
+                setShowVideo(false);
               }}
               className={`-mb-px border-b-2 pb-3 transition ${
                 showForms
@@ -206,6 +212,7 @@ export default function StudentAssignments({
               onClick={() => {
                 setShowConsultation(true);
                 setShowForms(false);
+                setShowVideo(false);
               }}
               className={`-mb-px border-b-2 pb-3 transition ${
                 showConsultation
@@ -216,9 +223,30 @@ export default function StudentAssignments({
               Consultation
             </button>
           )}
+          {!embedded && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showVideo}
+              onClick={() => {
+                setShowVideo(true);
+                setShowForms(false);
+                setShowConsultation(false);
+              }}
+              className={`-mb-px border-b-2 pb-3 transition ${
+                showVideo
+                  ? "border-[#123f2b] font-semibold text-[#203028]"
+                  : "border-transparent text-[#7b877f] hover:text-[#203028]"
+              }`}
+            >
+              Video
+            </button>
+          )}
         </div>
 
         {showConsultation && <StudentConsultation />}
+
+        {showVideo && <StudentVideo />}
 
         {showForms && (
           <div className="mt-6 [&>div]:max-w-none">

@@ -20,6 +20,7 @@ import RequirementDialog from "./RequirementDialog";
 import FormsShelf from "./FormsShelf";
 import StaffConsultation from "../consultation/StaffConsultation";
 import { readFocus } from "../../_lib/focus";
+import DeanVideos from "./DeanVideos";
 import RequirementsExplorer from "./RequirementsExplorer";
 import RowToggle from "../RowToggle";
 import SubmissionRow, { filterRows, rowFacts } from "./SubmissionRow";
@@ -425,12 +426,14 @@ function FlatRequirements({ role }: { role: StaffRole }) {
 
 // Adviser and Dean browse course > section > assignment > group. The Dean's Secretary and Grammarian keep their flat queue.
 export default function StaffRequirements({ role }: { role: StaffRole }) {
-  const [view, setView] = useState<"assignments" | "forms" | "consultation">("assignments");
+  const [view, setView] = useState<"assignments" | "forms" | "consultation" | "video">("assignments");
 
   // A notice about a consultation form (?form=5) opens the Consultation tab.
   useEffect(() => {
     if (readFocus().form) queueMicrotask(() => setView("consultation"));
-  }, []);
+    // The Dean's Video tab: opened by a notice about a team's video, or by the address ?tab=video.
+    else if (role === "Dean" && (readFocus().video || new URLSearchParams(window.location.search).get("tab") === "video")) queueMicrotask(() => setView("video"));
+  }, [role]);
 
   if (role !== "Adviser" && role !== "Dean") return <FlatRequirements role={role} />;
 
@@ -451,8 +454,13 @@ export default function StaffRequirements({ role }: { role: StaffRole }) {
         <button type="button" role="tab" aria-selected={view === "consultation"} onClick={() => setView("consultation")} className={tab(view === "consultation")}>
           Consultation
         </button>
+        {role === "Dean" && (
+          <button type="button" role="tab" aria-selected={view === "video"} onClick={() => setView("video")} className={tab(view === "video")}>
+            Video
+          </button>
+        )}
       </div>
-      {view === "forms" ? <FormsShelf role={role} /> : view === "consultation" ? <StaffConsultation role={role} /> : <RequirementsExplorer role={role} />}
+      {view === "forms" ? <FormsShelf role={role} /> : view === "consultation" ? <StaffConsultation role={role} /> : view === "video" && role === "Dean" ? <DeanVideos /> : <RequirementsExplorer role={role} />}
     </div>
   );
 }
