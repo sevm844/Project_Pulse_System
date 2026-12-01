@@ -13,7 +13,6 @@ const navItems: NavEntry[] = [
   ] },
   { label: "Records", icon: "/nav/archive-records.png", children: [
     { label: "Final Output Records", icon: "/nav/projects.png", href: "/secretary/group-folders" },
-    { label: "Collection Tracker", icon: "/nav/collection-tracker.png", href: "/secretary/collection-tracker" },
     { label: "Archived Capstone Projects", icon: "/nav/archive-records.png", href: "/secretary/archive-records" },
     { label: "Removed Students", icon: "/nav/administration.png", href: "/secretary/removed-students" },
   ] },

@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       { source: "/coordinator/:path*", destination: "/secretary/:path*", permanent: false },
       // The Dean's Administration > Groups page was moved into Projects (change adviser, move an adviser's groups, confirm closure): an old saved address lands there.
       { source: "/dean/administration/groups", destination: "/dean/projects", permanent: false },
+      // The Secretary's Collection Tracker was removed (the Final Output Records page shows the same): an old saved address lands there.
+      { source: "/secretary/collection-tracker", destination: "/secretary/group-folders", permanent: false },
     ];
   },
   // Headers on every page: it cannot be shown inside another site (clickjacking), files are not guessed to be something else, the address a
