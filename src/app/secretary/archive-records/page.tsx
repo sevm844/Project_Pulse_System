@@ -2,7 +2,7 @@
 
 import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../../_components/PulseLoader";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
@@ -13,6 +13,7 @@ import { errorMessage } from "../../_lib/groups";
 import { focusId } from "../../_lib/focus";
 import { useFocusGroup } from "../../_lib/useFocusGroup";
 import { formatDate } from "../../_lib/requirements";
+import { academicYearOptions } from "../../_lib/terms";
 
 export default function ArchiveRecordsPage() {
   const [records, setRecords] = useState<ApiFinalRecord[]>([]);
@@ -21,6 +22,8 @@ export default function ArchiveRecordsPage() {
   const [openId, setOpenId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // The archive is kept by academic year. null = the newest year that has something (chosen once the records are loaded).
+  const [yearChoice, setYearChoice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -52,7 +55,7 @@ export default function ArchiveRecordsPage() {
   }
 
   function exportCsv() {
-    downloadCsv("archive-records.csv", [
+    downloadCsv(`archived-capstone-projects-${year}.csv`, [
       ["Group", "Course", "Section", "Academic year", "Title", "Adviser", "Archived on", "Archived by", "Remarks"],
       ...visible.map((record) => [
         record.group_name,
@@ -68,17 +71,34 @@ export default function ArchiveRecordsPage() {
     ]);
   }
 
-  const visible = records.filter((record) => matchesSearch(record, query));
+  // Every academic year that has an archived project, plus the current and the last academic year (so the last batch always has its place, even when it is still empty),
+  // newest first.
+  const years = useMemo(() => {
+    const options = academicYearOptions();
+    const found = records.map((record) => record.school_year).filter((year): year is string => Boolean(year));
+
+    return [...new Set([...found, options[0], options[1]])].sort((a, b) => b.localeCompare(a));
+  }, [records]);
+  const countOf = (year: string) => records.filter((record) => record.school_year === year).length;
+  const year = yearChoice ?? years.find((item) => countOf(item) > 0) ?? years[0];
+  const inYear = records.filter((record) => record.school_year === year);
+  const visible = inYear.filter((record) => matchesSearch(record, query));
 
   // A notice about one group (?group=5) opens its folder and scrolls to it.
-  useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => setOpenId(records.find((record) => record.group_id === groupId)?.project_id ?? null));
+  useFocusGroup(!loading, records.map((record) => record.group_id), (groupId) => {
+    const found = records.find((record) => record.group_id === groupId);
+
+    // The notice's group may be in another academic year: show that year first.
+    if (found?.school_year) setYearChoice(found.school_year);
+    setOpenId(found?.project_id ?? null);
+  });
 
   return (
     <SecretaryShell title="Archived Capstone Projects" card>
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
-            Finished projects whose final outputs were all received. Their files stay available here.
+            Finished projects whose final outputs were all received, kept by academic year. Their files stay available here.
           </p>
 
           <div className="flex gap-2">
@@ -100,6 +120,27 @@ export default function ArchiveRecordsPage() {
           </div>
         </div>
 
+        <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Academic year">
+          {years.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={item === year}
+              onClick={() => {
+                setYearChoice(item);
+                setOpenId(null);
+                setNotice("");
+              }}
+              className={`rounded-lg border px-4 py-2 text-xs font-semibold transition ${
+                item === year ? "border-[#123f2b] bg-[#123f2b] text-white" : "border-[#dfe8df] bg-white text-[#59645d] hover:bg-[#edf9e9]"
+              }`}
+            >
+              AY {item} ({countOf(item)})
+            </button>
+          ))}
+        </div>
+
         {error && (
           <p role="alert" className="mt-4 text-sm text-[#b42318]">
             {error}
@@ -116,8 +157,8 @@ export default function ArchiveRecordsPage() {
 
         {!loading && visible.length === 0 && !error && (
           <p className="mt-12 text-center text-sm text-[#9aa59e]">
-            {records.length === 0
-              ? "Nothing is archived yet. Archive a project from Final Output Records once all its outputs are received."
+            {inYear.length === 0
+              ? `No project of academic year ${year} is archived yet. A project appears here when it is archived from Final Output Records once all its outputs are received.`
               : "No archived project matches your search."}
           </p>
         )}
