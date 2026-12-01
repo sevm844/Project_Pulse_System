@@ -173,10 +173,7 @@ export default function ManuscriptCompare({
                 Show only changes
               </label>
 
-              <p className="flex items-center gap-3 text-[11px] text-[#59645d]" aria-label="Legend">
-                <span><mark className="rounded bg-emerald-100 px-1 text-emerald-900 underline decoration-emerald-500">Added</mark></span>
-                <span><mark className="rounded bg-red-100 px-1 text-red-800 line-through">Removed</mark></span>
-              </p>
+              <ChangeLegend />
 
               <div className="ml-auto flex items-center gap-2">
                 <span className="text-xs text-[#59645d]" aria-live="polite">
@@ -335,13 +332,34 @@ const TAG = {
   changed: { text: "Edited", cls: "text-amber-700", bar: "border-amber-400 bg-amber-50/50" },
 } as const;
 
+// The one explanation of the colours, shown once at the top of a comparison.
+export function ChangeLegend() {
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#59645d]" aria-label="Legend">
+      <span className="flex items-center gap-1.5">
+        <span className="h-3.5 w-1 rounded-sm bg-emerald-500" aria-hidden="true" />
+        <mark className="rounded bg-emerald-100 px-1 text-emerald-900 underline decoration-emerald-500">Added</mark>
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-3.5 w-1 rounded-sm bg-red-400" aria-hidden="true" />
+        <mark className="rounded bg-red-100 px-1 text-red-800 line-through">Removed</mark>
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-3.5 w-1 rounded-sm bg-amber-400" aria-hidden="true" />
+        Reworded paragraph
+      </span>
+    </p>
+  );
+}
+
 export function ChangeRow({ row, index, active }: { row: DiffRow; index: number; active: boolean }) {
   if (row.type === "same") return null;
   const tag = TAG[row.type];
 
   return (
     <div data-change={index} className={`my-3 rounded-r-lg border-l-4 py-2 pl-3 pr-3 ${tag.bar} ${active ? "ring-2 ring-[#123f2b]/40" : ""}`}>
-      <p className={`mb-1 text-[10px] font-bold uppercase tracking-wider ${tag.cls}`}>{tag.text}</p>
+      {/* The colour already says what happened (the legend at the top explains it); the word is only for screen readers. */}
+      <span className="sr-only">{tag.text}: </span>
       {row.type === "added" && <BlockView block={row.block} mark="add" />}
       {row.type === "removed" && <BlockView block={row.block} mark="del" />}
       {row.type === "changed" && <BlockView block={row.after} parts={row.parts} />}

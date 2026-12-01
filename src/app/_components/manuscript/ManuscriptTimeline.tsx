@@ -3,7 +3,7 @@
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BlockView, ChangeRow } from "./ManuscriptCompare";
+import { BlockView, ChangeLegend, ChangeRow } from "./ManuscriptCompare";
 import ManuscriptView from "./ManuscriptView";
 import { todayInManila } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
@@ -197,10 +197,7 @@ export default function ManuscriptTimeline({
                 </label>
                 {showChanges && diff && (
                   <>
-                    <p className="flex items-center gap-3 text-[11px] text-[#59645d]" aria-label="Legend">
-                      <mark className="rounded bg-emerald-100 px-1 text-emerald-900 underline decoration-emerald-500">Added</mark>
-                      <mark className="rounded bg-red-100 px-1 text-red-800 line-through">Removed</mark>
-                    </p>
+                    <ChangeLegend />
                     <p className="ml-auto text-xs font-semibold" aria-label="Words changed">
                       <span className="text-emerald-700">+{number(diff.stats.wordsAdded)} words</span>
                       <span className="mx-1.5 text-[#c4cec7]">|</span>
