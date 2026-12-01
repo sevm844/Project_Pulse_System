@@ -10,7 +10,7 @@ export default function StudentDefensePage() {
     <StudentShell title="Defense" card>
       <DefenseTabs role="Student">
         <StudentDefenses />
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-6xl">
           <StudentSchedule />
         </div>
       </DefenseTabs>

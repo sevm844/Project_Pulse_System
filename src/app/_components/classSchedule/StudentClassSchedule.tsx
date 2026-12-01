@@ -102,7 +102,7 @@ export default function StudentClassSchedule() {
   const late = data?.deadline && !timetable && data.deadline < today;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h3 className="text-base font-semibold text-[#203028]">
           {group ? `${group.label} · ${group.semester}, ${group.school_year}` : "Class schedule"}
