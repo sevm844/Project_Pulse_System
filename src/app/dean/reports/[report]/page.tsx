@@ -7,6 +7,7 @@ import DeanShell from "../../_components/DeanShell";
 import PulseLoader from "../../../_components/PulseLoader";
 import ReportFilterBar from "../../../_components/reports/ReportFilterBar";
 import ReportPaper from "../../../_components/reports/ReportPaper";
+import ZoomFrame from "../../../_components/reports/ZoomFrame";
 import { useAcademics } from "../../../_lib/academics";
 import { todayInManila } from "../../../_lib/defenses";
 import { errorMessage } from "../../../_lib/groups";
@@ -174,10 +175,9 @@ export default function DeanReportPage() {
               />
             </div>
 
-            <div className="min-h-[20rem] flex-1 rounded-xl bg-[#eef2ee] p-3 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
+            <ZoomFrame caption={`Letter size, ${info.orientation}. This is how it will print.`}>
               {doc && <ReportPaper doc={doc} preparedBy={preparedBy} generatedAt={generatedAt} />}
-              <p className="mt-3 text-center text-[11px] text-[#7b877f]">Letter size, {info.orientation}. This is how it will print.</p>
-            </div>
+            </ZoomFrame>
           </>
         )}
       </div>
