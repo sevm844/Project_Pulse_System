@@ -10,6 +10,7 @@ import { apiFetch } from "../../_lib/api";
 import { formatDate } from "../../_lib/requirements";
 import {
   archiveGroup,
+  closeGroup,
   restoreGroup,
   errorMessage,
   NO_ADVISER_YET,
@@ -18,6 +19,7 @@ import {
 } from "../../_lib/groups";
 import { GroupStatusNote, StageBadge } from "../../_components/ProposalStage";
 import TermSelect from "../../_components/TermSelect";
+import MoveAdviserGroups from "../../_components/groups/MoveAdviserGroups";
 import { ProgressMini } from "../../_components/progress/ProgressViews";
 import { useProgress } from "../../_components/progress/useProgress";
 import { ALL_TERMS, defaultTerm, termLabel, termsOf } from "../../_lib/terms";
@@ -63,6 +65,23 @@ export default function DeanProjectsPage() {
       cancelled = true;
     };
   }, [showArchived, reloadKey]);
+
+  // A group whose members all left waits for the Dean (or its adviser) to confirm that it is closed. Its history is kept.
+  async function confirmClosure(project: ApiDeanProject) {
+    setBusyGroup(project.group_id);
+    setError("");
+    setNotice("");
+
+    try {
+      await closeGroup(project.group_id);
+      setNotice(`${project.group_name} was closed. Its history is kept.`);
+      setReloadKey((key) => key + 1);
+    } catch (err) {
+      setError(errorMessage(err, "That did not work. Please try again."));
+    }
+
+    setBusyGroup(null);
+  }
 
   // Put a finished group away, or bring it back. Nothing is deleted.
   async function putAway(project: ApiDeanProject, restore: boolean) {
@@ -365,20 +384,37 @@ export default function DeanProjectsPage() {
                   </p>
                 ) : (
                   needsAttention.slice(0, 6).map(({ project, reason }) => (
-                    <Link
-                      key={`${project.project_id}-${reason}`}
-                      href={`/dean/projects/${project.group_id}`}
-                      className="block rounded-xl border border-[#edf2ec] bg-white p-3 hover:bg-[#fbfdfb]"
-                    >
-                      <p className="text-sm font-semibold text-[#203028]">
-                        {project.group_name}
-                      </p>
-                      <p className="mt-1 text-xs text-[#7b877f]">
-                        {reason}
-                      </p>
-                    </Link>
+                    <div key={`${project.project_id}-${reason}`} className="rounded-xl border border-[#edf2ec] bg-white p-3">
+                      <Link href={`/dean/projects/${project.group_id}`} className="block hover:underline">
+                        <p className="text-sm font-semibold text-[#203028]">
+                          {project.group_name}
+                        </p>
+                        <p className="mt-1 text-xs text-[#7b877f]">
+                          {reason}
+                        </p>
+                      </Link>
+                      {project.group_status === "Pending Closure" && (
+                        <button
+                          type="button"
+                          disabled={busyGroup === project.group_id}
+                          onClick={() => void confirmClosure(project)}
+                          className="mt-2 rounded-full border border-[#dfe8df] px-3 py-1 text-[11px] font-semibold text-[#203028] hover:bg-[#edf9e9] disabled:opacity-60"
+                        >
+                          {busyGroup === project.group_id ? "Closing..." : "Confirm closure"}
+                        </button>
+                      )}
+                    </div>
                   ))
                 )}
+              </div>
+            </Card>
+
+            <Card className="p-5">
+              <h3 className="text-base font-semibold text-[#203028]">
+                Move an Adviser&apos;s Groups
+              </h3>
+              <div className="mt-2">
+                <MoveAdviserGroups onMoved={() => setReloadKey((key) => key + 1)} />
               </div>
             </Card>
 

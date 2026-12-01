@@ -82,6 +82,7 @@ Dean, Student, Adviser, Panelist, Grammarian, Dean's Secretary (the database rol
   move). Both use `Project::assignAdviser`. An adviser's own assignment applies to the groups they advise now; work a group already handed
   in for it stays with the group (`Requirement::appliesTo` + `Project::hasHandedIn`) and the new adviser can review it, but cannot edit
   or delete the previous adviser's assignment. Assignments the group had not started do not follow it.
+- **Adviser tools are on Projects (the user, 2026-12-01: "move it into Projects")**: the Dean's Administration > Groups page is GONE (`/dean/administration/groups` redirects to `/dean/projects` in `next.config.ts`). A group's page `/dean/projects/{id}` has **Change adviser** (`ChangeAdviser`, `PUT /groups/{id}/adviser`, the AppDev adviser), the Projects page has **Move an Adviser's Groups** (`MoveAdviserGroups`, `POST /advisers/{id}/reassign-groups`) and **Confirm closure** inside "Needs Your Attention"; the Administration hub now has Users and Audit Logs side by side, then the System checks. Backend routes are unchanged.
 - **School term view:** the Dean's Projects and Group Management lists open on the current term (`_lib/terms.ts`: August = 1st semester,
   January = 2nd, June = summer), with a term select ("All terms" to see everything). The "needs your attention" list is never filtered by term.
 - **Concurrency:** title proposals and decisions, stage moves, submissions, reviews, receipts, and defense scheduling, evaluation, result and

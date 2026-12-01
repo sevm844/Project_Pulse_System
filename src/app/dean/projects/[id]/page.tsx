@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import DeanShell from "../../_components/DeanShell";
 import Card from "../../_components/Card";
 import CloseGroupDialog from "../../../_components/groups/CloseGroupDialog";
+import ChangeAdviser from "../../../_components/groups/ChangeAdviser";
 import RemoveMemberDialog from "../../../_components/groups/RemoveMemberDialog";
 import AddMemberDialog from "../../../_components/groups/AddMemberDialog";
 import { GroupStatusNote } from "../../../_components/ProposalStage";
@@ -193,12 +194,13 @@ export default function DeanProjectProfilePage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Link
-                href="/dean/administration/groups"
-                className="rounded-lg border border-[#dfe8df] px-4 py-2 text-xs font-semibold hover:bg-[#f3f7f1]"
-              >
-                Manage Group
-              </Link>
+              <ChangeAdviser
+                group={group}
+                onChanged={(updated, name) => {
+                  setGroup(updated);
+                  setNotice(`The adviser is now ${name}. The students and both advisers were told.`);
+                }}
+              />
               <Link
                 href="/dean/messages"
                 className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324]"

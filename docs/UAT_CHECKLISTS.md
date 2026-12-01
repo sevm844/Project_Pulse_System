@@ -94,7 +94,7 @@ Email: `uat-dean@uat.test`
 | 12 | | When the Grammarian has issued the certificate, find it under Certificates and download it. | | |
 | 13 | core | Open **Administration > Users**. Search a person, tick **Also acts as** for an adviser (for example Grammarian), press **Email link** for a password. Look for Delete on a person who has history: it should not be offered (disable instead). | | |
 | 14 | core | Open **Administration > Audit Logs**: find what happened today. Open **Email Check**: what does it tell you? | | |
-| 15 | | Open **Administration > Groups**: change a group's adviser. Close a group with a reason (and reopen it). | | |
+| 15 | | Open **Projects**: on a group's page press **Change adviser**; on the Projects page use **Move an Adviser's Groups**. Close a group with a reason (and reopen it); confirm a closure from **Needs Your Attention**. | | |
 | 16 | | Open **Reports**: can you find every group and its stage? **Export CSV**. | | |
 | 17 | | **Requirements > Forms**: upload a form for every student, check a student can open it, then remove it. | | |
 | 18 | | Open **Feedback**: read what testers sent and mark one Resolved. | | |

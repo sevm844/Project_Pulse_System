@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
   // The Dean's Secretary's pages used to live under /coordinator. An old saved address still lands in the right place (a temporary redirect, so
   // a browser never remembers it as permanent).
   async redirects() {
-    return [{ source: "/coordinator/:path*", destination: "/secretary/:path*", permanent: false }];
+    return [
+      { source: "/coordinator/:path*", destination: "/secretary/:path*", permanent: false },
+      // The Dean's Administration > Groups page was moved into Projects (change adviser, move an adviser's groups, confirm closure): an old saved address lands there.
+      { source: "/dean/administration/groups", destination: "/dean/projects", permanent: false },
+    ];
   },
   // Headers on every page: it cannot be shown inside another site (clickjacking), files are not guessed to be something else, the address a
   // visitor came from is not sent to other sites, and powerful browser features the system never uses are switched off.

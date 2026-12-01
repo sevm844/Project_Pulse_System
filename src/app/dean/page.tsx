@@ -30,14 +30,14 @@ const administrationActions = [
     "/dean/administration/users",
   ],
   [
-    "Manage Groups",
-    "Assign advisers and confirm group closures.",
-    "/dean/administration/groups",
-  ],
-  [
     "Audit Logs",
     "Review important activity across the system.",
     "/dean/administration/audit-logs",
+  ],
+  [
+    "Email Check",
+    "Make sure e-mails really reach people.",
+    "/dean/administration/email",
   ],
 ] as const;
 
@@ -113,7 +113,7 @@ export default function DeanDashboardPage() {
               [
                 "Without Adviser",
                 withoutAdviser,
-                "/dean/administration/groups",
+                "/dean/projects",
               ],
               ["Groups at Risk", risks.length, "/dean/projects"],
             ].map(([label, value, href]) => (

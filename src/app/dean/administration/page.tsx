@@ -44,12 +44,12 @@ export default function DeanAdministrationPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#a8e87a]">Administration</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight">Dean Administration</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#d7f7d8]">
-            Accounts, groups, the activity record and the checks that keep the system running, in one place.
+            Accounts, the activity record and the checks that keep the system running, in one place.
           </p>
         </div>
 
-        <section className="space-y-3" aria-label="People and groups">
-          <Section title="People and groups" text="Who can use the system, and which group each student is in." />
+        <section className="space-y-3" aria-label="People and records">
+          <Section title="People and records" text="Who can use the system, and a record of what happened, kept by the system." />
           <div className="grid gap-4 md:grid-cols-2">
             <Link href="/dean/administration/users" className={`${cardBase} p-6`}>
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#154530] text-white"><AdminIcon name="users" className="h-7 w-7" /></span>
@@ -57,26 +57,13 @@ export default function DeanAdministrationPage() {
               <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#59645d]">Create staff accounts, change roles, disable accounts and send password links.</p>
               {open}
             </Link>
-            <Link href="/dean/administration/groups" className={`${cardBase} p-6`}>
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#154530] text-white"><AdminIcon name="groups" className="h-7 w-7" /></span>
-              <p className="mt-5 text-lg font-semibold text-[#203028]">Groups</p>
-              <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#59645d]">Assign advisers and confirm group closures.</p>
+            <Link href="/dean/administration/audit-logs" className={`${cardBase} p-6`}>
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d7f7d8] text-[#123f2b]"><AdminIcon name="audit" className="h-7 w-7" /></span>
+              <p className="mt-5 text-lg font-semibold text-[#203028]">Audit Logs</p>
+              <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#59645d]">Review who did what across the system, with the date and time of each action.</p>
               {open}
             </Link>
           </div>
-        </section>
-
-        <section className="space-y-3" aria-label="Oversight">
-          <Section title="Oversight" text="A record of what happened, kept by the system." />
-          <Link href="/dean/administration/audit-logs" className={`${cardBase} flex flex-col gap-5 p-6 sm:flex-row sm:items-center`}>
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#d7f7d8] text-[#123f2b]"><AdminIcon name="audit" className="h-7 w-7" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="text-lg font-semibold text-[#203028]">Audit Logs</p>
-              <p className="mt-1 text-sm leading-6 text-[#59645d]">Review who did what across the system, with the date and time of each action.</p>
-              <p className="mt-2 text-xs text-[#7b877f]">Sign-ins · Account changes · Group removals and closures · Defense results · Imports</p>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#2f6b3c] group-hover:underline">Open <span aria-hidden>→</span></span>
-          </Link>
         </section>
 
         <section className="space-y-3" aria-label="System checks">
