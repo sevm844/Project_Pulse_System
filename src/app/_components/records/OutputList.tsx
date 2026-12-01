@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { apiFetch, downloadSubmission, openSubmissionInTab } from "../../_lib/api";
 import { formatName, outputDot, type ApiFinalOutput } from "../../_lib/finalOutputs";
+import { Field, Fields } from "./CardParts";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate, formatDateTime } from "../../_lib/requirements";
 
@@ -73,15 +74,6 @@ export default function OutputList({
                   {output.title}
                   {output.version_no && output.version_no > 1 ? <span className="ml-2 text-[11px] font-normal text-[#7b877f]">Version {output.version_no}</span> : null}
                 </p>
-                <p className="mt-0.5 text-xs text-[#59645d]">
-                  {output.submitted_at
-                    ? `${output.submitted_by ? `Submitted by ${output.submitted_by} · ` : "Submitted "}${formatDateTime(output.submitted_at)}`
-                    : "Nothing submitted"}
-                </p>
-                <p className="mt-0.5 flex items-center gap-2 text-[11px] text-[#7b877f]">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${outputDot[output.state]}`} />
-                  {output.received_at ? `Received ${formatDate(output.received_at)}` : output.state}
-                </p>
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -103,6 +95,17 @@ export default function OutputList({
                 )}
               </div>
             </div>
+
+            <Fields>
+              <Field label="Submitted by">{output.submitted_by ?? (output.submitted_at ? "Not recorded" : "Nothing submitted")}</Field>
+              <Field label="Submitted on">{output.submitted_at ? formatDateTime(output.submitted_at) : "—"}</Field>
+              <Field label="Received">
+                <span className="flex items-center gap-2">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${outputDot[output.state]}`} />
+                  {output.received_at ? formatDate(output.received_at) : output.state}
+                </span>
+              </Field>
+            </Fields>
           </li>
         ))}
       </ul>

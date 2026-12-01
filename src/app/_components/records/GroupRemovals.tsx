@@ -6,6 +6,7 @@ import { formatName } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
 import { fetchRemovals, type ApiRemoval } from "../../_lib/removals";
 import { formatDateTime } from "../../_lib/requirements";
+import { Field, Fields, SectionHeading } from "./CardParts";
 
 // The students removed from one team, with the reason and the signed letter of the team (every member, the student removed too). It sits inside the team's record,
 // under its final outputs and certificate, with the same card and buttons. Nothing is drawn when nobody was removed from the team.
@@ -41,7 +42,7 @@ export default function GroupRemovals({ groupId }: { groupId: number }) {
 
   return (
     <section aria-label="Removed students">
-      <h4 className="mb-2 text-sm font-semibold text-[#203028]">Removed students ({rows.length})</h4>
+      <SectionHeading>Removed students ({rows.length})</SectionHeading>
 
       {error && (
         <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
@@ -58,14 +59,6 @@ export default function GroupRemovals({ groupId }: { groupId: number }) {
                   {row.student}
                   {row.student_number ? <span className="ml-2 text-[11px] font-normal text-[#7b877f]">{row.student_number}</span> : null}
                   {row.was_leader ? <span className="ml-2 text-[11px] font-normal text-[#7b877f]">was the group leader</span> : null}
-                </p>
-                <p className="mt-0.5 text-xs text-[#59645d]">
-                  Removed by {row.removed_by ?? "someone not recorded"} · {formatDateTime(row.removed_at)}
-                  {row.exception ? " · Dean's exception after the titles were settled" : ""}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#7b877f]">
-                  Reason: {row.reason_category ?? "Not recorded"}
-                  {row.reason ? ` · ${row.reason}` : ""}
                 </p>
               </div>
 
@@ -84,6 +77,20 @@ export default function GroupRemovals({ groupId }: { groupId: number }) {
                 )}
               </div>
             </div>
+
+            <Fields>
+              <Field label="Removed by">
+                {row.removed_by ?? "Not recorded"}
+                {row.exception ? <span className="block font-normal text-[#7b877f]">Dean&apos;s exception after the titles were settled</span> : null}
+              </Field>
+              <Field label="Removed on">{formatDateTime(row.removed_at)}</Field>
+              <Field label="Reason">{row.reason_category ?? "Not recorded"}</Field>
+              {row.reason && (
+                <Field label="Details" wide>
+                  <span className="whitespace-pre-line font-normal text-[#59645d]">{row.reason}</span>
+                </Field>
+              )}
+            </Fields>
           </li>
         ))}
       </ul>

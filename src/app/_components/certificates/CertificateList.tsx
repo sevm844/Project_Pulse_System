@@ -1,5 +1,6 @@
 "use client";
 
+import { Field, Fields, SectionHeading } from "../records/CardParts";
 import PulseLoader from "../PulseLoader";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -58,7 +59,7 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
 
   return (
     <div>
-      {heading && <h4 className="mb-2 text-sm font-semibold text-[#203028]">{heading}</h4>}
+      {heading && <SectionHeading>{heading}</SectionHeading>}
       {error && (
         <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
           {error}
@@ -78,10 +79,6 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
                   {certificate.certificate_no}
                   {certificate.superseded && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-[#59645d]">Replaced</span>}
                 </p>
-                <p className="mt-0.5 text-xs text-[#59645d]">
-                  Issued by {certificate.editor_name} &middot; {formatDateTime(certificate.issued_at)}
-                </p>
-                <p className="mt-0.5 break-words text-[11px] text-[#7b877f]">{certificate.fields.title}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => setOpen(certificate)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
@@ -100,6 +97,14 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
                 ))}
               </div>
             </div>
+
+            <Fields>
+              <Field label="Issued by">{certificate.editor_name}</Field>
+              <Field label="Issued on">{formatDateTime(certificate.issued_at)}</Field>
+              <Field label="Project title" wide>
+                <span className="break-words">{certificate.fields.title}</span>
+              </Field>
+            </Fields>
           </li>
         ))}
       </ul>

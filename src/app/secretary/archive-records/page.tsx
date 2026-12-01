@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
+import { SectionHeading } from "../../_components/records/CardParts";
 import GroupRemovals from "../../_components/records/GroupRemovals";
 import OutputList from "../../_components/records/OutputList";
 import { apiFetch } from "../../_lib/api";
@@ -202,7 +203,7 @@ export default function ArchiveRecordsPage() {
                 </button>
 
                 {open && (
-                  <div className="space-y-4 rounded-xl border border-[#edf2ec] bg-[#fbfdfb] p-4">
+                  <div className="space-y-6 rounded-xl border border-[#edf2ec] bg-[#fbfdfb] p-5">
                     <p className="text-xs text-[#7b877f]">
                       {record.adviser ? `Adviser ${record.adviser} · ` : ""}
                       {record.archived_at
@@ -211,7 +212,7 @@ export default function ArchiveRecordsPage() {
                     </p>
 
                     <section aria-label="Final outputs">
-                      <h4 className="mb-2 text-sm font-semibold text-[#203028]">Final outputs ({record.received} of {record.total} received)</h4>
+                      <SectionHeading>Final outputs ({record.received} of {record.total} received)</SectionHeading>
                       <OutputList table outputs={record.outputs} onError={setError} />
                     </section>
 
