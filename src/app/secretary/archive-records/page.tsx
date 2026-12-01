@@ -201,7 +201,10 @@ export default function ArchiveRecordsPage() {
                       {record.archive_remarks ? ` · “${record.archive_remarks}”` : ""}
                     </p>
 
-                    <OutputList outputs={record.outputs} onError={setError} />
+                    <section aria-label="Final outputs">
+                      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#123f2b]">Final outputs ({record.received} of {record.total} received)</h4>
+                      <OutputList table outputs={record.outputs} onError={setError} />
+                    </section>
 
                     <CertificateList projectId={record.project_id} heading="Certificate of Editing/Originality" hideWhenEmpty />
 
