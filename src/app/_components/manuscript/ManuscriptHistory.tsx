@@ -124,13 +124,6 @@ export default function ManuscriptHistory({
     <div>
       {showActivity && (
         <>
-          <button
-            type="button"
-            onClick={() => setTimelineOpen(true)}
-            className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#cfe0d3] bg-[#f3f8f4] px-3 py-2.5 text-sm font-semibold text-[#123f2b] hover:bg-[#e8f1ea]"
-          >
-            <ClockIcon /> History: every edit since the start, and what each one changed
-          </button>
           {timelineOpen && <ManuscriptTimeline projectId={projectId} onClose={() => setTimelineOpen(false)} />}
           <SharedDocuments projectId={projectId} />
         </>
@@ -146,15 +139,40 @@ export default function ManuscriptHistory({
         <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">No version has been submitted yet.</p>
       )}
 
-      {versions && versions.length >= 2 && (
-        <button
-          type="button"
-          onClick={() => setCompareTo(Math.max(...versions.map((v) => v.version_no)))}
-          className="mb-3 w-full rounded-xl border border-[#cfe0d3] bg-[#f3f8f4] px-3 py-2 text-sm font-semibold text-[#123f2b] hover:bg-[#e8f1ea]"
-        >
-          Compare versions
-        </button>
-      )}
+      {/* The title of the block and the two tools that cover the WHOLE manuscript (not one version): its edit history, and a side-by-side comparison of any two versions. */}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-[#edf2ec] pb-3">
+        <div>
+          <h4 className="text-sm font-semibold text-[#203028]">
+            Submitted versions{versions && versions.length > 0 ? ` (${versions.length})` : ""}
+          </h4>
+          <p className="mt-0.5 text-xs text-[#7b877f]">Frozen copies of the manuscript, newest first.</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {showActivity && (
+            <button
+              type="button"
+              onClick={() => setTimelineOpen(true)}
+              title="Every edit since the start, who made it, and what each one changed"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs font-semibold text-[#123f2b] transition hover:bg-[#edf9e9]"
+            >
+              <ClockIcon /> Version history
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={!versions || versions.length < 2}
+            onClick={() => versions && setCompareTo(Math.max(...versions.map((v) => v.version_no)))}
+            title={versions && versions.length >= 2 ? "Compare any two submitted versions" : "Needs at least two submitted versions"}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs font-semibold text-[#123f2b] transition hover:bg-[#edf9e9] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M8 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H16M12 3v18" />
+            </svg>
+            Compare versions
+          </button>
+        </div>
+      </div>
 
       <ol className="space-y-3">
         {(versions ?? []).map((version) => {
