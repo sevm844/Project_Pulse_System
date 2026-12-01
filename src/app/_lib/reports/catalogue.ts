@@ -1,10 +1,10 @@
-import type { ReportKey } from "./model";
+import type { DeanReportKey } from "./model";
 
 // Which part of the Dean's reports a filter control belongs to.
 export type Control = "term" | "course" | "section" | "includeClosed" | "dates" | "type" | "status";
 
 export type ReportInfo = {
-  key: ReportKey;
+  key: DeanReportKey;
   title: string;
   // One sentence for the report centre.
   about: string;

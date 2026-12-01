@@ -1,7 +1,9 @@
 // The Dean's printable reports share ONE neutral document: a report builder (build.ts) turns the system's own lists into it, and the same document is drawn on the
 // screen (ReportPaper), made into a PDF (pdf.ts) and saved as CSV. So what the Dean reads on the screen is exactly what is printed.
 
-export type ReportKey = "program-status" | "group-directory" | "defense-schedule" | "defense-results" | "workload";
+export type DeanReportKey = "program-status" | "group-directory" | "defense-schedule" | "defense-results" | "workload";
+export type SecretaryReportKey = "team-master" | "defense-panel-record" | "registrar-results" | "completion-list";
+export type ReportKey = DeanReportKey | SecretaryReportKey;
 
 export type Cell = string | number | null | undefined;
 
