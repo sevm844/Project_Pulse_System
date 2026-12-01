@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import StudentShell from "../_components/StudentShell";
 import Card from "../_components/Card";
+import RemoveMemberDialog from "../../_components/groups/RemoveMemberDialog";
+import { getStoredUserUid } from "../../_utils/authStorage";
 import CertificateList from "../../_components/certificates/CertificateList";
 import DescriptionText from "../../_components/groups/DescriptionText";
 import GroupAdvisers from "../../_components/groups/GroupAdvisers";
@@ -18,7 +20,10 @@ import {
   fetchMyGroup,
   leaveGroup,
   NO_TITLE_YET,
+  removeGroupMember,
   type ApiGroup,
+  type ApiGroupMember,
+  type RemovalReason,
 } from "../../_lib/groups";
 
 type ProjectTab = "overview" | "timeline" | "team" | "monitoring";
@@ -43,6 +48,10 @@ export default function ProjectPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const progress = useProgress().items[0];
+  // The leader of the group may remove a member, with the signed letter of the group.
+  const [removing, setRemoving] = useState<ApiGroupMember | null>(null);
+  const [removeError, setRemoveError] = useState("");
+  const [notice, setNotice] = useState("");
 
   // A link such as /student/project?tab=timeline opens that tab (the dashboard's "See the full timeline").
   useEffect(() => {
@@ -72,6 +81,23 @@ export default function ProjectPage() {
       cancelled = true;
     };
   }, []);
+
+  async function removeMember(category: RemovalReason, details: string, letter: File) {
+    if (!group || !removing) return;
+
+    setSaving(true);
+    setRemoveError("");
+
+    try {
+      setGroup(await removeGroupMember(group.group_id, removing.user_id, category, details, false, letter));
+      setNotice(`${removing.name} was removed from the group. The signed letter was sent to the Dean's Secretary's records.`);
+      setRemoving(null);
+    } catch (err) {
+      setRemoveError(errorMessage(err, "Unable to remove this member."));
+    }
+
+    setSaving(false);
+  }
 
   async function leave() {
     if (!group) return;
@@ -122,6 +148,9 @@ export default function ProjectPage() {
   const pastProposal = stage === "Ready for Proposal Defense" && Boolean(progress);
   const stageText = pastProposal && progress ? progress.current_phase === "Completed" ? "Every phase is complete" : progress.current_phase : stage;
   // Every group sees the same full tracker from the start (the proposal stage is written inside its first phase).
+
+  const myId = Number(getStoredUserUid());
+  const amLeader = group.members.some((member) => member.user_id === myId && member.role_in_group === "Leader");
 
   return (
     <StudentShell title="My Project">
@@ -227,6 +256,12 @@ export default function ProjectPage() {
           <Card className="p-5">
             <h3 className="text-lg font-semibold text-[#203028]">Team</h3>
 
+            {notice && (
+              <p role="status" className="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-700">
+                {notice}
+              </p>
+            )}
+
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {group.members.map((member) => (
                 <div key={member.member_id} className="rounded-xl bg-[#f8faf7] p-4">
@@ -241,6 +276,20 @@ export default function ProjectPage() {
                   <p className="mt-1 text-xs text-[#7b877f]">
                     {member.accepted_at ? "Accepted" : "Invitation pending"}
                   </p>
+
+                  {amLeader && member.user_id !== myId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRemoveError("");
+                        setNotice("");
+                        setRemoving(member);
+                      }}
+                      className="mt-3 rounded-lg border border-[#e6c4c0] bg-white px-3 py-1.5 text-xs font-semibold text-[#b3261e] hover:bg-[#fdf3f2]"
+                    >
+                      Remove from group
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -293,6 +342,17 @@ export default function ProjectPage() {
           </Card>
         )}
       </div>
+
+      {removing && (
+        <RemoveMemberDialog
+          memberName={removing.name}
+          groupName={group.group_name}
+          busy={saving}
+          error={removeError}
+          onCancel={() => setRemoving(null)}
+          onSubmit={(category, details, letter) => void removeMember(category, details, letter)}
+        />
+      )}
     </StudentShell>
   );
 }

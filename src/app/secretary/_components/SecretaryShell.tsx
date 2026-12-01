@@ -15,6 +15,7 @@ const navItems: NavEntry[] = [
     { label: "Group Folders", icon: "/nav/projects.png", href: "/secretary/group-folders" },
     { label: "Collection Tracker", icon: "/nav/collection-tracker.png", href: "/secretary/collection-tracker" },
     { label: "Archive Records", icon: "/nav/archive-records.png", href: "/secretary/archive-records" },
+    { label: "Removed Students", icon: "/nav/administration.png", href: "/secretary/removed-students" },
   ] },
   { label: "Messages", icon: "/nav/messages.png", href: "/secretary/messages" },
   { label: "Notifications", icon: "/nav/notifications.png", href: "/secretary/notifications" },

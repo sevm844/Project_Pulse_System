@@ -136,8 +136,16 @@ export type RemovalReason = (typeof REMOVAL_REASONS)[number];
 export const leaveGroup = (groupId: number, reason: string) =>
   apiFetch<{ message: string }>(`/groups/${groupId}/leave`, { method: "POST", body: JSON.stringify({ reason: reason || undefined }) });
 
-export const removeGroupMember = (groupId: number, userId: number, reasonCategory: RemovalReason, reason: string, exception = false) =>
-  post(`/groups/${groupId}/members/${userId}/${exception ? "exception-remove" : "remove"}`, { reason_category: reasonCategory, reason: reason || undefined });
+// Removing a student needs the signed letter of the group (a file) and the confirmation that every member, the one removed too, signed it.
+export const removeGroupMember = (groupId: number, userId: number, reasonCategory: RemovalReason, reason: string, exception: boolean, letter: File) => {
+  const body = new FormData();
+  body.append("reason_category", reasonCategory);
+  if (reason) body.append("reason", reason);
+  body.append("letter", letter);
+  body.append("all_signed", "1");
+
+  return apiFetch<ApiGroup>(`/groups/${groupId}/members/${userId}/${exception ? "exception-remove" : "remove"}`, { method: "POST", body });
+};
 
 // Adviser or Dean: put a free student into an existing group (for example one who pressed Leave by mistake). `reason` is required after the titles are settled (Dean only).
 export const addGroupMember = (groupId: number, userId: number, reason?: string) =>

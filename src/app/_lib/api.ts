@@ -318,6 +318,30 @@ export async function openSubmissionInTab(submissionId: number, fileName: string
   }
 }
 
+// The signed letter of a removal (the Dean's Secretary's and the Dean's records). A PDF or picture opens in a new tab (the type is forced here, never a web page); a Word file is saved.
+export async function openRemovalLetter(removalId: number, fileName: string | null) {
+  const extension = (fileName ?? "").split(".").pop()?.toLowerCase() ?? "";
+  const type = TAB_TYPES[extension];
+
+  if (!type) {
+    saveBlob(await fetchPrivateFile(`/member-removals/${removalId}/letter`), fileName);
+    return;
+  }
+
+  const tab = window.open("", "_blank");
+
+  try {
+    const blob = await fetchPrivateFile(`/member-removals/${removalId}/letter`);
+    const url = URL.createObjectURL(new Blob([blob], { type }));
+
+    if (tab) tab.location.href = url;
+    else saveBlob(blob, fileName);
+  } catch (err) {
+    tab?.close();
+    throw err;
+  }
+}
+
 // The Dean's similarity report (a PDF): saved to the computer, or opened in the browser (the type is forced to PDF, never a web page).
 export async function downloadSimilarityReport(reportId: number, fileName: string | null) {
   saveBlob(await fetchPrivateFile(`/similarity-reports/${reportId}/file`), fileName);

@@ -176,16 +176,16 @@ export default function AssignedGroupsPage() {
     setActionBusy(false);
   }
 
-  async function removeMember(category: RemovalReason, details: string) {
+  async function removeMember(category: RemovalReason, details: string, letter: File) {
     if (!removing) return;
 
     setActionBusy(true);
     setRemoveError("");
 
     try {
-      await removeGroupMember(removing.group.group_id, removing.member.user_id, category, details);
+      await removeGroupMember(removing.group.group_id, removing.member.user_id, category, details, false, letter);
       await loadGroups();
-      setActionNotice(`${removing.member.name} was removed. The reason was saved to the audit log.`);
+      setActionNotice(`${removing.member.name} was removed. The reason and the signed letter were saved for the Dean's Secretary's records.`);
       setRemoving(null);
     } catch (err) {
       setRemoveError(errorMessage(err, "Unable to remove this member."));
@@ -917,7 +917,7 @@ export default function AssignedGroupsPage() {
           busy={actionBusy}
           error={removeError}
           onCancel={() => setRemoving(null)}
-          onSubmit={(category, details) => void removeMember(category, details)}
+          onSubmit={(category, details, letter) => void removeMember(category, details, letter)}
         />
       )}
       {adding && (

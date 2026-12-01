@@ -165,14 +165,19 @@ export default function DeanProjectsPage() {
   return (
     <DeanShell title="Projects Monitoring">
       <div className="space-y-5">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-[#203028]">
-            Projects Monitoring
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#59645d]">
-            Monitor every capstone group: its adviser, chosen title, and
-            current proposal stage.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#203028]">
+              Projects Monitoring
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#59645d]">
+              Monitor every capstone group: its adviser, chosen title, and
+              current proposal stage.
+            </p>
+          </div>
+          <Link href="/dean/removed-students" className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2.5 text-xs font-semibold text-[#123f2b] transition hover:bg-[#edf9e9]">
+            Removed students (records)
+          </Link>
         </div>
 
         {error && (

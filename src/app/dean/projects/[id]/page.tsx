@@ -104,7 +104,7 @@ export default function DeanProjectProfilePage() {
     setBusy(false);
   }
 
-  async function removeMember(category: RemovalReason, details: string) {
+  async function removeMember(category: RemovalReason, details: string, letter: File) {
     if (!group || !removing) return;
 
     setBusy(true);
@@ -112,8 +112,8 @@ export default function DeanProjectProfilePage() {
 
     try {
       const exception = group.project?.proposal_stage !== "Title Proposal";
-      setGroup(await removeGroupMember(group.group_id, removing.user_id, category, details, exception));
-      setNotice(`${removing.name} was removed. The reason was saved to the audit log.`);
+      setGroup(await removeGroupMember(group.group_id, removing.user_id, category, details, exception, letter));
+      setNotice(`${removing.name} was removed. The reason and the signed letter were saved for the Dean's Secretary's records.`);
       setRemoving(null);
     } catch (err) {
       setRemoveError(errorMessage(err, "Unable to remove this member."));
@@ -506,7 +506,7 @@ export default function DeanProjectProfilePage() {
           busy={busy}
           error={removeError}
           onCancel={() => setRemoving(null)}
-          onSubmit={(category, details) => void removeMember(category, details)}
+          onSubmit={(category, details, letter) => void removeMember(category, details, letter)}
         />
       )}
     </DeanShell>
