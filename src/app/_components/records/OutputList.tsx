@@ -16,7 +16,7 @@ export default function OutputList({
   outputs: ApiFinalOutput[];
   onReceived?: () => void;
   onError: (message: string) => void;
-  // Columns that line up (output, who sent it and when, received, the file), for a record that is only read (the archive).
+  // The look of a certificate card (one card per output, the buttons on the right), for a record that is only read (the archive).
   table?: boolean;
 }) {
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -51,59 +51,44 @@ export default function OutputList({
   }
 
   if (table) {
-    const columns = "grid grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_minmax(0,1fr)_7rem] items-start gap-x-4";
-
+    // The same card as a certificate (see CertificateList): the details on the left, the buttons on the right.
     return (
-      <div className="overflow-x-auto">
-        <div className="min-w-[40rem] text-xs">
-          <div className={`${columns} border-b border-[#dfe8df] pb-2 text-[11px] font-semibold uppercase tracking-wide text-[#7b877f]`}>
-            <span>Final output</span>
-            <span>Submitted</span>
-            <span>Received</span>
-            <span className="text-right">File</span>
-          </div>
-
-          <ul className="divide-y divide-[#edf2ec]">
-            {outputs.map((output) => (
-              <li key={output.requirement_id} className={`${columns} py-3`}>
-                <div className="min-w-0">
-                  <p className="font-semibold text-[#203028]">{output.title}</p>
-                  {output.version_no && output.version_no > 1 && <p className="mt-0.5 text-[11px] text-[#9aa59e]">Version {output.version_no}</p>}
-                </div>
-
-                <div className="min-w-0 text-[#59645d]">
-                  {output.submitted_at ? (
-                    <>
-                      <p>{output.submitted_by ?? "Not recorded"}</p>
-                      <p className="mt-0.5 text-[11px] text-[#9aa59e]">{formatDateTime(output.submitted_at)}</p>
-                    </>
-                  ) : (
-                    <p className="text-[#9aa59e]">Nothing submitted</p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 text-[#59645d]">
+      <ul className="space-y-3">
+        {outputs.map((output) => (
+          <li key={output.requirement_id} className="rounded-xl border border-[#edf2ec] bg-white p-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#203028]">
+                  {output.title}
+                  {output.version_no && output.version_no > 1 ? <span className="ml-2 text-[11px] font-normal text-[#7b877f]">Version {output.version_no}</span> : null}
+                </p>
+                <p className="mt-0.5 text-xs text-[#59645d]">
+                  {output.submitted_at
+                    ? `${output.submitted_by ? `Submitted by ${output.submitted_by} · ` : "Submitted "}${formatDateTime(output.submitted_at)}`
+                    : "Nothing submitted"}
+                </p>
+                <p className="mt-0.5 flex items-center gap-2 text-[11px] text-[#7b877f]">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${outputDot[output.state]}`} />
-                  {output.received_at ? <span className="font-semibold text-[#2f6f3a]">{formatDate(output.received_at)}</span> : <span>{output.state}</span>}
-                </div>
+                  {output.received_at ? `Received ${formatDate(output.received_at)}` : output.state}
+                </p>
+              </div>
 
-                <div className="flex flex-col items-end gap-1 font-semibold">
-                  {output.has_file && (
-                    <button type="button" onClick={() => void open(output)} className="text-[#4f8f58] hover:underline">
-                      Open file
-                    </button>
-                  )}
-                  {output.link_url && (
-                    <a href={output.link_url} target="_blank" rel="noopener noreferrer" className="text-[#4f8f58] hover:underline">
-                      Open link
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+              <div className="flex flex-wrap gap-2">
+                {output.has_file && (
+                  <button type="button" onClick={() => void open(output)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
+                    Open file
+                  </button>
+                )}
+                {output.link_url && (
+                  <a href={output.link_url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
+                    Open link
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     );
   }
 

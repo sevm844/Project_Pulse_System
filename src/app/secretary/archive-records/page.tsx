@@ -202,7 +202,7 @@ export default function ArchiveRecordsPage() {
                     </p>
 
                     <section aria-label="Final outputs">
-                      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#123f2b]">Final outputs ({record.received} of {record.total} received)</h4>
+                      <h4 className="mb-2 text-sm font-semibold text-[#203028]">Final outputs ({record.received} of {record.total} received)</h4>
                       <OutputList table outputs={record.outputs} onError={setError} />
                     </section>
 
