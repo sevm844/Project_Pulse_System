@@ -2,7 +2,7 @@ import { apiFetch } from "./api";
 
 export type ApiConversation = {
   conversation_id: number;
-  type: "Direct" | "Group";
+  type: "Direct" | "Group" | "Year";
   title: string;
   subtitle: string;
   unread: number;

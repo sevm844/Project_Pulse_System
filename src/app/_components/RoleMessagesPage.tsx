@@ -298,7 +298,7 @@ export default function RoleMessagesPage({
           <header className="flex h-[76px] shrink-0 items-center border-b border-[#edf2ec] bg-white px-6">
             {selected ? (
               <div className="flex min-w-0 items-center gap-3">
-                <Avatar label={selected.title} group={selected.type === "Group"} />
+                <Avatar label={selected.title} group={selected.type !== "Direct"} />
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold tracking-tight text-[#203028]">
                     {selected.title}
