@@ -94,6 +94,28 @@ const statusLook: Record<ApiDocument["status"], { label: string; tone: StatusTon
 const selectClass =
   "rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs text-[#59645d] outline-none focus:ring-2 focus:ring-[#d7f7d8]";
 
+// A small square icon button (a real button, with its meaning in the tooltip and for screen readers). While its action runs it shows a spinner.
+function IconAction({ label, busy, onClick, children }: { label: string; busy: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      aria-label={label}
+      title={label}
+      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dfe8df] text-[#123f2b] transition hover:bg-[#edf9e9] disabled:cursor-wait"
+    >
+      {busy ? (
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#123f2b] border-t-transparent" />
+      ) : (
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {children}
+        </svg>
+      )}
+    </button>
+  );
+}
+
 // Every file a group has submitted, in one place. Preview PDFs and images without leaving the page.
 export default function DocumentLibrary({ role }: { role: Role }) {
   const [documents, setDocuments] = useState<ApiDocument[]>([]);
@@ -154,16 +176,25 @@ export default function DocumentLibrary({ role }: { role: Role }) {
     };
   }, [search]);
 
-  // A file opens in a new tab (PDF, picture or Word); other kinds are saved to the computer.
-  async function openFile(document: ApiDocument) {
+  // Which file is being opened or saved right now (its icon shows a small spinner, so a click always answers at once).
+  const [working, setWorking] = useState<string | null>(null);
+
+  async function run(key: string, action: () => Promise<void>) {
+    setWorking(key);
     setError("");
 
     try {
-      await openSubmissionInTab(document.submission_id, document.file_name);
+      await action();
     } catch (err) {
       setError(errorMessage(err, "Unable to open the file."));
     }
+
+    setWorking(null);
   }
+
+  // A file opens in a new tab (PDF, picture or Word); other kinds are saved to the computer.
+  const openFile = (document: ApiDocument) => run(`open-${document.submission_id}`, () => openSubmissionInTab(document.submission_id, document.file_name));
+  const saveFile = (document: ApiDocument) => run(`save-${document.submission_id}`, () => downloadSubmission(document.submission_id, document.file_name));
 
   const assignments = useMemo(
     () => [...new Set(documents.map((item) => item.requirement_title))].sort(),
@@ -360,22 +391,28 @@ export default function DocumentLibrary({ role }: { role: Role }) {
                     <td className="px-4 py-3.5 text-right text-xs">
                       <span className="inline-flex items-center gap-4 whitespace-nowrap">
                         {item.has_file && (
-                          <button type="button" onClick={() => void openFile(item)} className="font-semibold text-[#4f8f58] hover:underline">
-                            Open
-                          </button>
+                          <IconAction label="Open in a new tab" busy={working === `open-${item.submission_id}`} onClick={() => void openFile(item)}>
+                            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </IconAction>
                         )}
                         {item.has_file && (
-                          <button
-                            type="button"
-                            onClick={() => void downloadSubmission(item.submission_id, item.file_name).catch((err) => setError(errorMessage(err, "Unable to open the file.")))}
-                            className="font-semibold text-[#4f8f58] hover:underline"
-                          >
-                            Download
-                          </button>
+                          <IconAction label="Download" busy={working === `save-${item.submission_id}`} onClick={() => void saveFile(item)}>
+                            <path d="M12 4v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+                          </IconAction>
                         )}
                         {item.link_url && (
-                          <a href={item.link_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#4f8f58] hover:underline">
-                            Open link
+                          <a
+                            href={item.link_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Open the link"
+                            title="Open the link"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dfe8df] text-[#123f2b] transition hover:bg-[#edf9e9]"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M14 4.5h5.5V10M19.5 4.5 11 13M17.5 14v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4" />
+                            </svg>
                           </a>
                         )}
                       </span>

@@ -203,11 +203,42 @@ function saveBlob(blob: Blob, fileName: string | null) {
   URL.revokeObjectURL(url);
 }
 
+// A short-lived direct address to a stored file: the browser then takes the file from the storage itself and not through the API, which is much
+// faster for a big PDF. null means "not available here": the old way (through the API) is used. A real refusal (404 or 403) is passed on.
+async function directFileUrl(submissionId: number, version: number | undefined, attachment: boolean): Promise<string | null> {
+  const base = version === undefined ? `/submissions/${submissionId}/file-link` : `/submissions/${submissionId}/versions/${version}/file-link`;
+
+  try {
+    const answer = await apiFetch<{ url: string | null }>(`${base}${attachment ? "?disposition=attachment" : ""}`, { cache: "no-store" });
+
+    return answer.url;
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 403)) throw err;
+
+    return null;
+  }
+}
+
+function saveFromAddress(url: string) {
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.rel = "noopener";
+  link.click();
+}
+
 export async function downloadSubmission(
   submissionId: number,
   fileName: string | null,
   version?: number,
 ) {
+  const direct = await directFileUrl(submissionId, version, true);
+
+  if (direct) {
+    saveFromAddress(direct);
+    return;
+  }
+
   const path =
     version === undefined
       ? `/submissions/${submissionId}/download`
@@ -268,6 +299,16 @@ export async function openSubmissionInTab(submissionId: number, fileName: string
   const tab = window.open("", "_blank");
 
   try {
+    // The fast way first: the tab goes straight to the stored file (its type is forced to PDF or picture on the server).
+    const direct = await directFileUrl(submissionId, version, false);
+
+    if (direct) {
+      if (tab) tab.location.href = direct;
+      else await downloadSubmission(submissionId, fileName, version);
+
+      return;
+    }
+
     const url = await previewSubmission(submissionId, type, version);
     if (tab) tab.location.href = url;
     else await downloadSubmission(submissionId, fileName, version);
