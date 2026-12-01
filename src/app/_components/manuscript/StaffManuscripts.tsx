@@ -15,18 +15,16 @@ import { formatDateTime } from "../../_lib/requirements";
 
 type Row = GrammarianManuscript;
 
-// The Manuscripts page of the Adviser and the Dean: every group they may read, newest submission or newest shared document first. A group that
-// has neither submitted a version nor shared a document is tucked away (there is nothing to read) and can be shown. Open a group to read
-// its versions and the documents it shared with you, compare versions and comment.
+// The Manuscripts page of the Adviser and the Dean: the groups they may read, A to Z. A group that has neither submitted a version nor shared a document
+// is not listed (there is nothing to read) until it does. Open a group to read its versions and the documents it shared with you, compare versions and comment.
 const sharedCount = (g: Row) => g.shared_documents ?? 0;
 const isEmptyGroup = (g: Row) => g.versions === 0 && sharedCount(g) === 0;
-const lastActivity = (g: Row) => [g.latest_saved_at ?? "", g.latest_shared_at ?? ""].sort().pop() ?? "";
 export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | "Panelist" }) {
   const [groups, setGroups] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [showEmpty, setShowEmpty] = useState(false);
-  const [onlyOpen, setOnlyOpen] = useState(false);
+  // A notice about a quiet group (nothing submitted or shared) still shows that one group.
+  const [pinnedId, setPinnedId] = useState<number | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -56,22 +54,22 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
     if (!target) return;
 
     queueMicrotask(() => {
-      setShowEmpty(true);
+      setPinnedId(target.group_id);
       setOpenId(target.project_id);
     });
     scrollToFocus(focusId.group(target.group_id));
   }, [groups]);
 
   const needle = search.trim().toLowerCase();
-  const empty = (groups ?? []).filter(isEmptyGroup).length;
 
   const shown = useMemo(
     () =>
       (groups ?? [])
-        .filter((g) => (showEmpty || !isEmptyGroup(g)) && (!onlyOpen || g.open_comments > 0))
+        // A group with nothing submitted and nothing shared has nothing to read, so it is not listed (it appears as soon as it submits or shares).
+        .filter((g) => !isEmptyGroup(g) || g.group_id === pinnedId)
         .filter((g) => `${g.group_name} ${g.course} ${g.section} ${g.adviser ?? ""}`.toLowerCase().includes(needle))
         .sort((a, b) => compareNames(a.group_name, b.group_name)),
-    [groups, showEmpty, onlyOpen, needle],
+    [groups, needle, pinnedId],
   );
 
   return (
@@ -94,16 +92,6 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
 
           className="min-w-0 flex-1 rounded-lg border border-[#dfe8df] bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-[#d7f7d8] sm:max-w-xs"
         />
-        <label className="flex items-center gap-2 text-xs text-[#59645d]">
-          <input type="checkbox" checked={onlyOpen} onChange={(event) => setOnlyOpen(event.target.checked)} />
-          Only groups with open comments
-        </label>
-        {empty > 0 && (
-          <label className="flex items-center gap-2 text-xs text-[#59645d]">
-            <input type="checkbox" checked={showEmpty} onChange={(event) => setShowEmpty(event.target.checked)} />
-            Also show the {empty} {empty === 1 ? "group" : "groups"} with nothing submitted or shared
-          </label>
-        )}
         <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="ml-auto text-xs font-semibold text-[#59645d] underline">
           Refresh
         </button>
@@ -125,7 +113,7 @@ export default function StaffManuscripts({ role }: { role: "Adviser" | "Dean" | 
               : role === "Dean"
                 ? "No group yet. The manuscript is your subject from the Alpha stage: a group appears here once it passes its Proposal Defense."
                 : "No group yet. A group appears here once its AppDev adviser names you its Capstone or Technical adviser."
-            : groups.every(isEmptyGroup) && !showEmpty
+            : groups.every(isEmptyGroup)
               ? "No group has submitted a manuscript version or shared a document yet. They appear here as soon as a group does."
               : "No group matches."}
         </p>
