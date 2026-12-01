@@ -14,6 +14,7 @@ import { errorMessage } from "../../_lib/groups";
 import { focusId } from "../../_lib/focus";
 import { useFocusGroup } from "../../_lib/useFocusGroup";
 import { formatDate } from "../../_lib/requirements";
+import { fetchRemovals } from "../../_lib/removals";
 import { academicYearOptions } from "../../_lib/terms";
 
 export default function ArchiveRecordsPage() {
@@ -28,8 +29,14 @@ export default function ArchiveRecordsPage() {
 
   const load = useCallback(async () => {
     try {
-      const rows = await fetchFinalRecords(true);
-      setRecords(sortedByName(rows, (row) => row.group_name));
+      const [archived, removals] = await Promise.all([fetchFinalRecords(true), fetchRemovals().catch(() => [])]);
+
+      // A team that had a student removed already has its place here (under its academic year), even though it is not archived yet: its final outputs
+      // join it when the project is archived. Teams with no removal stay on Final Output Records until they are archived.
+      const withRemoval = new Set(removals.map((removal) => removal.group_id));
+      const waiting = withRemoval.size > 0 ? (await fetchFinalRecords(false)).filter((row) => withRemoval.has(row.group_id)) : [];
+
+      setRecords(sortedByName([...archived, ...waiting], (row) => row.group_name));
       setError("");
     } catch (err) {
       setError(errorMessage(err, "Unable to load the archived projects."));
@@ -99,7 +106,7 @@ export default function ArchiveRecordsPage() {
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
-            Finished projects whose final outputs were all received, kept by academic year. Their files stay available here.
+            Finished projects whose final outputs were all received, kept by academic year. A team that had a student removed is kept here from that day, and its final outputs join it when the project is archived.
           </p>
 
           <div className="flex gap-2">
@@ -159,7 +166,7 @@ export default function ArchiveRecordsPage() {
         {!loading && visible.length === 0 && !error && (
           <p className="mt-12 text-center text-sm text-[#9aa59e]">
             {inYear.length === 0
-              ? `No project of academic year ${year} is archived yet. A project appears here when it is archived from Final Output Records once all its outputs are received.`
+              ? `No project of academic year ${year} is kept here yet. A team appears when its project is archived from Final Output Records, or when a student is removed from it.`
               : "No archived project matches your search."}
           </p>
         )}
@@ -190,7 +197,7 @@ export default function ArchiveRecordsPage() {
                   </div>
 
                   <span className="shrink-0 text-xs text-[#9aa59e]">
-                    Archived {record.archived_at ? formatDate(record.archived_at) : ""}
+                    {record.archived_at ? `Archived ${formatDate(record.archived_at)}` : "Not archived yet"}
                   </span>
                 </button>
 
@@ -198,8 +205,9 @@ export default function ArchiveRecordsPage() {
                   <div className="space-y-4 rounded-xl border border-[#edf2ec] bg-[#fbfdfb] p-4">
                     <p className="text-xs text-[#7b877f]">
                       {record.adviser ? `Adviser ${record.adviser} · ` : ""}
-                      Archived by {record.archived_by ?? "the Dean's Secretary"}
-                      {record.archive_remarks ? ` · “${record.archive_remarks}”` : ""}
+                      {record.archived_at
+                        ? `Archived by ${record.archived_by ?? "the Dean's Secretary"}${record.archive_remarks ? ` · “${record.archive_remarks}”` : ""}`
+                        : "Kept here because a student was removed from this team. Its final outputs join it when the project is archived."}
                     </p>
 
                     <section aria-label="Final outputs">
@@ -211,15 +219,17 @@ export default function ArchiveRecordsPage() {
 
                     <GroupRemovals groupId={record.group_id} />
 
-                    <div className="border-t border-[#edf2ec] pt-4">
-                      <button
-                        type="button"
-                        onClick={() => void restore(record)}
-                        className="text-xs font-semibold text-[#59645d] hover:text-[#203028] hover:underline"
-                      >
-                        Restore to Final Output Records
-                      </button>
-                    </div>
+                    {record.archived_at && (
+                      <div className="border-t border-[#edf2ec] pt-4">
+                        <button
+                          type="button"
+                          onClick={() => void restore(record)}
+                          className="text-xs font-semibold text-[#59645d] hover:text-[#203028] hover:underline"
+                        >
+                          Restore to Final Output Records
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </li>
