@@ -13,7 +13,7 @@ import { errorMessage } from "../../../_lib/groups";
 import { reportInfo } from "../../../_lib/reports/catalogue";
 import { buildReport, defaultFilters, termsInData, type ReportFilters } from "../../../_lib/reports/build";
 import { emptyData, issuePrintNumber, loadReportData, type ReportData } from "../../../_lib/reports/data";
-import { downloadReportCsv, openReportPdf } from "../../../_lib/reports/pdf";
+import { downloadReportCsv, openReportPdf, warmReportPdf } from "../../../_lib/reports/pdf";
 import { ALL_TERMS, currentTerm, termLabel } from "../../../_lib/terms";
 import { getStoredUserName } from "../../../_utils/authStorage";
 
@@ -31,7 +31,13 @@ export default function DeanReportPage() {
   const [notice, setNotice] = useState("");
   const [signature, setSignature] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState("");
   const [generatedAt] = useState(nowText);
+
+  // The PDF library, the fonts and the logo are loaded in the background now, so Print only has to draw the pages.
+  useEffect(() => {
+    void warmReportPdf().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!info) return;
@@ -76,21 +82,28 @@ export default function DeanReportPage() {
     setBusy(true);
     setError("");
     setNotice("");
+    setStep("Getting the report number...");
 
     // The tab is opened first, while the click is still fresh, or the browser blocks it as a pop-up.
     const tab = window.open("", "_blank");
 
     try {
-      // The reference number of this copy (and the log of who printed what). A failure here must not stop the printing.
-      const copy = await issuePrintNumber(info.key, doc.filters.join("; ")).catch(() => null);
+      // The reference number of this copy (and the log of who printed what) is asked for while the PDF library finishes loading. A failure, or a server that
+      // takes more than a few seconds, must not stop the printing: the copy is then made without a number.
+      const [copy] = await Promise.all([
+        Promise.race([issuePrintNumber(info.key, doc.filters.join("; ")).catch(() => null), new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000))]),
+        warmReportPdf().catch(() => null),
+      ]);
+      setStep("Drawing the pages...");
       await openReportPdf(doc, { number: copy?.number ?? null, preparedBy, generatedAt: nowText(), signature }, tab);
-      setNotice(copy ? `The report is open in a new tab, ready to print or save. Its number is ${copy.number}.` : "The report is open in a new tab, ready to print or save.");
+      setNotice(copy ? `The report is open in a new tab, ready to print or save. Its number is ${copy.number}.` : "The report is open in a new tab, ready to print or save. It has no report number this time.");
     } catch (err) {
       tab?.close();
       setError(errorMessage(err, "The report could not be made."));
     }
 
     setBusy(false);
+    setStep("");
   }
 
   return (
@@ -138,7 +151,7 @@ export default function DeanReportPage() {
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z" />
                 </svg>
-                {busy ? "Making the report..." : "Print / Save as PDF"}
+                {busy ? step || "Making the report..." : "Print / Save as PDF"}
               </button>
               <button
                 type="button"

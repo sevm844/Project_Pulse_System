@@ -32,8 +32,31 @@ async function dataUrl(url: string): Promise<string> {
 
 type Node = Record<string, unknown>;
 
+// The slow part of a first PDF is downloading: the PDF library (about 800 KB) and the two fonts (about 640 KB). They are fetched in the background as soon as a report page
+// opens and kept, so pressing Print only has to draw the pages. Calling it again returns the same work.
+const FONT_FILES = ["Arimo_400Regular.ttf", "Arimo_700Bold.ttf"];
+let warm: Promise<{ pdfMake: Awaited<ReturnType<typeof loadPdfMake>>; logo: string | null }> | null = null;
+
+export function warmReportPdf() {
+  warm ??= (async () => {
+    const [pdfMake, logo] = await Promise.all([
+      loadPdfMake(),
+      dataUrl(LOGO_URL).catch(() => null),
+      // Only for the browser to keep them: the PDF library asks for the same addresses a moment later.
+      ...FONT_FILES.map((file) => fetch(`/fonts/export/${file}`).then((r) => r.arrayBuffer()).catch(() => null)),
+    ]);
+
+    return { pdfMake, logo };
+  })().catch((err) => {
+    warm = null;
+    throw err;
+  });
+
+  return warm;
+}
+
 function tableNode(t: ReportTable, small: boolean): Node {
-  if (t.rows.length === 0) return { text: t.emptyText ?? "Nothing to show.", italics: true, color: "#7b877f", fontSize: 9, margin: [0, 2, 0, 8] };
+  if (t.rows.length === 0) return { text: t.emptyText ?? "Nothing to show.", color: "#7b877f", fontSize: 9, margin: [0, 2, 0, 8] };
 
   const size = small ? 7.5 : 8.5;
   const head = t.columns.map((c) => ({ text: c.label, bold: true, fontSize: size, fillColor: "#e6f2e0", color: GREEN, alignment: c.align ?? "left" }));
@@ -49,9 +72,8 @@ function tableNode(t: ReportTable, small: boolean): Node {
 }
 
 export async function buildReportPdf(doc: ReportDoc, meta: PrintMeta) {
-  const pdfMake = await loadPdfMake();
+  const { pdfMake, logo } = await warmReportPdf();
   const landscape = doc.orientation === "landscape";
-  const logo = await dataUrl(LOGO_URL).catch(() => null);
   const content: Node[] = [];
 
   content.push({
@@ -75,7 +97,7 @@ export async function buildReportPdf(doc: ReportDoc, meta: PrintMeta) {
 
   for (const section of doc.sections) {
     if (section.heading) content.push({ text: section.heading, bold: true, fontSize: 11.5, color: GREEN, margin: [0, 8, 0, 2], keepWithNext: true });
-    if (section.note) content.push({ text: section.note, italics: true, fontSize: 8.5, color: "#59645d", margin: [0, 0, 0, 4], keepWithNext: true });
+    if (section.note) content.push({ text: section.note, fontSize: 8.5, color: "#59645d", margin: [0, 0, 0, 4], keepWithNext: true });
 
     if (section.stats?.length) {
       content.push({
