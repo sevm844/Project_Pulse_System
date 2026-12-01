@@ -107,41 +107,32 @@ export default function DeanReportPage() {
   }
 
   return (
-    <DeanShell title={info.title} card>
-      <div className="mx-auto max-w-5xl space-y-5">
-        <div>
-          <Link href="/dean/reports" className="text-xs font-semibold text-[#4f8f58] hover:underline">
-            ← All reports
-          </Link>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#203028]">{info.title}</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-[#59645d]">{info.about}</p>
-        </div>
+    <DeanShell title={info.title} fitViewport hideContentTitle>
+      {/* One frame that fits the screen: the top part stays where it is, only the preview below scrolls (on a phone the whole frame scrolls instead). */}
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <Link href="/dean/reports" className="text-xs font-semibold text-[#4f8f58] hover:underline">
+              ← All reports
+            </Link>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#203028]">{info.title}</h2>
+            <p className="mt-0.5 max-w-xl text-xs leading-5 text-[#59645d]">{info.about}</p>
+          </div>
 
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            {notice}
-          </p>
-        )}
-
-        {!data || !filters ? (
-          error ? null : <PulseLoader page />
-        ) : (
-          <>
-            <ReportFilterBar
-              controls={info.controls}
-              value={filters}
-              onChange={setFilters}
-              terms={termsInData(data.groups)}
-              courseCodes={academics.codes}
-              sectionsOf={academics.sectionsOf}
-            />
-
-            <div className="flex flex-wrap items-center gap-3">
+          {data && filters && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <label className="flex items-center gap-2 text-xs text-[#59645d]">
+                <input type="checkbox" checked={signature} onChange={(event) => setSignature(event.target.checked)} className="h-4 w-4 accent-[#123f2b]" />
+                Add a signature line
+              </label>
+              <button
+                type="button"
+                disabled={!doc}
+                onClick={() => doc && downloadReportCsv(doc, null)}
+                className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2.5 text-xs font-semibold text-[#123f2b] transition hover:bg-[#edf9e9] disabled:opacity-60"
+              >
+                Export CSV
+              </button>
               <button
                 type="button"
                 disabled={!doc || busy}
@@ -153,22 +144,40 @@ export default function DeanReportPage() {
                 </svg>
                 {busy ? step || "Making the report..." : "Print / Save as PDF"}
               </button>
-              <button
-                type="button"
-                disabled={!doc}
-                onClick={() => doc && downloadReportCsv(doc, null)}
-                className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2.5 text-xs font-semibold text-[#123f2b] transition hover:bg-[#edf9e9] disabled:opacity-60"
-              >
-                Export CSV
-              </button>
-              <label className="flex items-center gap-2 text-xs text-[#59645d]">
-                <input type="checkbox" checked={signature} onChange={(event) => setSignature(event.target.checked)} className="h-4 w-4 accent-[#123f2b]" />
-                Add a signature line
-              </label>
-              <p className="text-xs text-[#7b877f]">Letter size, {info.orientation}.</p>
+            </div>
+          )}
+        </div>
+
+        {error && (
+          <p role="alert" className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="shrink-0 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm text-green-700">
+            {notice}
+          </p>
+        )}
+
+        {!data || !filters ? (
+          error ? null : <PulseLoader page />
+        ) : (
+          <>
+            <div className="shrink-0">
+              <ReportFilterBar
+                controls={info.controls}
+                value={filters}
+                onChange={setFilters}
+                terms={termsInData(data.groups)}
+                courseCodes={academics.codes}
+                sectionsOf={academics.sectionsOf}
+              />
             </div>
 
-            {doc && <ReportPaper doc={doc} preparedBy={preparedBy} generatedAt={generatedAt} />}
+            <div className="min-h-[20rem] flex-1 rounded-xl bg-[#eef2ee] p-3 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
+              {doc && <ReportPaper doc={doc} preparedBy={preparedBy} generatedAt={generatedAt} />}
+              <p className="mt-3 text-center text-[11px] text-[#7b877f]">Letter size, {info.orientation}. This is how it will print.</p>
+            </div>
           </>
         )}
       </div>
