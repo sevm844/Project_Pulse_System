@@ -169,7 +169,9 @@ export default function SubmissionRow({
 
         {role === "Secretary" ? (
           // The Dean's Secretary only keeps final outputs: no workflow status, only whether she has received it.
-          <span className="w-32 shrink-0 text-xs font-semibold text-[#2f6f3a]">{submission?.received_at ? "Received" : ""}</span>
+          <span className={`w-32 shrink-0 text-xs ${submission?.received_at ? "font-semibold text-[#2f6f3a]" : "text-[#9aa59e]"}`}>
+            {submission?.received_at ? "Received" : submission ? "Not yet received" : ""}
+          </span>
         ) : (
         <span
           className={`flex w-32 shrink-0 items-center gap-2 text-xs ${overdue ? "text-[#b42318]" : "text-[#59645d]"}`}
