@@ -1,263 +1,130 @@
 "use client";
 
-import { compareNames, sortedByName } from "../../_lib/alphabet";
-import { useAcademics } from "../../_lib/academics";
-import { classLabel } from "../../_lib/academics";
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import DeanShell from "../_components/DeanShell";
-import Card from "../_components/Card";
-import { apiFetch } from "../../_lib/api";
-import {
-  errorMessage,
-  NO_ADVISER_YET,
-  NO_TITLE_YET,
-  type ApiDeanProject,
-} from "../../_lib/groups";
-import { PROPOSAL_STAGES } from "../../_utils/projectWorkflow";
+import { CATEGORIES, REPORTS, type ReportInfo } from "../../_lib/reports/catalogue";
+import { fetchPrintedCopies, type PrintedCopy } from "../../_lib/reports/data";
+import { formatDateTime } from "../../_lib/requirements";
 
-function exportCsv(rows: ApiDeanProject[]) {
-  const headers = ["Course", "Section", "Group", "Project Title", "Adviser", "Stage"];
+// The Dean's report centre: the reports in their own categories. Each one opens its own page with choices, a preview of the paper, and Print / Save as PDF.
+const ICONS: Record<ReportInfo["key"], string> = {
+  "program-status": "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  "group-directory": "M4 6h16M4 12h16M4 18h10",
+  "defense-schedule": "M8 2v3M16 2v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  "defense-results": "M12 3.5 5 6v5.5c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6l-7-2.5ZM9 12l2.2 2.2L15.2 10",
+  workload: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 6a2.5 2.5 0 0 1 0 5M18 19c0-2-1-3.5-2.5-4.3",
+};
 
-  const body = rows.map((project) => [
-    project.course,
-    project.section,
-    project.group_name,
-    project.title || NO_TITLE_YET,
-    project.adviser || NO_ADVISER_YET,
-    project.stage,
-  ]);
-
-  const csv = [headers, ...body]
-    .map((row) =>
-      row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","),
-    )
-    .join("\n");
-
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "dean-reports.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
+const CATEGORY_TEXT: Record<(typeof CATEGORIES)[number], string> = {
+  "Program overview": "Where the program and its groups stand.",
+  Defenses: "When the defenses are, and how they went.",
+  "People and workload": "Who carries how much.",
+};
 
 export default function DeanReportsPage() {
-  const academics = useAcademics();
-  const [projects, setProjects] = useState<ApiDeanProject[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [courseFilter, setCourseFilter] = useState("All");
+  const [copies, setCopies] = useState<PrintedCopy[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    apiFetch<ApiDeanProject[]>("/dean/projects")
-      .then((rows) => {
-        if (!cancelled) setProjects(rows);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(errorMessage(err, "Unable to load the report."));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    fetchPrintedCopies(10)
+      .then((rows) => !cancelled && setCopies(rows))
+      .catch(() => !cancelled && setCopies([]));
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const filteredProjects = useMemo(() => {
-    const query = searchQuery.toLowerCase().trim();
-
-    return sortedByName(projects, (project) => project.group_name).filter((project) => {
-      const searchable = [
-        project.course,
-        project.section,
-        project.group_name,
-        project.title,
-        project.adviser,
-        project.stage,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        (!query || searchable.includes(query)) &&
-        (courseFilter === "All" || project.course === courseFilter)
-      );
-    });
-  }, [courseFilter, projects, searchQuery]);
-
-  const withTitle = filteredProjects.filter((project) => project.title).length;
-
-  const stageCounts = PROPOSAL_STAGES.map(
-    (stage) =>
-      [
-        stage,
-        filteredProjects.filter((project) => project.stage === stage).length,
-      ] as const,
-  );
-
-  const adviserCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-
-    for (const project of filteredProjects) {
-      const name = project.adviser || NO_ADVISER_YET;
-      counts.set(name, (counts.get(name) || 0) + 1);
-    }
-
-    return [...counts.entries()].sort((a, b) => compareNames(a[0], b[0]));
-  }, [filteredProjects]);
-
   return (
     <DeanShell title="Reports">
-      <div className="space-y-5">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-[#203028]">
-              Reports
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#59645d]">
-              Group, title and stage summary for the capstone program.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            disabled={filteredProjects.length === 0}
-            onClick={() => exportCsv(filteredProjects)}
-            className="rounded-lg bg-[#123f2b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:opacity-50"
-          >
-            Export CSV
-          </button>
-        </div>
-
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-            {error}
+      <div className="space-y-8">
+        <div className="rounded-2xl bg-[#154530] px-6 py-6 text-white shadow-[0_12px_30px_rgba(18,63,43,0.25)]">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#a8e87a]">Reports</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Printable reports</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#d7f7d8]">
+            Pick a report, choose what to include, check the preview, then print it or save it as a PDF. Every printed copy has a number, the date and the page count.
           </p>
-        )}
+        </div>
 
-        <Card className="p-5">
-          <div className="grid gap-3 md:grid-cols-[1fr_200px]">
-            <input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search group, title, adviser..."
-              aria-label="Search report"
-              className="rounded-xl border border-[#dfe8df] bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
-            />
+        {CATEGORIES.map((category) => (
+          <section key={category} className="space-y-3" aria-label={category}>
+            <div className="flex items-end gap-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#123f2b]">{category}</h3>
+                <p className="mt-0.5 text-xs text-[#7b877f]">{CATEGORY_TEXT[category]}</p>
+              </div>
+              <span className="mb-1.5 h-px flex-1 bg-[#dfe8df]" aria-hidden />
+            </div>
 
-            <select
-              value={courseFilter}
-              onChange={(event) => setCourseFilter(event.target.value)}
-              aria-label="Filter by course"
-              className="rounded-xl border border-[#dfe8df] bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#d7f7d8]"
-            >
-              {["All", ...academics.codes].map((course) => (
-                <option key={course}>{course}</option>
+            <div className="grid gap-4 md:grid-cols-2">
+              {REPORTS.filter((r) => r.category === category).map((report) => (
+                <Link
+                  key={report.key}
+                  href={`/dean/reports/${report.key}`}
+                  className="group block rounded-2xl border border-[#dfe8df] bg-white p-6 shadow-[0_8px_24px_rgba(31,42,36,0.06)] transition hover:-translate-y-0.5 hover:border-[#123f2b]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#154530] text-white">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={ICONS[report.key]} />
+                    </svg>
+                  </span>
+                  <p className="mt-4 text-lg font-semibold text-[#203028]">{report.title}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-[#59645d]">{report.about}</p>
+                  <p className="mt-3 text-[11px] text-[#7b877f]">Letter · {report.orientation}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2f6b3c] group-hover:underline">
+                    Open <span aria-hidden>→</span>
+                  </span>
+                </Link>
               ))}
-            </select>
+            </div>
+          </section>
+        ))}
+
+        <section className="space-y-3" aria-label="Recently printed">
+          <div className="flex items-end gap-4">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[#123f2b]">Recently printed</h3>
+              <p className="mt-0.5 text-xs text-[#7b877f]">Every printed copy has a number. This is the record of who printed what, and when.</p>
+            </div>
+            <span className="mb-1.5 h-px flex-1 bg-[#dfe8df]" aria-hidden />
           </div>
-        </Card>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Groups", filteredProjects.length],
-            ["Title Chosen", withTitle],
-            ["Title Not Chosen Yet", filteredProjects.length - withTitle],
-          ].map(([label, value]) => (
-            <Card key={label} className="p-5">
-              <p className="text-xs text-[#7b877f]">{label}</p>
-              <p className="mt-2 text-3xl font-semibold text-[#203028]">
-                {loading ? "-" : value}
-              </p>
-            </Card>
-          ))}
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card className="p-5">
-            <h3 className="text-lg font-semibold text-[#203028]">Groups by Stage</h3>
-
-            <div className="mt-4 space-y-3">
-              {stageCounts.map(([stage, count]) => (
-                <div key={stage} className="flex items-center justify-between rounded-xl bg-[#f8faf7] px-4 py-3">
-                  <p className="text-sm font-medium text-[#203028]">{stage}</p>
-                  <p className="text-sm font-semibold text-[#203028]">{count}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="p-5">
-            <h3 className="text-lg font-semibold text-[#203028]">Adviser Workload</h3>
-
-            <div className="mt-4 space-y-3">
-              {adviserCounts.length === 0 && (
-                <p className="text-sm text-[#7b877f]">No groups to report yet.</p>
-              )}
-
-              {adviserCounts.map(([name, count]) => (
-                <div key={name} className="flex items-center justify-between rounded-xl bg-[#f8faf7] px-4 py-3">
-                  <p className="text-sm font-medium text-[#203028]">{name}</p>
-                  <p className="text-sm font-semibold text-[#203028]">
-                    {count} group{count === 1 ? "" : "s"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="border-b border-[#edf2ec] bg-[#fbfdfb] text-xs text-[#7b877f]">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Course / Section</th>
-                  <th className="px-5 py-3 font-medium">Group</th>
-                  <th className="px-5 py-3 font-medium">Project Title</th>
-                  <th className="px-5 py-3 font-medium">Adviser</th>
-                  <th className="px-5 py-3 font-medium">Stage</th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-[#edf2ec]">
-                {filteredProjects.map((project) => (
-                  <tr key={project.project_id}>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {classLabel(project.course, project.section)}
-                    </td>
-                    <td className="px-5 py-4 font-semibold text-[#203028]">
-                      {project.group_name}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {project.title || NO_TITLE_YET}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">
-                      {project.adviser || NO_ADVISER_YET}
-                    </td>
-                    <td className="px-5 py-4 text-[#59645d]">{project.stage}</td>
-                  </tr>
-                ))}
-
-                {filteredProjects.length === 0 && (
+          <div className="overflow-hidden rounded-2xl border border-[#dfe8df] bg-white">
+            {copies === null ? (
+              <p className="px-5 py-6 text-sm text-[#7b877f]">Loading...</p>
+            ) : copies.length === 0 ? (
+              <p className="px-5 py-6 text-sm text-[#7b877f]">No report has been printed yet.</p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[#edf2ec] bg-[#fbfdfb] text-xs text-[#7b877f]">
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-sm text-[#7b877f]">
-                      {loading ? "Loading report..." : "No groups to report yet."}
-                    </td>
+                    <th className="px-5 py-3 font-medium">Number</th>
+                    <th className="px-5 py-3 font-medium">Report</th>
+                    <th className="px-5 py-3 font-medium">Filters</th>
+                    <th className="px-5 py-3 font-medium">Printed</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#edf2ec]">
+                  {copies.map((copy) => (
+                    <tr key={copy.print_id}>
+                      <td className="whitespace-nowrap px-5 py-3 font-semibold text-[#203028]">{copy.number}</td>
+                      <td className="px-5 py-3 text-[#203028]">{copy.title}</td>
+                      <td className="max-w-xs truncate px-5 py-3 text-xs text-[#7b877f]" title={copy.filters ?? undefined}>
+                        {copy.filters ?? ""}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3 text-xs text-[#59645d]">
+                        {copy.printed_by ? `${copy.printed_by} · ` : ""}
+                        {formatDateTime(copy.printed_at)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
-        </Card>
+        </section>
       </div>
     </DeanShell>
   );

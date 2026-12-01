@@ -95,7 +95,7 @@ Email: `uat-dean@uat.test`
 | 13 | core | Open **Administration > Users**. Search a person, tick **Also acts as** for an adviser (for example Grammarian), press **Email link** for a password. Look for Delete on a person who has history: it should not be offered (disable instead). | | |
 | 14 | core | Open **Administration > Audit Logs**: find what happened today. Open **Email Check**: what does it tell you? | | |
 | 15 | | Open **Projects**: on a group's page press **Change adviser**; on the Projects page use **Move an Adviser's Groups**. Close a group with a reason (and reopen it); confirm a closure from **Needs Your Attention**. | | |
-| 16 | | Open **Reports**: can you find every group and its stage? **Export CSV**. | | |
+| 16 | | Open **Reports**: open the **Group Directory** and the **Defense Schedule**, change a filter, check the preview, then press **Print / Save as PDF**. Does the printed copy have its number, the date and the page count? Press **Export CSV** once. | | |
 | 17 | | **Requirements > Forms**: upload a form for every student, check a student can open it, then remove it. | | |
 | 18 | | Open **Feedback**: read what testers sent and mark one Resolved. | | |
 | 19 | | Press **Feedback**, send one message, then answer **Rate the system**. | | |

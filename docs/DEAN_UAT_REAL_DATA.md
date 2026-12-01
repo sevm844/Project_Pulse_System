@@ -35,7 +35,7 @@ Mark each: **OK** worked and was clear, **~** worked but was confusing, **X** di
 | 10 | **Requirements > Forms**: upload one form for every student and check a student can open it. | | |
 | 11 | **Messages**: send a message to the adviser and to a student. | | |
 | 12 | **Defenses**: open the board. Schedule the **Proposal Defense** is the adviser's job: watch it from your side. Try to schedule an **Alpha** for a group that has not passed Proposal (it should be refused with a clear reason). | | |
-| 13 | **Groups at Risk** on Home, then **Reports**: can you find every group and its stage? | | |
+| 13 | **Groups at Risk** on Home, then **Reports**: open the **Group Directory** and the **Program Status Summary**, check the preview, press **Print / Save as PDF** and look at the paper copy (header, filters, page numbers, report number). | | |
 | 14 | **Administration > Audit Logs**: find what you did today. | | |
 | 15 | **Feedback**: read what testers sent and mark one Resolved. | | |
 | 16 | Press **Feedback > Rate the system** and answer the ten statements. | | |
