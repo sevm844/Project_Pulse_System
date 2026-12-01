@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch, openSubmissionInTab } from "../../_lib/api";
+import { apiFetch, downloadSubmission, openSubmissionInTab } from "../../_lib/api";
 import { outputDot, type ApiFinalOutput } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate, formatDateTime } from "../../_lib/requirements";
+
+// The name of a file's format on its download button: PDF, Word, Excel, PowerPoint, ZIP or Picture ("Download" when unknown).
+const FORMATS: Record<string, string> = { pdf: "PDF", doc: "Word", docx: "Word", xls: "Excel", xlsx: "Excel", ppt: "PowerPoint", pptx: "PowerPoint", zip: "ZIP", png: "Picture", jpg: "Picture", jpeg: "Picture" };
+const formatName = (fileName: string | null) => FORMATS[(fileName ?? "").split(".").pop()?.toLowerCase() ?? ""] ?? "Download";
 
 // The final outputs of one group. With onReceived, ready outputs can be marked received on the spot.
 export default function OutputList({
@@ -28,6 +32,17 @@ export default function OutputList({
       await openSubmissionInTab(output.submission_id, output.file_name);
     } catch (err) {
       onError(errorMessage(err, "Unable to open the file."));
+    }
+  }
+
+  // The file as it was handed in, saved to the computer (its own format: the system does not convert a student's file).
+  async function save(output: ApiFinalOutput) {
+    if (!output.submission_id) return;
+
+    try {
+      await downloadSubmission(output.submission_id, output.file_name);
+    } catch (err) {
+      onError(errorMessage(err, "Unable to download the file."));
     }
   }
 
@@ -74,14 +89,20 @@ export default function OutputList({
               </div>
 
               <div className="flex flex-wrap gap-2">
+                {/* The same buttons as a certificate: View, then the file in its own format (PDF, Word...). */}
                 {output.has_file && (
-                  <button type="button" onClick={() => void open(output)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
-                    Open file
-                  </button>
+                  <>
+                    <button type="button" onClick={() => void open(output)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
+                      View
+                    </button>
+                    <button type="button" onClick={() => void save(output)} className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
+                      {formatName(output.file_name)}
+                    </button>
+                  </>
                 )}
                 {output.link_url && (
                   <a href={output.link_url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1]">
-                    Open link
+                    View
                   </a>
                 )}
               </div>
