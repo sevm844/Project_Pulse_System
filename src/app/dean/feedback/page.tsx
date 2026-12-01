@@ -6,6 +6,7 @@ import DeanShell from "../_components/DeanShell";
 import { apiFetch } from "../../_lib/api";
 import { errorMessage } from "../../_lib/groups";
 import { downloadCsv } from "../../_lib/finalOutputs";
+import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import { formatDate } from "../../_lib/requirements";
 
 type Feedback = {
@@ -46,6 +47,14 @@ export default function DeanFeedbackPage() {
   useEffect(() => {
     queueMicrotask(() => void load());
   }, [load]);
+
+  // A notice about one feedback opens the list on it.
+  useEffect(() => {
+    if (loading) return;
+
+    const wanted = readFocus().feedback;
+    if (wanted) scrollToFocus(focusId.feedback(wanted));
+  }, [loading]);
 
   async function setItemStatus(item: Feedback, next: Feedback["status"]) {
     try {
@@ -107,7 +116,7 @@ export default function DeanFeedbackPage() {
 
           <ul className="divide-y divide-[#edf2ec]">
             {visible.map((item) => (
-              <li key={item.feedback_id} className="py-4">
+              <li id={focusId.feedback(item.feedback_id)} key={item.feedback_id} className="py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="whitespace-pre-line text-sm leading-6 text-[#203028]">{item.message}</p>
