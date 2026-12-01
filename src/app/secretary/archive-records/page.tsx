@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
+import GroupRemovals from "../../_components/records/GroupRemovals";
 import OutputList from "../../_components/records/OutputList";
 import { apiFetch } from "../../_lib/api";
 import { downloadCsv, fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
@@ -207,6 +208,8 @@ export default function ArchiveRecordsPage() {
                     </section>
 
                     <CertificateList projectId={record.project_id} heading="Certificate of Editing/Originality" hideWhenEmpty />
+
+                    <GroupRemovals groupId={record.group_id} />
 
                     <div className="border-t border-[#edf2ec] pt-4">
                       <button

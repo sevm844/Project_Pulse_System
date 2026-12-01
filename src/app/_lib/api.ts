@@ -342,6 +342,11 @@ export async function openRemovalLetter(removalId: number, fileName: string | nu
   }
 }
 
+// The signed letter of a removal saved to the computer (the file as it was handed in).
+export async function downloadRemovalLetter(removalId: number, fileName: string | null) {
+  saveBlob(await fetchPrivateFile(`/member-removals/${removalId}/letter`), fileName);
+}
+
 // The Dean's similarity report (a PDF): saved to the computer, or opened in the browser (the type is forced to PDF, never a web page).
 export async function downloadSimilarityReport(reportId: number, fileName: string | null) {
   saveBlob(await fetchPrivateFile(`/similarity-reports/${reportId}/file`), fileName);

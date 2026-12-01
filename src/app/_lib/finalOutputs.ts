@@ -85,3 +85,7 @@ export function downloadCsv(fileName: string, rows: (string | number | null)[][]
 
   URL.revokeObjectURL(url);
 }
+
+// The name of a file's format on its download button: PDF, Word, Excel, PowerPoint, ZIP or Picture ("Download" when unknown).
+const FORMATS: Record<string, string> = { pdf: "PDF", doc: "Word", docx: "Word", xls: "Excel", xlsx: "Excel", ppt: "PowerPoint", pptx: "PowerPoint", zip: "ZIP", png: "Picture", jpg: "Picture", jpeg: "Picture" };
+export const formatName = (fileName: string | null) => FORMATS[(fileName ?? "").split(".").pop()?.toLowerCase() ?? ""] ?? "Download";

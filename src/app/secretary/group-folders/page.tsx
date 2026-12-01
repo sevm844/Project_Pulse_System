@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { classLabel } from "../../_lib/academics";
 import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
+import GroupRemovals from "../../_components/records/GroupRemovals";
 import OutputList from "../../_components/records/OutputList";
 import { apiFetch, downloadProjectDocuments } from "../../_lib/api";
 import { fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
@@ -145,6 +146,8 @@ export default function GroupFoldersPage() {
 
                     <div className="border-t border-[#edf2ec] pt-4">
                       <CertificateList projectId={record.project_id} heading="Certificate of Editing/Originality" hideWhenEmpty />
+
+                    <GroupRemovals groupId={record.group_id} />
                       {!record.has_certificate && (
                         <p className="text-xs text-[#7b877f]">
                           No certificate of editing/originality yet. The Grammarian issues it after the Dean sends the final manuscript; the

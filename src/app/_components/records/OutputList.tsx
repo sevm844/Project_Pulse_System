@@ -2,13 +2,9 @@
 
 import { useState } from "react";
 import { apiFetch, downloadSubmission, openSubmissionInTab } from "../../_lib/api";
-import { outputDot, type ApiFinalOutput } from "../../_lib/finalOutputs";
+import { formatName, outputDot, type ApiFinalOutput } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate, formatDateTime } from "../../_lib/requirements";
-
-// The name of a file's format on its download button: PDF, Word, Excel, PowerPoint, ZIP or Picture ("Download" when unknown).
-const FORMATS: Record<string, string> = { pdf: "PDF", doc: "Word", docx: "Word", xls: "Excel", xlsx: "Excel", ppt: "PowerPoint", pptx: "PowerPoint", zip: "ZIP", png: "Picture", jpg: "Picture", jpeg: "Picture" };
-const formatName = (fileName: string | null) => FORMATS[(fileName ?? "").split(".").pop()?.toLowerCase() ?? ""] ?? "Download";
 
 // The final outputs of one group. With onReceived, ready outputs can be marked received on the spot.
 export default function OutputList({
