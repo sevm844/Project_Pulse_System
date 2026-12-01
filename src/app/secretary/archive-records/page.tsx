@@ -9,6 +9,7 @@ import CertificateList from "../../_components/certificates/CertificateList";
 import { SectionHeading } from "../../_components/records/CardParts";
 import GroupRemovals from "../../_components/records/GroupRemovals";
 import OutputList from "../../_components/records/OutputList";
+import RowToggle from "../../_components/RowToggle";
 import { apiFetch } from "../../_lib/api";
 import { downloadCsv, fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
@@ -185,9 +186,9 @@ export default function ArchiveRecordsPage() {
                     setOpenId(open ? null : record.project_id);
                   }}
                   aria-expanded={open}
-                  className="flex w-full items-center justify-between gap-6 py-4 text-left"
+                  className="group flex w-full items-center gap-4 py-4 text-left"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#203028]">
                       {record.project_title ?? record.group_name}
                     </p>
@@ -197,9 +198,10 @@ export default function ArchiveRecordsPage() {
                     </p>
                   </div>
 
-                  <span className="shrink-0 text-xs text-[#9aa59e]">
+                  <span className="w-36 shrink-0 text-xs text-[#9aa59e]">
                     {record.archived_at ? `Archived ${formatDate(record.archived_at)}` : "Not archived yet"}
                   </span>
+                  <RowToggle open={open} />
                 </button>
 
                 {open && (

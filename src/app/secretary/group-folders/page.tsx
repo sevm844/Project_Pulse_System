@@ -8,6 +8,7 @@ import SecretaryShell from "../_components/SecretaryShell";
 import CertificateList from "../../_components/certificates/CertificateList";
 import GroupRemovals from "../../_components/records/GroupRemovals";
 import OutputList from "../../_components/records/OutputList";
+import RowToggle from "../../_components/RowToggle";
 import { apiFetch, downloadProjectDocuments } from "../../_lib/api";
 import { fetchFinalRecords, matchesSearch, type ApiFinalRecord } from "../../_lib/finalOutputs";
 import { errorMessage } from "../../_lib/groups";
@@ -110,21 +111,22 @@ export default function GroupFoldersPage() {
                     setOpenId(open ? null : record.project_id);
                   }}
                   aria-expanded={open}
-                  className="flex w-full items-center justify-between gap-6 py-4 text-left"
+                  className="group flex w-full items-center gap-4 py-4 text-left"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#203028]">{record.group_name}</p>
                     <p className="mt-0.5 truncate text-xs text-[#7b877f]">
                       {classLabel(record.course, record.section)} · {record.project_title ?? "No title chosen yet"}
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3 text-xs text-[#59645d]">
+                  <div className="flex w-40 shrink-0 items-center gap-3 text-xs text-[#59645d]">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${record.complete ? "bg-emerald-500" : "bg-[#dfe5e1]"}`} />
                     <span>
                       {record.received} of {record.total} received
                     </span>
-                    <span className={`h-2 w-2 rounded-full ${record.complete ? "bg-emerald-500" : "bg-[#dfe5e1]"}`} />
                   </div>
+                  <RowToggle open={open} />
                 </button>
 
                 {open && (
