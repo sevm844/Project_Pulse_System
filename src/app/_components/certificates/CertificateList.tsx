@@ -93,7 +93,7 @@ export default function CertificateList({ projectId, emptyText, heading, hideWhe
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void download(certificate, format)}
-                    className="rounded-full border border-[#cfe0d3] bg-[#f3f8f4] px-3 py-1 text-xs font-semibold text-[#123f2b] hover:bg-[#e8f1ea] disabled:opacity-50"
+                    className="rounded-full border border-[#dfe8df] px-3 py-1 text-xs font-semibold hover:bg-[#f3f7f1] disabled:opacity-50"
                   >
                     {busy === `${certificate.certificate_id}-${format}` ? "Making..." : format === "pdf" ? "PDF" : "Word"}
                   </button>
