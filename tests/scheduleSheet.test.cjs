@@ -239,3 +239,63 @@ test("a very short working day falls back to 30 minutes, and nothing is invented
   assert.deepEqual(planSchedule(2, { ...given, startTime: "08:00", dayEnd: "08:20", lunchStart: "", lunchEnd: "" }).slots, []);
   assert.deepEqual(planSchedule(2, { ...given, startDate: "" }).slots, []);
 });
+
+// ---- the class schedule: a defense is never scheduled over a class
+const { classTakenOn, planForGroups } = compiled.exports;
+const classes = {
+  7: {
+    label: "BSIT 4-1",
+    has_timetable: true,
+    weekly: [{ weekday: 1, start: "08:00", end: "10:00", subject: "Networking" }, { weekday: 3, start: "13:00", end: "16:00", subject: "Ethics" }],
+    suspensions: [],
+  },
+};
+const classRow = (over = {}) => ({ key: "p-7", groupName: "Group", date: "2026-11-23", time: "09:00", minutes: 45, venue: "R1", panel: [], defenseId: null, projectId: 7, ...over });
+
+test("the classes of a date are the weekly ones of that weekday", () => {
+  assert.deepEqual(classTakenOn(7, "2026-11-23", classes), [[480, 600, "Networking"]]); // a Monday
+  assert.deepEqual(classTakenOn(7, "2026-11-24", classes), []); // a Tuesday: no class
+  assert.deepEqual(classTakenOn(99, "2026-11-23", classes), []); // a group we know nothing about
+});
+
+test("a no-class mark frees the whole day or only its hours", () => {
+  const freeAll = { 7: { ...classes[7], suspensions: [{ date: "2026-11-23", start: null, end: null }] } };
+  assert.deepEqual(classTakenOn(7, "2026-11-23", freeAll), []);
+  const freePart = { 7: { ...classes[7], suspensions: [{ date: "2026-11-23", start: "08:00", end: "09:00" }] } };
+  assert.deepEqual(classTakenOn(7, "2026-11-23", freePart), [[540, 600, "Networking"]]);
+  const otherDay = { 7: { ...classes[7], suspensions: [{ date: "2026-11-30", start: null, end: null }] } };
+  assert.deepEqual(classTakenOn(7, "2026-11-23", otherDay), [[480, 600, "Networking"]]);
+});
+
+test("a row over a class is flagged and names the class", () => {
+  const issues = findIssues([classRow()], [], "2026-11-01", new Map(), classes);
+  assert.match(issues.get("p-7")[0], /BSIT 4-1 has class at that time \(Networking, 8:00 AM to 10:00 AM\)/);
+  assert.equal(findIssues([classRow({ time: "10:00" })], [], "2026-11-01", new Map(), classes).has("p-7"), false); // right after the class
+  assert.equal(findIssues([classRow()], [], "2026-11-01", new Map()).has("p-7"), false); // no classes known: not blocked
+});
+
+test("a group is only offered the times that are free of its classes", () => {
+  const win = { start: "08:00", end: "17:00", lunchStart: "12:00", lunchEnd: "13:00", step: 15 };
+  const starts = availableStarts(classRow({ time: "" }), [], [], win, classes);
+  assert.ok(!starts.includes("08:00") && !starts.includes("09:45"));
+  assert.ok(starts.includes("10:00"));
+  assert.deepEqual(availableEnds(classRow({ time: "10:30" }), "10:30", [], [], win, classes).slice(-1), ["12:00"]); // to the lunch break
+  assert.deepEqual(availableEnds(classRow({ time: "" }), "09:00", [], [], win, classes), []); // the start itself is in class
+});
+
+test("Fill the schedule skips the hours of each group's class", () => {
+  const targets = [{ key: "p-7", projectId: 7 }, { key: "p-8", projectId: 8 }];
+  const plan = planForGroups(targets, { ...given, startDate: "2026-11-23", startTime: "08:00" }, classes);
+  assert.ok(plan);
+  const first = plan.assigned.get("p-7"); // group 7 has class 8 to 10 on Monday
+  assert.ok(toMin(first.time) >= 600 || first.date !== "2026-11-23", `${first.date} ${first.time}`);
+  assert.equal(plan.assigned.get("p-8").date, "2026-11-23"); // group 8 has no classes: it still gets the first slot
+  assert.equal(plan.assigned.get("p-8").time, "08:00");
+  assert.equal(planForGroups(targets, { ...given, startDate: "2026-11-23", startTime: "08:00", dayEnd: "08:20" }, classes), null);
+});
+
+function toMin(time) {
+  const [h, m] = time.split(":").map(Number);
+
+  return h * 60 + m;
+}

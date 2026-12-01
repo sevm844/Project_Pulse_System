@@ -14,7 +14,8 @@ import {
   type RowErrors,
 } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
-import { endTime, findIssues, parseDateCell, parseTimeCell, planSchedule, type BusySlot } from "../../_lib/scheduleSheet";
+import { endTime, findIssues, parseDateCell, parseTimeCell, planForGroups, type BusySlot } from "../../_lib/scheduleSheet";
+import { fetchClassBusy, type ClassBusy } from "../../_lib/classSchedule";
 import DashboardCard from "../DashboardCard";
 import SheetGrid, { type Column, type SheetRowModel } from "./SheetGrid";
 import PanelPicker from "./PanelPicker";
@@ -42,6 +43,8 @@ export default function ScheduleSheet({ role }: { role: Role }) {
   const touched = useRef(false); // the user has edited the rows on screen
   const [panelists, setPanelists] = useState<ApiPanelist[]>([]);
   const [busy, setBusy] = useState<BusySlot[]>([]);
+  // The classes of every group (a defense is never scheduled over one); empty when they cannot be read.
+  const [classBusy, setClassBusy] = useState<ClassBusy>({});
   const [newRows, setNewRows] = useState<SheetRowModel[]>([]);
   const [schedRows, setSchedRows] = useState<SheetRowModel[]>([]);
   const [original, setOriginal] = useState<Record<string, string>>({});
@@ -80,14 +83,16 @@ export default function ScheduleSheet({ role }: { role: Role }) {
     }
 
     try {
-      const [eligible, defenses, taken] = await Promise.all([
+      const [eligible, defenses, taken, classes] = await Promise.all([
         apiFetch<ApiEligibleGroup[]>(`/defenses/eligible?type=${encodeURIComponent(defenseType)}`),
         apiFetch<ApiDefense[]>("/defenses"),
         apiFetch<BusySlot[]>("/defenses/busy"),
+        fetchClassBusy().catch(() => ({}) as ClassBusy),
       ]);
 
       if (mine !== latest.current) return;
       setBusy(taken);
+      setClassBusy(classes);
 
       if (!quiet && touched.current) {
         setLoading(false);
@@ -161,7 +166,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
   const active = tab === "new" ? newRows.filter((r) => r.include && !r.locked) : schedRows;
   const dirty = useMemo(() => new Set(schedRows.filter((r) => original[r.key] !== signature(r)).map((r) => r.key)), [schedRows, original]);
 
-  const issues = useMemo(() => findIssues(active, busy, today, names), [active, busy, today, names]);
+  const issues = useMemo(() => findIssues(active, busy, today, names, classBusy), [active, busy, today, names, classBusy]);
   const incomplete = active.filter((r) => !r.date || !r.time || !r.venue.trim() || (!noPanel && r.panel.length === 0) || r.minutes < 10 || r.minutes > 480);
   const clashes = active.filter((r) => issues.has(r.key));
   const refused = active.filter((r) => (serverIssues[r.key] ?? []).length > 0);
@@ -255,14 +260,15 @@ export default function ScheduleSheet({ role }: { role: Role }) {
       return;
     }
 
-    const { slots, minutes } = planSchedule(targets.length, fill);
-    if (slots.length < targets.length) {
+    // Each group takes the earliest slot that is not over one of its classes.
+    const plan = planForGroups(targets, fill, classBusy);
+    if (!plan) {
       setError("These hours are too short for a defense. Check the start time, the end time and the lunch break.");
       return;
     }
 
     // Worked out before the state is set: a state update must give the same answer every time it is run.
-    const assigned = new Map(targets.map((r, i) => [r.key, slots[i]]));
+    const { assigned, minutes, used: slots } = plan;
     setNewRows((current) =>
       current.map((r) => {
         const slot = assigned.get(r.key);
@@ -554,6 +560,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             onFillDown={fillDown}
             peers={active}
             busy={busy}
+            classes={classBusy}
             hours={hours}
             noPanel={noPanel}
             onSelectAll={(checked) => {

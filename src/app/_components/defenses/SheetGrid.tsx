@@ -5,6 +5,7 @@ import { classLabel } from "../../_lib/academics";
 import { createPortal } from "react-dom";
 import { formatTime, type ApiPanelist } from "../../_lib/defenses";
 import { availableEnds, availableStarts, endTime, toMinutes, type BusySlot, type SheetRow, type TimeWindow } from "../../_lib/scheduleSheet";
+import type { ClassBusy } from "../../_lib/classSchedule";
 
 // One line of the schedule sheet: a group (new schedule) or a defense that already exists (scheduled), with everything that can be edited.
 export type SheetRowModel = SheetRow & {
@@ -36,6 +37,7 @@ type Props = {
   onFillDown: (column: "venue" | "panel") => void;
   peers: SheetRow[]; // the rows being scheduled, so a group is only offered the time that is left
   busy: BusySlot[];
+  classes?: ClassBusy; // each group's classes: the times over a class are not offered
   hours: TimeWindow;
   /** Alpha, Beta and Omega have no panel: the Dean alone decides on the Capstone Monitoring Form. */
   noPanel?: boolean;
@@ -43,7 +45,7 @@ type Props = {
   onCancel?: (row: SheetRowModel) => void;
 };
 
-export default function SheetGrid({ mode, rows, panelists, issues, serverIssues, dirty, peers, busy, hours, noPanel = false, onChange, onMove, onPaste, onFillDown, onSelectAll, onCancel }: Props) {
+export default function SheetGrid({ mode, rows, panelists, issues, serverIssues, dirty, peers, busy, classes, hours, noPanel = false, onChange, onMove, onPaste, onFillDown, onSelectAll, onCancel }: Props) {
   const dates = [...new Set(rows.filter((r) => r.date).map((r) => r.date))].sort();
   const colorOf = (date: string) => DAY_COLORS[dates.indexOf(date) % DAY_COLORS.length];
   const editable = rows.filter((r) => !r.locked);
@@ -174,11 +176,11 @@ export default function SheetGrid({ mode, rows, panelists, issues, serverIssues,
                     cellId={`time-${index}`}
                     disabled={off}
                     value={row.time}
-                    options={off ? [] : availableStarts(row, peers, busy, hours)}
+                    options={off ? [] : availableStarts(row, peers, busy, hours, classes)}
                     placeholder="Start"
                     onPick={(time) => {
                       // Keep the same length when it still fits; otherwise take the longest that does.
-                      const ends = availableEnds(row, time, peers, busy, hours);
+                      const ends = availableEnds(row, time, peers, busy, hours, classes);
                       const wanted = endTime(time, row.minutes || hours.step);
                       const end = ends.includes(wanted) ? wanted : (ends[ends.length - 1] ?? wanted);
                       onChange(row.key, { time, minutes: toMinutes(end) - toMinutes(time) });
@@ -194,7 +196,7 @@ export default function SheetGrid({ mode, rows, panelists, issues, serverIssues,
                     cellId={`end-${index}`}
                     disabled={off || !row.time}
                     value={row.time ? endTime(row.time, row.minutes) : ""}
-                    options={off || !row.time ? [] : availableEnds(row, row.time, peers, busy, hours)}
+                    options={off || !row.time ? [] : availableEnds(row, row.time, peers, busy, hours, classes)}
                     placeholder="End"
                     onPick={(end) => onChange(row.key, { minutes: toMinutes(end) - toMinutes(row.time) })}
                     onKeyDown={(event) => moveWithEnter(event, "end", index)}

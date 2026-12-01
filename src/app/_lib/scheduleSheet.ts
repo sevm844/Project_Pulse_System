@@ -1,6 +1,8 @@
 // The logic behind the defense schedule sheet: filling the time slots for many groups, spotting a room or a panelist that is
 // booked twice, and reading dates and times pasted from Google Sheets or Excel. Pure functions, no screen code.
 
+import type { ClassBusy } from "./classSchedule";
+
 export type Slot = { date: string; time: string };
 
 export type FillOptions = {
@@ -89,6 +91,7 @@ export type SheetRow = {
   venue: string;
   panel: number[];
   defenseId: number | null; // set for a defense that already exists
+  projectId?: number | null; // the group, so its class schedule can be looked at
 };
 
 export type BusySlot = { defense_id: number; date: string; time: string; minutes: number; venue: string | null; panelist_ids: number[] };
@@ -109,9 +112,34 @@ const clock12 = (time: string) => {
   return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m >= 720 ? "PM" : "AM"}`;
 };
 
+// ---- the class schedule: a defense is never scheduled over a class
+
+const weekdayOf = (date: string) => ((new Date(`${date}T00:00:00`).getDay() + 6) % 7) + 1; // 1 = Monday
+
+// The stretches of this date in which the group has class, as [from, to, subject] in minutes: its weekly classes, minus the "no class" marks of that date.
+export function classTakenOn(projectId: number | null | undefined, date: string, classes?: ClassBusy): [number, number, string][] {
+  const info = projectId == null || !date ? undefined : classes?.[String(projectId)];
+  if (!info) return [];
+
+  const weekday = weekdayOf(date);
+  let taken: [number, number, string][] = info.weekly.filter((c) => c.weekday === weekday).map((c) => [toMinutes(c.start), toMinutes(c.end), c.subject]);
+
+  for (const mark of info.suspensions.filter((m) => m.date === date)) {
+    const from = mark.start && mark.end ? toMinutes(mark.start) : 0;
+    const to = mark.start && mark.end ? toMinutes(mark.end) : 1440;
+    taken = taken.flatMap<[number, number, string]>(([a, b, subject]) => {
+      if (to <= a || from >= b) return [[a, b, subject]];
+
+      return [...(a < from ? [[a, from, subject] as [number, number, string]] : []), ...(b > to ? [[to, b, subject] as [number, number, string]] : [])];
+    });
+  }
+
+  return taken;
+}
+
 // What is wrong with each row, by key: a date in the past, a room used twice, a panelist on two panels at the same time (with the
 // other rows of the sheet and with defenses that are already scheduled). A row that is fine has no entry.
-export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, panelistNames: Map<number, string>): Map<string, string[]> {
+export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, panelistNames: Map<number, string>, classes?: ClassBusy): Map<string, string[]> {
   const issues = new Map<string, string[]>();
   const add = (key: string, message: string) => issues.set(key, [...(issues.get(key) ?? []), message]);
   const own = new Set(rows.map((r) => r.defenseId).filter((id): id is number => id !== null));
@@ -119,6 +147,13 @@ export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, pa
   for (const r of rows) {
     if (!r.date || !r.time) continue;
     if (r.date < today) add(r.key, "This date has passed.");
+
+    for (const [from, to, subject] of classTakenOn(r.projectId, r.date, classes)) {
+      if (toMinutes(r.time) < to && from < toMinutes(r.time) + r.minutes) {
+        const label = classes?.[String(r.projectId)]?.label ?? "This group";
+        add(r.key, `${label} has class at that time (${subject}, ${clock12(fromMinutes(from))} to ${clock12(fromMinutes(to))}).`);
+      }
+    }
 
     for (const o of rows) {
       if (o.key === r.key || !o.date || !o.time || !overlaps(r.date, r.time, r.minutes, o.date, o.time, o.minutes)) continue;
@@ -199,7 +234,7 @@ export type TimeWindow = {
 
 // The stretches of that day that this row cannot use: the ones taken by another row of the sheet or by a defense that already
 // exists, in the same room or with a panelist this row also has. With no room and no panel chosen yet, nothing is taken.
-function takenFor(row: SheetRow, peers: SheetRow[], busy: BusySlot[]): [number, number][] {
+function takenFor(row: SheetRow, peers: SheetRow[], busy: BusySlot[], classes?: ClassBusy): [number, number][] {
   if (!row.date) return [];
 
   const clash = (venue: string | null, panel: number[]) => sameRoom(row.venue, venue) || row.panel.some((p) => panel.includes(p));
@@ -214,13 +249,15 @@ function takenFor(row: SheetRow, peers: SheetRow[], busy: BusySlot[]): [number, 
     if (own.has(b.defense_id) || b.date !== row.date || !clash(b.venue, b.panelist_ids)) continue;
     taken.push([toMinutes(b.time), toMinutes(b.time) + b.minutes]);
   }
+  // The group's own classes (a defense is never scheduled over them).
+  for (const [from, to] of classTakenOn(row.projectId, row.date, classes)) taken.push([from, to]);
 
   return taken;
 }
 
 // Every start time this row can still pick: not in the lunch break, and not inside time that is already used.
-export function availableStarts(row: SheetRow, peers: SheetRow[], busy: BusySlot[], win: TimeWindow): string[] {
-  const taken = takenFor(row, peers, busy);
+export function availableStarts(row: SheetRow, peers: SheetRow[], busy: BusySlot[], win: TimeWindow, classes?: ClassBusy): string[] {
+  const taken = takenFor(row, peers, busy, classes);
   const lunch = win.lunchStart && win.lunchEnd ? [toMinutes(win.lunchStart), toMinutes(win.lunchEnd)] : null;
   const out: string[] = [];
 
@@ -234,14 +271,14 @@ export function availableStarts(row: SheetRow, peers: SheetRow[], busy: BusySlot
 }
 
 // Every end time that works for this start: as far as the next used stretch, the lunch break or the end of the day.
-export function availableEnds(row: SheetRow, startTime: string, peers: SheetRow[], busy: BusySlot[], win: TimeWindow): string[] {
+export function availableEnds(row: SheetRow, startTime: string, peers: SheetRow[], busy: BusySlot[], win: TimeWindow, classes?: ClassBusy): string[] {
   if (!startTime) return [];
 
   const s = toMinutes(startTime);
   let limit = toMinutes(win.end);
   if (win.lunchStart && win.lunchEnd && s < toMinutes(win.lunchStart)) limit = Math.min(limit, toMinutes(win.lunchStart));
 
-  for (const [from, to] of takenFor(row, peers, busy)) {
+  for (const [from, to] of takenFor(row, peers, busy, classes)) {
     if (s >= from && s < to) return []; // the start itself is already used
     if (from > s) limit = Math.min(limit, from);
   }
@@ -257,6 +294,40 @@ export function availableEnds(row: SheetRow, startTime: string, peers: SheetRow[
 export const STANDARD_MINUTES = 45;
 export const SHORT_MINUTES = 30;
 const WORKING_DAYS = [1, 2, 3, 4, 5, 6]; // Monday to Saturday
+
+// "Fill the schedule" that knows the classes: each group takes the earliest slot of the plan that is not over one of its classes (a group is not left out: when no slot
+// is free of class it takes the next one and the row is flagged). Returns null when the hours are too short for a defense.
+export function planForGroups(
+  targets: { key: string; projectId?: number | null }[],
+  o: { startDate: string; startTime: string; dayEnd: string; lunchStart: string; lunchEnd: string },
+  classes?: ClassBusy,
+): { assigned: Map<string, Slot>; minutes: number; used: Slot[] } | null {
+  const base = planSchedule(targets.length, o);
+  if (base.slots.length < targets.length) return null;
+
+  const hasClasses = targets.some((t) => t.projectId != null && classes?.[String(t.projectId)]?.has_timetable);
+  if (!hasClasses) return { assigned: new Map(targets.map((t, i) => [t.key, base.slots[i]])), minutes: base.minutes, used: base.slots };
+
+  // A longer run of consecutive slots to choose from, in the same order and with the same length.
+  const pool = autoFillSlots(targets.length * 6 + 20, { ...o, minutes: base.minutes, days: WORKING_DAYS });
+  const taken = new Set<number>();
+  const assigned = new Map<string, Slot>();
+
+  for (const t of targets) {
+    const at = pool.findIndex((slot, i) => {
+      if (taken.has(i)) return false;
+      const start = toMinutes(slot.time);
+
+      return !classTakenOn(t.projectId, slot.date, classes).some(([from, to]) => start < to && from < start + base.minutes);
+    });
+    const index = at === -1 ? pool.findIndex((_, i) => !taken.has(i)) : at;
+    if (index === -1) return null;
+    taken.add(index);
+    assigned.set(t.key, pool[index]);
+  }
+
+  return { assigned, minutes: base.minutes, used: [...assigned.values()] };
+}
 
 // Everything the adviser gives: the first day, the working hours and the lunch break. The system chooses the rest: each group gets
 // 45 minutes (30 when that is what it takes to keep every group on the first day), and when a day is full the next working day
