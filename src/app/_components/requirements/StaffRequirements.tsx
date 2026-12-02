@@ -87,6 +87,8 @@ function FlatRequirements({ role }: { role: StaffRole }) {
   // The Grammarian has her filters (course, section, status, group) at the TOP of the page, for every requirement at once, and her requirements are plain (no card).
   const topFilters = role === "Grammarian";
   const [rowsById, setRowsById] = useState<Record<number, ApiSubmissionRow[]>>({});
+  // One requirement (the final manuscript): its title stands above the filters. With several, each one has its own heading under the filters.
+  const singleTitle = topFilters && requirements.length === 1;
   const facts: GroupFacts[] = requirements.flatMap((requirement) => (rowsById[requirement.requirement_id] ?? []).map((row) => rowFacts(requirement, row)));
 
   const canCreate = role === "Adviser" || role === "Dean";
@@ -203,8 +205,15 @@ function FlatRequirements({ role }: { role: StaffRole }) {
         )}
       </div>
 
+      {singleTitle && (
+        <div className="mt-6">
+          <h3 className="text-base font-bold text-[#203028]">{requirements[0].title}</h3>
+          {requirements[0].description && <p className="mt-1 max-w-3xl text-xs leading-5 text-[#59645d]">{requirements[0].description}</p>}
+        </div>
+      )}
+
       {topFilters && facts.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-xl border border-[#edf2ec]">
+        <div className="mt-4 overflow-hidden rounded-xl border border-[#edf2ec]">
           <GroupFilterBar groups={facts} filter={filter} onChange={setFilter} shown={facts.filter((item) => matchesGroupFilter(item, filter)).length} />
         </div>
       )}
@@ -264,14 +273,22 @@ function FlatRequirements({ role }: { role: StaffRole }) {
           const shownRows = filterRows(requirement, list, filter);
 
           return (
-            <section key={requirement.requirement_id} className="mt-6" aria-label={requirement.title}>
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#dfe8df] pb-2">
-                <h3 className="text-base font-bold text-[#203028]">{requirement.title}</h3>
-                <p className="text-xs text-[#7b877f]">
+            <section key={requirement.requirement_id} className={singleTitle ? "mt-4" : "mt-6"} aria-label={requirement.title}>
+              {singleTitle ? (
+                <p className="border-b border-[#dfe8df] pb-2 text-xs text-[#7b877f]">
                   {shownRows.length} of {list.length} {list.length === 1 ? "group" : "groups"}
                 </p>
-              </div>
-              {requirement.description && <p className="mt-2 max-w-3xl text-xs leading-5 text-[#59645d]">{requirement.description}</p>}
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#dfe8df] pb-2">
+                    <h3 className="text-base font-bold text-[#203028]">{requirement.title}</h3>
+                    <p className="text-xs text-[#7b877f]">
+                      {shownRows.length} of {list.length} {list.length === 1 ? "group" : "groups"}
+                    </p>
+                  </div>
+                  {requirement.description && <p className="mt-2 max-w-3xl text-xs leading-5 text-[#59645d]">{requirement.description}</p>}
+                </>
+              )}
 
               {list.length === 0 && <p className="py-6 text-xs text-[#9aa59e]">No approved documents are waiting for a grammar check.</p>}
               {list.length > 0 && shownRows.length === 0 && <p className="py-6 text-xs text-[#9aa59e]">No group matches these filters.</p>}
