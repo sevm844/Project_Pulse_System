@@ -190,9 +190,11 @@ function FlatRequirements({ role }: { role: StaffRole }) {
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
-          {copy[role].blurb}
-        </p>
+        {!singleTitle && (
+          <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
+            {copy[role].blurb}
+          </p>
+        )}
 
         {canCreate && (
           <button
@@ -208,6 +210,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
       {singleTitle && (
         <div className="mt-6">
           <h3 className="text-base font-bold text-[#203028]">{requirements[0].title}</h3>
+          <p className="mt-1 max-w-xl text-sm leading-6 text-[#7b877f]">{copy[role].blurb}</p>
           {requirements[0].description && <p className="mt-1 max-w-3xl text-xs leading-5 text-[#59645d]">{requirements[0].description}</p>}
         </div>
       )}
