@@ -44,6 +44,7 @@ import { GROUP_SEMESTERS, MAX_GROUP_SIZE, buildSelectedGroupMembers, isSchoolYea
 // The search list shows this many students at a time, however many accounts exist.
 const PICKER_LIMIT = 6;
 import { PHASE_CHOICES, placeOf as phaseOf } from "../../_lib/phase";
+import HandedOverGroups from "../../_components/groups/HandedOverGroups";
 
 function generateInternalGroupCode() {
   return `ADV-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
@@ -908,6 +909,8 @@ export default function AssignedGroupsPage() {
           )}
           </>}
         </Card>
+
+        <HandedOverGroups />
       </div>
 
       {removing && (

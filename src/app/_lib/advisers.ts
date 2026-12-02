@@ -14,6 +14,8 @@ export type AdvisingRow = {
   capstone_adviser: string | null;
   technical_adviser: string | null;
   handed_off_at?: string | null;
+  school_year?: string | null;
+  semester?: string | null;
   my_roles?: string[];
 };
 export type Advising = { waiting: AdvisingRow[]; handed_off: AdvisingRow[]; advising: AdvisingRow[] };
