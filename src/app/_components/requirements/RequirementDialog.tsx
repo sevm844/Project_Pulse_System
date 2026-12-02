@@ -11,27 +11,42 @@ import { FILE_TYPES, type ApiRequirement } from "../../_lib/requirements";
 function SectionPicker({
   options,
   value,
+  cleared,
   onChange,
+  onClear,
 }: {
   options: string[] | null;
   value: string[];
+  // Every box unticked (the person pressed "All of my sections" to start again): the form asks for at least one before it saves.
+  cleared: boolean;
   onChange: (next: string[]) => void;
+  onClear: (cleared: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const summary = value.length === 0 ? "All of my sections" : value.map(shortClassText).join(", ");
+  const summary = cleared ? "Choose at least one section" : value.length === 0 ? "All of my sections" : value.map(shortClassText).join(", ");
 
-  // "Nothing picked" means every section, and then every section is shown ticked: unticking one leaves it out. At least one stays ticked (an assignment must reach
-  // someone), and ticking them all again goes back to "all of my sections".
-  const all = value.length === 0;
+  // "Nothing picked" (not cleared) means every section, and then every section is shown ticked: unticking one leaves it out. Pressing "All of my sections" while it is
+  // ticked unticks everything at once, to pick the sections one by one; pressing it again ticks everything back. Ticking them all one by one is "all" again.
+  const all = value.length === 0 && !cleared;
   const choices = options ?? [];
 
   function toggle(option: string) {
-    const current = all ? choices : value;
+    const current = all ? choices : cleared ? [] : value;
     const next = current.includes(option) ? current.filter((item) => item !== option) : [...current, option];
 
-    if (next.length === 0) return;
+    onClear(next.length === 0);
     onChange(next.length >= choices.length ? [] : next);
+  }
+
+  function toggleAll() {
+    if (all) {
+      onClear(true);
+      onChange([]);
+    } else {
+      onClear(false);
+      onChange([]);
+    }
   }
 
   // The list closes when the click is OUTSIDE it. (It used to close on blur: pressing the text of an option, which is not focusable, blurred the button first and
@@ -70,17 +85,17 @@ function SectionPicker({
       {open && (
         <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-[#dfe8df] bg-white py-1">
           <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]">
-            <input type="checkbox" checked={all} onChange={() => onChange([])} />
+            <input type="checkbox" checked={all} onChange={toggleAll} />
             All of my sections
           </label>
-          {all && choices.length > 1 && <p className="px-3 pb-1 text-[11px] text-[#7b877f]">Untick a section to leave it out.</p>}
+          {all && choices.length > 1 && <p className="px-3 pb-1 text-[11px] text-[#7b877f]">Press it again to untick every section, or untick one to leave it out.</p>}
 
           {(options ?? []).map((option) => (
             <label
               key={option}
               className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]"
             >
-              <input type="checkbox" checked={all || value.includes(option)} onChange={() => toggle(option)} />
+              <input type="checkbox" checked={all || (!cleared && value.includes(option))} onChange={() => toggle(option)} />
               {shortClassText(option)}
             </label>
           ))}
@@ -122,6 +137,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
   const [grammar, setGrammar] = useState(requirement?.needs_grammar_check ?? false);
   const [finalOutput, setFinalOutput] = useState(requirement?.is_final_output ?? false);
   const [sections, setSections] = useState<string[]>(requirement?.sections ?? []);
+  const [sectionsCleared, setSectionsCleared] = useState(false);
   const [allowedTypes, setAllowedTypes] = useState<string[]>(requirement?.allowed_types ?? FILE_TYPES);
   const [maxMb, setMaxMb] = useState(requirement?.max_file_mb ?? 25);
   const [attempts, setAttempts] = useState(requirement?.max_attempts ?? 5);
@@ -160,6 +176,11 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (role === "Adviser" && sectionsCleared) {
+      setError("Choose at least one section for this assignment.");
+      return;
+    }
+
     setSaving(true);
     setError("");
 
@@ -280,7 +301,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
               <div>
                 <p className={labelClass}>Applicable sections</p>
                 <div className="mt-1.5">
-                  <SectionPicker options={sectionOptions} value={sections} onChange={setSections} />
+                  <SectionPicker options={sectionOptions} value={sections} cleared={sectionsCleared} onChange={setSections} onClear={setSectionsCleared} />
                 </div>
               </div>
             )}
