@@ -21,8 +21,17 @@ function SectionPicker({
   const box = useRef<HTMLDivElement>(null);
   const summary = value.length === 0 ? "All of my sections" : value.map(shortClassText).join(", ");
 
+  // "Nothing picked" means every section, and then every section is shown ticked: unticking one leaves it out. At least one stays ticked (an assignment must reach
+  // someone), and ticking them all again goes back to "all of my sections".
+  const all = value.length === 0;
+  const choices = options ?? [];
+
   function toggle(option: string) {
-    onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
+    const current = all ? choices : value;
+    const next = current.includes(option) ? current.filter((item) => item !== option) : [...current, option];
+
+    if (next.length === 0) return;
+    onChange(next.length >= choices.length ? [] : next);
   }
 
   // The list closes when the click is OUTSIDE it. (It used to close on blur: pressing the text of an option, which is not focusable, blurred the button first and
@@ -61,16 +70,17 @@ function SectionPicker({
       {open && (
         <div className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-[#dfe8df] bg-white py-1">
           <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]">
-            <input type="checkbox" checked={value.length === 0} onChange={() => onChange([])} />
+            <input type="checkbox" checked={all} onChange={() => onChange([])} />
             All of my sections
           </label>
+          {all && choices.length > 1 && <p className="px-3 pb-1 text-[11px] text-[#7b877f]">Untick a section to leave it out.</p>}
 
           {(options ?? []).map((option) => (
             <label
               key={option}
               className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-[#203028] hover:bg-[#f3f7f1]"
             >
-              <input type="checkbox" checked={value.includes(option)} onChange={() => toggle(option)} />
+              <input type="checkbox" checked={all || value.includes(option)} onChange={() => toggle(option)} />
               {shortClassText(option)}
             </label>
           ))}
