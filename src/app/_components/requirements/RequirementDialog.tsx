@@ -1,7 +1,7 @@
 "use client";
 
 import { shortClassText } from "../../_lib/academics";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch, downloadRequirementAttachment } from "../../_lib/api";
 import { errorMessage, type ApiGroup } from "../../_lib/groups";
 import { useAcademics } from "../../_lib/academics";
@@ -18,17 +18,29 @@ function SectionPicker({
   onChange: (next: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const summary = value.length === 0 ? "All of my sections" : value.map(shortClassText).join(", ");
 
   function toggle(option: string) {
     onChange(value.includes(option) ? value.filter((item) => item !== option) : [...value, option]);
   }
 
+  // The list closes when the click is OUTSIDE it. (It used to close on blur: pressing the text of an option, which is not focusable, blurred the button first and
+  // the list shut before the click arrived, so a section could hardly be picked.)
+  useEffect(() => {
+    if (!open) return;
+
+    const away = (event: MouseEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+
+    return () => document.removeEventListener("mousedown", away);
+  }, [open]);
+
   return (
     <div
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
+      ref={box}
       onKeyDown={(event) => {
         if (event.key === "Escape") setOpen(false);
       }}
