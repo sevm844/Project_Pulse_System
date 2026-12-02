@@ -25,7 +25,9 @@ import RequirementsExplorer from "./RequirementsExplorer";
 import RowToggle from "../RowToggle";
 import SubmissionRow, { filterRows, rowFacts } from "./SubmissionRow";
 import GroupFilterBar, {
+  matchesGroupFilter,
   NO_GROUP_FILTER,
+  type GroupFacts,
   type GroupFilter,
 } from "./GroupFilterBar";
 
@@ -82,6 +84,9 @@ function FlatRequirements({ role }: { role: StaffRole }) {
   );
   // Filters for the groups inside the open assignment (they start again on "All" for each one).
   const [filter, setFilter] = useState<GroupFilter>(NO_GROUP_FILTER);
+  // The Grammarian has her filters (course, section, status, group) at the TOP of the page, for every requirement at once, and her requirements are plain (no card).
+  const topFilters = role === "Grammarian";
+  const [facts, setFacts] = useState<GroupFacts[]>([]);
 
   const canCreate = role === "Adviser" || role === "Dean";
 
@@ -115,6 +120,24 @@ function FlatRequirements({ role }: { role: StaffRole }) {
     queueMicrotask(() => void loadRequirements());
   }, [loadRequirements]);
 
+  // The words of every group of every requirement, for the filters at the top (the Grammarian's list is short).
+  useEffect(() => {
+    if (!topFilters || requirements.length === 0) return;
+    let cancelled = false;
+
+    Promise.all(
+      requirements.map(async (requirement) =>
+        (await apiFetch<ApiSubmissionRow[]>(`/requirements/${requirement.requirement_id}/submissions`)).map((row) => rowFacts(requirement, row)),
+      ),
+    )
+      .then((lists) => !cancelled && setFacts(lists.flat()))
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [topFilters, requirements]);
+
   function toggle(id: number) {
     if (openId === id) {
       setOpenId(null);
@@ -122,7 +145,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
     }
 
     setOpenId(id);
-    setFilter(NO_GROUP_FILTER);
+    if (!topFilters) setFilter(NO_GROUP_FILTER);
     setRows([]);
     setNotice("");
 
@@ -181,6 +204,12 @@ function FlatRequirements({ role }: { role: StaffRole }) {
           </button>
         )}
       </div>
+
+      {topFilters && facts.length > 0 && (
+        <div className="mt-6 overflow-hidden rounded-xl border border-[#edf2ec]">
+          <GroupFilterBar groups={facts} filter={filter} onChange={setFilter} shown={facts.filter((item) => matchesGroupFilter(item, filter)).length} />
+        </div>
+      )}
 
       <div className="mt-6 flex items-center justify-between gap-3 border-b border-[#edf2ec] pb-3">
         <p className="text-xs text-[#9aa59e]">
@@ -288,7 +317,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
               </button>
 
               {open && (
-                <div className="mb-4 rounded-xl border border-[#edf2ec] bg-[#fbfdfb]">
+                <div className={topFilters ? "mb-4" : "mb-4 rounded-xl border border-[#edf2ec] bg-[#fbfdfb]"}>
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#edf2ec] px-4 py-3">
                     <p className="max-w-xl text-xs leading-5 text-[#59645d]">
                       {requirement.description || "No instructions were added."}
@@ -366,7 +395,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
                     </p>
                   )}
 
-                  {!isTitle && !rowsLoading && rows.length > 1 && (
+                  {!isTitle && !topFilters && !rowsLoading && rows.length > 1 && (
                     <GroupFilterBar
                       hideStatus={role === "Secretary"}
                       groups={rows.map((row) => rowFacts(requirement, row))}
