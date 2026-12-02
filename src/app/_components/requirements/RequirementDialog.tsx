@@ -138,6 +138,8 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
   const [finalOutput, setFinalOutput] = useState(requirement?.is_final_output ?? false);
   const [sections, setSections] = useState<string[]>(requirement?.sections ?? []);
   const [sectionsCleared, setSectionsCleared] = useState(false);
+  // Groups handed over to their Capstone and Technical advisers: she no longer reviews them, so they do not appear under her assignment (said under the sections).
+  const [handedOver, setHandedOver] = useState<string[]>([]);
   const [allowedTypes, setAllowedTypes] = useState<string[]>(requirement?.allowed_types ?? FILE_TYPES);
   const [maxMb, setMaxMb] = useState(requirement?.max_file_mb ?? 25);
   const [attempts, setAttempts] = useState(requirement?.max_attempts ?? 5);
@@ -164,6 +166,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
         if (cancelled) return;
         const labels = groups.filter((group) => group.group_status !== "Closed").map((group) => `${group.course} ${group.section}`);
         setSectionOptions([...new Set([...labels, ...(requirement?.sections ?? [])])].sort());
+        setHandedOver(groups.filter((group) => group.group_status !== "Closed" && group.my_access?.level === "proposal").map((group) => `${group.group_name} (${group.course} ${group.section})`));
       })
       .catch(() => {
         if (!cancelled) setSectionOptions(requirement?.sections ?? []);
@@ -303,6 +306,11 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
                 <div className="mt-1.5">
                   <SectionPicker options={sectionOptions} value={sections} cleared={sectionsCleared} onChange={setSections} onClear={setSectionsCleared} />
                 </div>
+                {handedOver.length > 0 && (
+                  <p className="mt-2 text-xs leading-5 text-[#7b877f]">
+                    <span className="font-semibold text-[#59645d]">Handed over:</span> {handedOver.join(", ")}. These groups now belong to their Capstone and Technical advisers, so you no longer review their work and they do not appear under your assignments.
+                  </p>
+                )}
               </div>
             )}
 
