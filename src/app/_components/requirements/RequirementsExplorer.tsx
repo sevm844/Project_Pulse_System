@@ -185,12 +185,6 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
   const groupsOf = (course: string, section?: string) =>
     groups.filter((group) => group.course === course && (!section || group.section === section));
 
-  // Groups the AppDev adviser handed over to their Capstone and Technical advisers (the server calls her access "proposal"): she no longer reviews their work, so they
-  // are not listed under her assignments. She is told so here, or the missing group looks like a bug.
-  const handedOverIn = (course?: string, section?: string) =>
-    role === "Adviser" ? groups.filter((group) => group.my_access?.level === "proposal" && (!course || group.course === course) && (!section || group.section === section)) : [];
-  const handedOverNames = (list: ApiGroup[]) => list.map((group) => group.group_name).join(", ");
-
   // The submissions of every assignment that belong to one course (and section).
   const rowsIn = (course: string, section?: string) =>
     requirements.flatMap((item) =>
@@ -253,19 +247,6 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
       {notice && <p role="status" className="mt-4 text-sm text-[#2f6f3a]">{notice}</p>}
       {loading && <PulseLoader page />}
 
-      {/* Handed-over groups: said once, plainly, so an assignment that does not list them is not taken for a mistake. */}
-      {!loading && handedOverIn(nav.course, nav.section).length > 0 && (
-        <div role="note" className="mt-4 rounded-xl border border-[#dfe8df] bg-[#f4faf3] px-4 py-3 text-xs leading-5 text-[#59645d]">
-          <p className="font-bold text-[#123f2b]">
-            {handedOverIn(nav.course, nav.section).length} {handedOverIn(nav.course, nav.section).length === 1 ? "group was" : "groups were"} handed over to the Capstone and Technical advisers
-          </p>
-          <p className="mt-0.5">
-            After the Proposal Defense your AppDev role ends for these groups, so you no longer review their work and they are <span className="font-semibold text-[#203028]">not listed under your assignments</span>:{" "}
-            {handedOverNames(handedOverIn(nav.course, nav.section))}.
-          </p>
-        </div>
-      )}
-
       {/* 1. Courses */}
       {!loading && !nav.course && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -296,8 +277,7 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
       {!loading && nav.course && !nav.section && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {academics.sectionsOf(nav.course).map((section) => {
-            const handed = handedOverIn(nav.course!, section).length;
-            const count = groupsOf(nav.course!, section).length - handed;
+            const count = groupsOf(nav.course!, section).length;
             const assignments = assignmentsOf(nav.course!, section).length;
 
             return (
@@ -311,7 +291,6 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
                 <p className="border-t border-[#edf2ec] pt-3 text-xs font-semibold text-[#203028]">
                   {count} group{count === 1 ? "" : "s"} · {assignments} assignment{assignments === 1 ? "" : "s"}
                 </p>
-                {handed > 0 && <p className="mt-1 text-xs text-[#7b877f]">{handed} handed over to Capstone and Technical advisers</p>}
               </Tile>
             );
           })}
