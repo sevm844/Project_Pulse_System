@@ -86,7 +86,8 @@ function FlatRequirements({ role }: { role: StaffRole }) {
   const [filter, setFilter] = useState<GroupFilter>(NO_GROUP_FILTER);
   // The Grammarian has her filters (course, section, status, group) at the TOP of the page, for every requirement at once, and her requirements are plain (no card).
   const topFilters = role === "Grammarian";
-  const [facts, setFacts] = useState<GroupFacts[]>([]);
+  const [rowsById, setRowsById] = useState<Record<number, ApiSubmissionRow[]>>({});
+  const facts: GroupFacts[] = requirements.flatMap((requirement) => (rowsById[requirement.requirement_id] ?? []).map((row) => rowFacts(requirement, row)));
 
   const canCreate = role === "Adviser" || role === "Dean";
 
@@ -120,18 +121,14 @@ function FlatRequirements({ role }: { role: StaffRole }) {
     queueMicrotask(() => void loadRequirements());
   }, [loadRequirements]);
 
-  // The words of every group of every requirement, for the filters at the top (the Grammarian's list is short).
+  // The groups of every requirement, loaded at once: the Grammarian's page shows them directly (no row to open), and the filters at the top look at all of them.
   useEffect(() => {
     if (!topFilters || requirements.length === 0) return;
     let cancelled = false;
 
-    Promise.all(
-      requirements.map(async (requirement) =>
-        (await apiFetch<ApiSubmissionRow[]>(`/requirements/${requirement.requirement_id}/submissions`)).map((row) => rowFacts(requirement, row)),
-      ),
-    )
-      .then((lists) => !cancelled && setFacts(lists.flat()))
-      .catch(() => undefined);
+    Promise.all(requirements.map(async (requirement) => [requirement.requirement_id, await apiFetch<ApiSubmissionRow[]>(`/requirements/${requirement.requirement_id}/submissions`)] as const))
+      .then((lists) => !cancelled && setRowsById(Object.fromEntries(lists)))
+      .catch((err) => !cancelled && setError(errorMessage(err, "Unable to load the documents.")));
 
     return () => {
       cancelled = true;
@@ -167,6 +164,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
       loadRequirements(),
       openId && !openIsTitle ? loadRows(openId) : Promise.resolve(),
     ]);
+    // The Grammarian's page shows every requirement at once: its rows come again through the effect that follows `requirements`.
   }
 
   async function remove(requirement: ApiRequirement) {
@@ -211,6 +209,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
         </div>
       )}
 
+      {!topFilters && (
       <div className="mt-6 flex items-center justify-between gap-3 border-b border-[#edf2ec] pb-3">
         <p className="text-xs text-[#9aa59e]">
           {visible.length} requirement{visible.length === 1 ? "" : "s"}
@@ -232,6 +231,7 @@ function FlatRequirements({ role }: { role: StaffRole }) {
           </select>
         )}
       </div>
+      )}
 
       {error && (
         <p role="alert" className="mt-4 text-sm text-[#b42318]">
@@ -247,7 +247,9 @@ function FlatRequirements({ role }: { role: StaffRole }) {
 
       {loading && <PulseLoader page />}
 
-      {!loading && visible.length === 0 && !error && (
+      {!loading && topFilters && requirements.length === 0 && !error && <p className="mt-12 text-center text-sm text-[#9aa59e]">{copy[role].empty}</p>}
+
+      {!loading && !topFilters && visible.length === 0 && !error && (
         <p className="mt-12 text-center text-sm text-[#9aa59e]">
           {requirements.length === 0
             ? copy[role].empty
@@ -255,8 +257,36 @@ function FlatRequirements({ role }: { role: StaffRole }) {
         </p>
       )}
 
-      <ul className="mt-2 divide-y divide-[#edf2ec]">
-        {visible.map((requirement) => {
+      {topFilters &&
+        !loading &&
+        requirements.map((requirement) => {
+          const list = rowsById[requirement.requirement_id] ?? [];
+          const shownRows = filterRows(requirement, list, filter);
+
+          return (
+            <section key={requirement.requirement_id} className="mt-6" aria-label={requirement.title}>
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#dfe8df] pb-2">
+                <h3 className="text-base font-bold text-[#203028]">{requirement.title}</h3>
+                <p className="text-xs text-[#7b877f]">
+                  {shownRows.length} of {list.length} {list.length === 1 ? "group" : "groups"}
+                </p>
+              </div>
+              {requirement.description && <p className="mt-2 max-w-3xl text-xs leading-5 text-[#59645d]">{requirement.description}</p>}
+
+              {list.length === 0 && <p className="py-6 text-xs text-[#9aa59e]">No approved documents are waiting for a grammar check.</p>}
+              {list.length > 0 && shownRows.length === 0 && <p className="py-6 text-xs text-[#9aa59e]">No group matches these filters.</p>}
+
+              <ul className="divide-y divide-[#edf2ec]">
+                {shownRows.map((row) => (
+                  <SubmissionRow key={row.project_id} role={role} requirement={requirement} row={row} onChanged={(message) => void refresh(message)} onError={setError} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+
+      <ul className={topFilters ? "hidden" : "mt-2 divide-y divide-[#edf2ec]"}>
+        {(topFilters ? [] : visible).map((requirement) => {
           const stats = requirement.stats;
           const open = openId === requirement.requirement_id;
           const flag = attention(role, requirement);
