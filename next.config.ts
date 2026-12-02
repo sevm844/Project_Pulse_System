@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       { source: "/coordinator/:path*", destination: "/secretary/:path*", permanent: false },
       // The Dean's Administration > Groups page was moved into Projects (change adviser, move an adviser's groups, confirm closure): an old saved address lands there.
       { source: "/dean/administration/groups", destination: "/dean/projects", permanent: false },
+      // The Grammarian's Manuscripts page was removed (she only receives the final manuscript, in the Review Queue): an old saved address lands there.
+      { source: "/grammarian/manuscripts", destination: "/grammarian/review-queue", permanent: false },
       // The Secretary's Collection Tracker was removed (the Final Output Records page shows the same): an old saved address lands there.
       { source: "/secretary/collection-tracker", destination: "/secretary/group-folders", permanent: false },
       // The Secretary reads removed students inside each team's record (Final Output Records and Archived Capstone Projects), not on a page of their own.

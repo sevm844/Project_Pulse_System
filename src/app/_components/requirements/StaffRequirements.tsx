@@ -51,9 +51,9 @@ const copy: Record<StaffRole, { blurb: string; empty: string }> = {
       "No final outputs yet. They appear when an adviser or the Dean marks a requirement as a final output.",
   },
   Grammarian: {
-    blurb: "Documents your advisers approved and flagged for a grammar check.",
+    blurb: "The final manuscript of each team, after its adviser approved it. Check it, then approve it or send it back with remarks.",
     empty:
-      "Nothing to check yet. Requirements flagged for a grammar check will appear here.",
+      "Nothing to check yet. A team's final manuscript appears here once its adviser approves it.",
   },
 };
 

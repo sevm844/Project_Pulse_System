@@ -438,18 +438,27 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
               <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa59e]">3 · After submission</h3>
               <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
                 <label className="flex items-start gap-3 text-sm text-[#203028]">
-                  <input type="checkbox" checked={grammar} onChange={(event) => setGrammar(event.target.checked)} className="mt-1 h-4 w-4" />
+                  <input
+                    type="checkbox"
+                    checked={grammar}
+                    onChange={(event) => {
+                      setGrammar(event.target.checked);
+                      // The final manuscript is a final output: the Dean's Secretary receives it after the Grammarian's check.
+                      if (event.target.checked) setFinalOutput(true);
+                    }}
+                    className="mt-1 h-4 w-4"
+                  />
                   <span className="font-semibold">
-                    Requires a grammar check
-                    <span className={hintClass}>After the review, the Grammarian also checks the submission.</span>
+                    This is the final manuscript
+                    <span className={hintClass}>Only the final manuscript goes to the Grammarian. After the review, the Grammarian checks it, then the Dean&apos;s Secretary receives it.</span>
                   </span>
                 </label>
 
                 <label className="flex items-start gap-3 text-sm text-[#203028]">
-                  <input type="checkbox" checked={finalOutput} onChange={(event) => setFinalOutput(event.target.checked)} className="mt-1 h-4 w-4" />
+                  <input type="checkbox" checked={finalOutput} disabled={grammar} onChange={(event) => setFinalOutput(event.target.checked)} className="mt-1 h-4 w-4 disabled:opacity-60" />
                   <span className="font-semibold">
                     Final output
-                    <span className={hintClass}>The Dean&apos;s Secretary receives it once it is approved.</span>
+                    <span className={hintClass}>The Dean&apos;s Secretary receives it once it is approved.{grammar ? " The final manuscript is always a final output." : ""}</span>
                   </span>
                 </label>
               </div>
