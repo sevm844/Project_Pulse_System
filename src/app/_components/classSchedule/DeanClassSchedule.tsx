@@ -2,46 +2,28 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  addDeanSuspension,
   clock12,
   dayLabel,
   fetchClassOverview,
   fetchClassSection,
-  minutesOf,
   remindLeaders,
-  removeSuspension,
-  saveClassSection,
   setClassDeadline,
   type ClassOverview,
   type SectionDetail,
   type SectionRow,
-  type Slot,
 } from "../../_lib/classSchedule";
 import { errorMessage } from "../../_lib/groups";
 import { formatDateTime } from "../../_lib/requirements";
 import { currentTerm, termLabel } from "../../_lib/terms";
 import PulseLoader from "../PulseLoader";
 import RowToggle from "../RowToggle";
-import SlotEditor from "./SlotEditor";
-import SuspensionsPanel from "./SuspensionsPanel";
 import WeekGrid from "./WeekGrid";
 
 type TermKey = { school_year: string; semester: string };
 const keyOf = (t: TermKey) => `${t.school_year}|${t.semester}`;
 
-function problem(slots: Slot[]): string | null {
-  for (const slot of slots) {
-    if (!slot.subject.trim()) return "Every class needs a subject.";
-    if (!slot.start || !slot.end) return "Every class needs a start and an end time.";
-    if (minutesOf(slot.end) <= minutesOf(slot.start)) return `${slot.subject.trim()}: a class must end after it starts.`;
-    if (minutesOf(slot.start) < 6 * 60 || minutesOf(slot.end) > 22 * 60) return `${slot.subject.trim()}: classes are between 6:00 AM and 10:00 PM.`;
-  }
-
-  return null;
-}
-
-// The Class Schedule tab of the Dean (and, read only, of an adviser): every section of a term, whether its timetable is in and confirmed, its weekly grid, the days with
-// no class, and the Dean's deadline and reminder. Rows are closed until clicked.
+// The Class Schedule tab of the Dean (and, read only, of an adviser): every section of a term, whether its timetable is in and confirmed, and the weekly grid the students entered.
+// The students (the group leaders) own the schedule and the days with no class: the Dean only reads them (and sets the deadline and sends the reminder). Rows are closed until clicked.
 export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }) {
   const canEdit = role === "Dean";
   const [term, setTerm] = useState<TermKey>(() => {
@@ -54,8 +36,6 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
   const [notice, setNotice] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [detail, setDetail] = useState<SectionDetail | null>(null);
-  const [draft, setDraft] = useState<Slot[]>([]);
-  const [saving, setSaving] = useState(false);
   const [dueOn, setDueOn] = useState("");
   const [reminding, setReminding] = useState(false);
 
@@ -97,40 +77,9 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
     try {
       const next = await fetchClassSection(row.course, row.section, term);
       setDetail(next);
-      setDraft(next.timetable?.slots ?? []);
     } catch (err) {
       setError(errorMessage(err, "This section could not be opened."));
     }
-  }
-
-  async function refreshOpen() {
-    const row = overview?.sections.find((s) => `${s.course}|${s.section}` === openKey);
-    await load(term);
-
-    if (row) {
-      const next = await fetchClassSection(row.course, row.section, term);
-      setDetail(next);
-      setDraft(next.timetable?.slots ?? []);
-    }
-  }
-
-  async function saveSection() {
-    if (!detail) return;
-    setSaving(true);
-    setError("");
-    setNotice("");
-
-    try {
-      const next = await saveClassSection(detail.course, detail.section, term, draft);
-      setDetail(next);
-      setDraft(next.timetable?.slots ?? []);
-      await load(term);
-      setNotice(`The class schedule of ${detail.label} was saved. The group leaders of that section were told.`);
-    } catch (err) {
-      setError(errorMessage(err, "The class schedule could not be saved."));
-    }
-
-    setSaving(false);
   }
 
   async function saveDeadline(value: string | null) {
@@ -279,7 +228,7 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
                     ) : (
                       <>
                         <div>
-                          <WeekGrid slots={canEdit ? draft : detail.timetable?.slots ?? []} />
+                          <WeekGrid slots={detail.timetable?.slots ?? []} />
                           {detail.timetable && (
                             <p className="mt-2 text-xs text-[#7b877f]">
                               Entered by {detail.timetable.submitted_by ?? "a leader"}
@@ -288,25 +237,6 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
                             </p>
                           )}
                         </div>
-
-                        {canEdit && (
-                          <div className="rounded-2xl border border-[#dfe8df] bg-white p-4">
-                            <h4 className="text-sm font-semibold text-[#203028]">{detail.timetable ? "Correct the class schedule" : "Enter the class schedule yourself"}</h4>
-                            <p className="mt-0.5 text-xs text-[#7b877f]">Use this when the leaders have not entered it or it is wrong. The leaders of the section are told, and they confirm it again.</p>
-                            <div className="mt-3">
-                              <SlotEditor value={draft} onChange={setDraft} disabled={saving} />
-                            </div>
-                            {problem(draft) && <p className="mt-3 text-xs text-[#b42318]">{problem(draft)}</p>}
-                            <button
-                              type="button"
-                              disabled={saving || draft.length === 0 || problem(draft) !== null || JSON.stringify(draft) === JSON.stringify(detail.timetable?.slots ?? [])}
-                              onClick={() => void saveSection()}
-                              className="mt-3 rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0f3324] disabled:opacity-50"
-                            >
-                              {saving ? "Saving..." : "Save the class schedule"}
-                            </button>
-                          </div>
-                        )}
 
                         {detail.groups.some((g) => g.extras.length > 0) && (
                           <div>
@@ -324,21 +254,6 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
                           </div>
                         )}
 
-                        <SuspensionsPanel
-                          items={detail.suspensions}
-                          canAdd={canEdit}
-                          canRemove={() => canEdit}
-                          heading={`Days with no class: ${detail.label}`}
-                          hint="Marks for this section and marks for everyone. Add one when classes of this section are suspended."
-                          onAdd={async (body) => {
-                            await addDeanSuspension({ scope: "section", course: detail.course, section: detail.section, ...body });
-                            await refreshOpen();
-                          }}
-                          onRemove={async (id) => {
-                            await removeSuspension(id);
-                            await refreshOpen();
-                          }}
-                        />
                       </>
                     )}
                   </div>
@@ -349,24 +264,6 @@ export default function DeanClassSchedule({ role }: { role: "Dean" | "Adviser" }
         </ul>
       )}
 
-      <div className="rounded-2xl border border-[#dfe8df] bg-white p-4">
-        <SuspensionsPanel
-          items={overview?.suspensions ?? []}
-          canAdd={canEdit}
-          canRemove={() => canEdit}
-          heading="Days with no class (all sections)"
-          hint={canEdit ? "A date marked here is free for every section, for example when the university suspends classes. To free one section only, open the section above." : "Every mark, for one section or for everyone."}
-          onAdd={async (body) => {
-            await addDeanSuspension({ scope: "all", ...body });
-            await load(term);
-            setNotice("The day was marked as no class for everyone. The group leaders were told.");
-          }}
-          onRemove={async (id) => {
-            await removeSuspension(id);
-            await load(term);
-          }}
-        />
-      </div>
     </div>
   );
 }
