@@ -42,6 +42,8 @@ export default function RoleMessagesPage({
   const [messages, setMessages] = useState<ApiMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // The chat that is selected could not be opened (it is not available in this profile any more): said plainly instead of "No messages yet".
+  const [threadError, setThreadError] = useState("");
   const [sendError, setSendError] = useState("");
   const [search, setSearch] = useState("");
   const [input, setInput] = useState("");
@@ -93,11 +95,18 @@ export default function RoleMessagesPage({
               current.every((m, i) => m.message_id === next[i].message_id && m.unsent === next[i].unsent);
             return same ? current : next;
           });
+          setThreadError("");
           // Reading marks the conversation as read, so the bell and the unread dots change too.
           announceNotificationsChanged();
         })
-        // A failed refresh keeps what is on screen; the next tick tries again.
-        .catch(() => undefined),
+        // A chat that is gone for this profile (404 or 403) says so; any other failed refresh keeps what is on screen and the next tick tries again.
+        .catch((err: unknown) => {
+          const status = (err as { status?: number })?.status;
+          if (status === 404 || status === 403) {
+            setMessages([]);
+            setThreadError("This conversation is not available in this profile. It may belong to another of your profiles, or you are no longer part of it.");
+          }
+        }),
     [],
   );
 
@@ -150,6 +159,7 @@ export default function RoleMessagesPage({
     setMessages([]);
     lastSeenId.current = 0;
     setSendError("");
+    setThreadError("");
     setOpenMenuId(null);
   }
 
@@ -321,7 +331,13 @@ export default function RoleMessagesPage({
               </p>
             )}
 
-            {selected && messages.length === 0 && (
+            {selected && threadError && (
+              <div role="alert" className="mx-auto max-w-sm rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-center text-sm text-amber-800">
+                {threadError}
+              </div>
+            )}
+
+            {selected && !threadError && messages.length === 0 && (
               <div className="mx-auto max-w-sm rounded-2xl bg-white px-5 py-4 text-center text-sm text-[#7b877f]">
                 No messages yet. Start the conversation below.
               </div>
