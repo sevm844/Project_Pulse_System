@@ -27,6 +27,7 @@ import {
 } from "../../_lib/requirements";
 import RowToggle from "../RowToggle";
 import ListSection from "./ListSection";
+import FilePicker from "./FilePicker";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 
 type Tab = "todo" | "review" | "done";
@@ -332,6 +333,7 @@ function RequirementRow({
   const outOfAttempts = !isTitle && !locked && attemptsUsed >= requirement.max_attempts;
 
   const [file, setFile] = useState<File | null>(null);
+  const [fileReady, setFileReady] = useState(false);
   const [link, setLink] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -500,11 +502,13 @@ function RequirementRow({
               </p>
 
               {requirement.submission_type === "File" ? (
-                <input
-                  type="file"
-                  accept={requirement.allowed_types.map((type) => `.${type}`).join(",")}
-                  onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-[#59645d] file:mr-3 file:rounded-lg file:border file:border-[#dfe8df] file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#203028] hover:file:bg-[#f3f7f1]"
+                <FilePicker
+                  file={file}
+                  onFile={setFile}
+                  onReady={setFileReady}
+                  allowedTypes={requirement.allowed_types}
+                  maxMb={requirement.max_file_mb}
+                  disabled={saving}
                 />
               ) : (
                 <input
@@ -536,7 +540,7 @@ function RequirementRow({
                   type="submit"
                   disabled={
                     saving ||
-                    (requirement.submission_type === "File" ? !file : !link.trim())
+                    (requirement.submission_type === "File" ? !file || !fileReady : !link.trim())
                   }
                   className="rounded-lg bg-[#123f2b] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:cursor-not-allowed disabled:opacity-40"
                 >
