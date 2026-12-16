@@ -26,6 +26,7 @@ import {
   type ApiSubmission,
 } from "../../_lib/requirements";
 import RowToggle from "../RowToggle";
+import ListSection from "./ListSection";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 
 type Tab = "todo" | "review" | "done";
@@ -147,6 +148,15 @@ export default function StudentAssignments({
             Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? "") ||
             b.requirement_id - a.requirement_id,
         );
+
+  // Like the school's LMS: Assignments are split into "Upcoming" and "Past due"; the other two lists are one block each.
+  const sections: { title: string; items: ApiRequirement[] }[] =
+    tab === "todo"
+      ? [
+          { title: "Upcoming", items: ordered.filter((item) => !isOverdue(item.due_date)) },
+          { title: "Past due", items: ordered.filter((item) => isOverdue(item.due_date)) },
+        ].filter((section) => section.items.length > 0)
+      : [{ title: tab === "review" ? "Waiting for review" : "Completed", items: ordered }];
 
   return (
     <>
@@ -274,18 +284,22 @@ export default function StudentAssignments({
         )}
 
         {ordered.length > 0 && (
-          <ul className="mt-6 space-y-3">
-            {ordered.map((requirement) => (
-              <RequirementRow
-                key={requirement.requirement_id}
-                requirement={requirement}
-                group={group}
-                open={openId === requirement.requirement_id}
-                onToggle={() => setOpenId((current) => (current === requirement.requirement_id ? null : requirement.requirement_id))}
-                onSaved={() => void load()}
-              />
+          <div className="mt-6 space-y-5">
+            {sections.map((section) => (
+              <ListSection key={section.title} title={section.title} count={section.items.length}>
+                {section.items.map((requirement) => (
+                  <RequirementRow
+                    key={requirement.requirement_id}
+                    requirement={requirement}
+                    group={group}
+                    open={openId === requirement.requirement_id}
+                    onToggle={() => setOpenId((current) => (current === requirement.requirement_id ? null : requirement.requirement_id))}
+                    onSaved={() => void load()}
+                  />
+                ))}
+              </ListSection>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </>
@@ -360,18 +374,24 @@ function RequirementRow({
   }
 
   return (
-    <li id={focusId.requirement(requirement.requirement_id)} className="overflow-hidden rounded-2xl border border-[#dfe8df] bg-white shadow-[0_16px_42px_rgba(31,42,36,0.07)]">
+    <li id={focusId.requirement(requirement.requirement_id)} className="bg-white">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         className="group flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-[#fbfdfb]"
       >
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#59645d]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5" />
+          <path d="M9 13h6M9 17h4" />
+        </svg>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#203028]">{requirement.title}</p>
           <p className={`mt-0.5 text-xs ${overdue ? "text-[#b42318]" : "text-[#7b877f]"}`}>
-            {requirement.due_date ? `Due ${formatDate(requirement.due_date)}` : "No due date"}
+            <span className="font-semibold">Due</span> {requirement.due_date ? formatDate(requirement.due_date) : "no due date"}
             {overdue ? " · overdue" : ""}
+            {isTitle ? "" : ` · ${attemptsUsed} of ${requirement.max_attempts} attempts used`}
             {requirement.submission_type === "Link" ? " · link" : ""}
           </p>
         </div>
@@ -472,9 +492,9 @@ function RequirementRow({
             <p className="text-xs text-[#7b877f]">This requirement is approved. No further changes are needed.</p>
           ) : (
             <form onSubmit={submit} className="space-y-3">
-              <p className="text-xs font-semibold text-[#203028]">
-                {submission ? "Send a new version" : "Submit"}
-                <span className="ml-2 font-normal text-[#7b877f]">
+              <p className="flex items-baseline justify-between gap-3 border-b border-[#edf2ec] pb-2 text-sm font-semibold text-[#203028]">
+                {submission ? "Submit a new version" : "Submit your work"}
+                <span className="text-xs font-normal text-[#7b877f]">
                   Attempt {attemptsUsed + 1} of {requirement.max_attempts}
                 </span>
               </p>
@@ -518,9 +538,9 @@ function RequirementRow({
                     saving ||
                     (requirement.submission_type === "File" ? !file : !link.trim())
                   }
-                  className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:opacity-40"
+                  className="rounded-lg bg-[#123f2b] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {saving ? "Sending..." : "Send"}
+                  {saving ? "Submitting..." : submission ? "Submit new version" : "Submit assignment"}
                 </button>
 
                 {requirement.submission_type === "File" && (
