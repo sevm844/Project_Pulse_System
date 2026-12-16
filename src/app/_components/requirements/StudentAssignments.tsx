@@ -9,6 +9,7 @@ import StudentVideo from "./StudentVideo";
 import StudentTitleProposals from "../groups/StudentTitleProposals";
 import VersionHistory from "./VersionHistory";
 import { apiFetch, downloadRequirementAttachment, openSubmissionInTab } from "../../_lib/api";
+import { celebrate } from "../../_lib/confetti";
 import { errorMessage, fetchMyGroup, type ApiGroup } from "../../_lib/groups";
 import {
   describeFileRules,
@@ -341,6 +342,7 @@ function RequirementRow({
       setFile(null);
       setLink("");
       setNotes("");
+      celebrate();
       onSaved();
     } catch (err) {
       setMessage(errorMessage(err, "Unable to submit."));

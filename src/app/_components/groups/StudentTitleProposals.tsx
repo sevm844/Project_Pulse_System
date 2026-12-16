@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import CollapsibleTitle from "./CollapsibleTitle";
 import { apiFetch } from "../../_lib/api";
+import { celebrate } from "../../_lib/confetti";
 import { errorMessage, type ApiGroup, type ApiTitleSubmission } from "../../_lib/groups";
 import { formatDateTime } from "../../_lib/requirements";
 import type { JSONContent } from "@tiptap/react";
@@ -60,6 +61,7 @@ export default function StudentTitleProposals({ group, onChanged }: { group: Api
       setContent(null);
       setEditorKey((key) => key + 1);
       setNotice("Sent to your adviser for review.");
+      celebrate();
       await load();
       onChanged();
     } catch (err) {
