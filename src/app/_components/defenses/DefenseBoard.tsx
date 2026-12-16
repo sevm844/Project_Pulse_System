@@ -231,6 +231,12 @@ function DefenseRow({
   const [result, setResult] = useState<string>(DEFENSE_RESULTS[0]);
   const [remarks, setRemarks] = useState("");
   const [busy, setBusy] = useState(false);
+  // The system's suggested result (Proposal Defense, every panelist done) is pre-selected until the person picks another one.
+  const suggested = defense.suggestion?.suggested_result;
+  const chosenByHand = useRef(false);
+  useEffect(() => {
+    if (suggested && !chosenByHand.current) setResult(suggested);
+  }, [suggested]);
   // The adviser records the Proposal Defense (the group is still hers); the Dean records every later defense.
   const isProposal = defense.defense_type === "Proposal Defense";
   const canRecord = defense.actionable !== false && (isProposal ? role === "Adviser" || (role === "Dean" && !defense.adviser) : role === "Dean");
@@ -374,10 +380,20 @@ function DefenseRow({
                   {!everyoneDone && (
                     <p className="text-xs text-[#7b877f]">Available once every panelist has evaluated.</p>
                   )}
+                  {defense.suggestion && (
+                    <p className="text-xs leading-5 text-[#59645d]">
+                      Average rubric total <span className="font-semibold text-[#203028]">{defense.suggestion.average_total} of {defense.suggestion.max}</span>. Suggested result:{" "}
+                      <span className="font-semibold text-[#123f2b]">{defense.suggestion.suggested_result}</span>{" "}
+                      (Passed from {defense.suggestion.pass_from}, Passed with Revisions from {defense.suggestion.revisions_from}). You can choose another result.
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <select
                       value={result}
-                      onChange={(event) => setResult(event.target.value)}
+                      onChange={(event) => {
+                        chosenByHand.current = true;
+                        setResult(event.target.value);
+                      }}
                       disabled={!everyoneDone}
                       className="rounded-lg border border-[#dfe8df] bg-white px-3 py-2 text-xs outline-none disabled:opacity-50"
                     >

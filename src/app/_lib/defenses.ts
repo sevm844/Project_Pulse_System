@@ -56,6 +56,14 @@ export type ApiDefense = {
   members?: string[];
   // Dean and Adviser only.
   average_score?: number | null;
+  // Proposal Defense only, once every panelist has evaluated: the result the system suggests from the average rubric total.
+  suggestion?: {
+    average_total: number;
+    max: number;
+    suggested_result: string;
+    pass_from: number;
+    revisions_from: number;
+  };
   evaluations?: ApiEvaluation[];
   // Panelist only.
   my_evaluation?: ApiEvaluation | null;
