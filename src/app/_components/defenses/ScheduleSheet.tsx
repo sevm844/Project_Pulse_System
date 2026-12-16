@@ -415,7 +415,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             </Link>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#203028]">Defense schedule</h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-[#59645d]">
-              Schedule every group at once. Let the sheet fill in the times, or pick each group&apos;s start and end yourself: you are only offered the time that is still free, and the length follows from them. You can also paste dates and times copied from Google Sheets or Excel.
+              Schedule many groups at once. Use automatic scheduling, or set each group&apos;s date and time in the table: only free times are offered. Dates and times copied from Google Sheets or Excel can be pasted in.
             </p>
           </div>
         </div>
@@ -441,15 +441,14 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             </button>
           ))}
         </div>
-      </DashboardCard>
 
       {tab === "new" && (
-        <DashboardCard className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-[#203028]">Suggest the dates and times for me</h2>
-              <p className="mt-1 text-sm text-[#7b877f]">
-                Pick the days you can use and your hours. The sheet finds a day and a time for every ticked group by itself: never over a class of its section, never in the lunch break, and one defense after the other in the room.
+              <h2 className="text-sm font-semibold text-[#203028]">Automatic scheduling</h2>
+              <p className="mt-0.5 text-xs text-[#7b877f]">
+                Choose the dates, hours and venue. Each ticked group is given an open slot that avoids its class hours, the lunch break and existing bookings.
               </p>
             </div>
             <button
@@ -458,7 +457,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
               onClick={() => setFillOpen((open) => !open)}
               className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2 text-xs font-semibold hover:bg-[#f3f7f1]"
             >
-              {fillOpen ? "Hide" : "Change the times"}
+              {fillOpen ? "Hide" : "Set dates and times"}
             </button>
           </div>
 
@@ -469,7 +468,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
               <input type="date" min={today} value={fill.startDate} onChange={(event) => setFill({ ...fill, startDate: event.target.value })} className={field} />
             </label>
             <label className="block text-xs font-semibold text-[#59645d]">
-              Last day (empty = 2 weeks)
+              Last day (optional)
               <input type="date" min={fill.startDate || today} value={fill.endDate} onChange={(event) => setFill({ ...fill, endDate: event.target.value })} className={field} />
             </label>
             <label className="block text-xs font-semibold text-[#59645d]">
@@ -503,7 +502,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           {noPanel && <p className="mt-4 text-xs leading-5 text-[#59645d]">The {type} has no panel and no score: only the Dean is there, and his signature on the group&apos;s Capstone Monitoring Form is the result.</p>}
           {!noPanel && (
           <div className="mt-4">
-            <p className="text-xs font-semibold text-[#59645d]">Panel (the same for every group; change a row afterwards if one is different)</p>
+            <p className="text-xs font-semibold text-[#59645d]">Panel for all groups (you can change a single row afterwards)</p>
             <div className="mt-2">
               <PanelPicker panelists={panelists} value={fill.panel} onToggle={togglePanelist} />
             </div>
@@ -514,8 +513,9 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             Suggest the schedule
           </button>
           </div>
-        </DashboardCard>
+        </div>
       )}
+      </DashboardCard>
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
