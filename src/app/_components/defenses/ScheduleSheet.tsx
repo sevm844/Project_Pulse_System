@@ -418,15 +418,6 @@ export default function ScheduleSheet({ role }: { role: Role }) {
               Schedule every group at once. Let the sheet fill in the times, or pick each group&apos;s start and end yourself: you are only offered the time that is still free, and the length follows from them. You can also paste dates and times copied from Google Sheets or Excel.
             </p>
           </div>
-
-          <label className="block text-xs font-semibold text-[#59645d]">
-            Defense
-            <select value={type} onChange={(event) => setType(event.target.value)} className={`${field} min-w-48`}>
-              {(role === "Adviser" ? DEFENSE_TYPES.slice(0, 1) : DEFENSE_TYPES).map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
         </div>
 
         <div className="mt-5 flex gap-5 border-b border-[#edf2ec] text-xs font-semibold">
@@ -547,11 +538,21 @@ export default function ScheduleSheet({ role }: { role: Role }) {
                 : "Change any cell, then press Save changes. Rows you changed are highlighted."}
             </p>
           </div>
-          {tab === "scheduled" && schedRows.length > 0 && (
-            <button type="button" onClick={() => void printSheet()} className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2 text-xs font-semibold hover:bg-[#f3f7f1]">
-              Print / Save as PDF
-            </button>
-          )}
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="block text-xs font-semibold text-[#59645d]">
+              Defense
+              <select value={type} onChange={(event) => setType(event.target.value)} className={`${field} min-w-48`}>
+                {(role === "Adviser" ? DEFENSE_TYPES.slice(0, 1) : DEFENSE_TYPES).map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            {tab === "scheduled" && schedRows.length > 0 && (
+              <button type="button" onClick={() => void printSheet()} className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2 text-xs font-semibold hover:bg-[#f3f7f1]">
+                Print / Save as PDF
+              </button>
+            )}
+          </div>
         </div>
 
         {loading && <PulseLoader page />}
