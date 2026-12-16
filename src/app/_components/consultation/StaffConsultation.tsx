@@ -3,6 +3,7 @@
 import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ConsultationFormRow from "./ConsultationFormRow";
+import ListSection from "../requirements/ListSection";
 import SignatureCard from "./SignatureCard";
 import {
   consultationStatusLabel,
@@ -111,19 +112,28 @@ export default function StaffConsultation({ role }: { role: StaffRole }) {
       {!forms && !error && <PulseLoader page />}
       {forms && shown.length === 0 && <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">{forms.length === 0 ? "No consultation forms yet." : "No form matches."}</p>}
 
-      <ul className="space-y-3">
-        {shown.map((form) => (
-          <ConsultationFormRow
-            key={form.form_id}
-            form={form}
-            title={form.group_name}
-            meta={`Form ${form.form_no} · ${form.school_year}, ${form.semester} · ${form.rows.length} line${form.rows.length === 1 ? "" : "s"}${form.faculty ? ` · ${form.faculty}` : ""}`}
-            startOpen={focusForm === form.form_id}
-          >
-            {(full) => <StaffActions role={role} form={full} hasSignature={hasSignature} reload={load} />}
-          </ConsultationFormRow>
-        ))}
-      </ul>
+      <div className="space-y-5">
+        {[
+          { title: "Open forms", items: shown.filter((form) => form.status !== "Noted") },
+          { title: "Noted", items: shown.filter((form) => form.status === "Noted") },
+        ]
+          .filter((section) => section.items.length > 0)
+          .map((section) => (
+            <ListSection key={section.title} title={section.title} count={section.items.length}>
+              {section.items.map((form) => (
+                <ConsultationFormRow
+                  key={form.form_id}
+                  form={form}
+                  title={form.group_name}
+                  meta={`Form ${form.form_no} · ${form.school_year}, ${form.semester} · ${form.rows.length} line${form.rows.length === 1 ? "" : "s"}${form.faculty ? ` · ${form.faculty}` : ""}`}
+                  startOpen={focusForm === form.form_id}
+                >
+                  {(full) => <StaffActions role={role} form={full} hasSignature={hasSignature} reload={load} />}
+                </ConsultationFormRow>
+              ))}
+            </ListSection>
+          ))}
+      </div>
     </div>
   );
 }

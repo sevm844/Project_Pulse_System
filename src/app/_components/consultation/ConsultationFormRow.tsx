@@ -71,18 +71,23 @@ export default function ConsultationFormRow({
   const shown = full;
 
   return (
-    <li id={focusId.form(form.form_id)} className="rounded-xl bg-[#f8faf7] p-4">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="group flex w-full items-center gap-4 text-left">
+    <li id={focusId.form(form.form_id)} className="bg-white">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="group flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-[#fbfdfb]">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#59645d]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5" />
+          <path d="M9 13h6M9 17h4" />
+        </svg>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[#203028]">{title}</p>
-          <p className="mt-0.5 text-[11px] text-[#9aa59e]">{meta}</p>
+          <p className="truncate text-sm font-semibold text-[#203028]">{title}</p>
+          <p className="mt-0.5 text-xs text-[#7b877f]">{meta}</p>
         </div>
         <span className={`w-28 shrink-0 text-xs font-semibold ${consultationStatusClass[form.status]}`}>{consultationStatusLabel(form)}</span>
         <RowToggle open={open} />
       </button>
 
       {open && (
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4 border-t border-[#edf2ec] bg-[#fbfdfb] px-4 py-4">
           {form.status === "Returned" && form.return_note && (
             <p className="rounded-lg border border-[#f1d6d3] bg-[#fdf3f2] px-4 py-3 text-sm leading-6 text-[#7a2a22]">
               <span className="font-semibold">Returned{form.returned_by ? ` by ${form.returned_by}` : ""}:</span> {form.return_note}

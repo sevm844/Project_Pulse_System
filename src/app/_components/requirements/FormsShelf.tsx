@@ -10,6 +10,7 @@ import { createGroupDocument } from "../../_lib/groupDocuments";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate } from "../../_lib/requirements";
 import DocxPreview from "../documents/DocxPreview";
+import ListSection from "./ListSection";
 
 type SharedForm = {
   form_id: number;
@@ -270,9 +271,21 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
       )}
 
       {forms !== null && forms.length > 0 && (
-        <ul className="mt-6 divide-y divide-[#edf2ec] rounded-xl border border-[#edf2ec]">
-          {forms.map((form) => (
-            <li key={form.form_id} id={focusId.sharedform(form.form_id)} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="mt-6 space-y-5">
+        {[
+          { title: "From the Dean", items: forms.filter((form) => form.from_role === "Dean") },
+          { title: role === "Student" ? "From your adviser" : role === "Adviser" ? "Your forms" : "From advisers", items: forms.filter((form) => form.from_role !== "Dean") },
+        ]
+          .filter((section) => section.items.length > 0)
+          .map((section) => (
+        <ListSection key={section.title} title={section.title} count={section.items.length}>
+          {section.items.map((form) => (
+            <li key={form.form_id} id={focusId.sharedform(form.form_id)} className="flex flex-col gap-3 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="hidden h-5 w-5 shrink-0 text-[#59645d] sm:block" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5" />
+                <path d="M9 13h6M9 17h4" />
+              </svg>
               <div className="min-w-0 sm:flex-1">
                 <p className="truncate text-sm font-semibold text-[#203028]">{form.title}</p>
                 {form.note && <p className="mt-0.5 text-xs text-[#4d5751]">{form.note}</p>}
@@ -309,7 +322,9 @@ export default function FormsShelf({ role, from }: { role: "Student" | "Adviser"
               </div>
             </li>
           ))}
-        </ul>
+        </ListSection>
+          ))}
+        </div>
       )}
       {viewing &&
         createPortal(

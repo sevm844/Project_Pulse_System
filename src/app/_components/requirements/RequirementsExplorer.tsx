@@ -9,6 +9,7 @@ import { useAcademics } from "../../_lib/academics";
 import {
   describeFileRules,
   formatDate,
+  isOverdue,
   newestAssignmentsFirst,
   type ApiRequirement,
   type ApiSubmissionRow,
@@ -17,6 +18,7 @@ import AdviserTitleReview from "../groups/AdviserTitleReview";
 import GroupFilterBar, { NO_GROUP_FILTER, type GroupFilter } from "./GroupFilterBar";
 import { classLabel } from "../../_lib/academics";
 import RequirementDialog from "./RequirementDialog";
+import ListSection from "./ListSection";
 import SubmissionRow, { filterRows, rowFacts } from "./SubmissionRow";
 
 // Adviser and Dean browse the same way, one clean screen at a time:
@@ -74,18 +76,6 @@ function Tile({
     </button>
   ) : (
     <div className="flex min-h-[150px] flex-col rounded-2xl border border-dashed border-[#dfe8df] bg-[#fbfdfb] p-5 opacity-70">{body}</div>
-  );
-}
-
-// A thin progress line for "x of y submitted".
-function Progress({ done, total }: { done: number; total: number }) {
-  return (
-    <div>
-      <div className="h-1.5 rounded-full bg-[#edf2ec]">
-        <div className="h-1.5 rounded-full bg-[#4f8f58]" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
-      </div>
-      <p className="mt-1.5 text-[11px] text-[#7b877f]">{done} of {total} submitted</p>
-    </div>
   );
 }
 
@@ -303,28 +293,56 @@ export default function RequirementsExplorer({ role }: { role: "Adviser" | "Dean
           {assignmentsOf(nav.course, nav.section).length === 0 && (
             <p className="py-10 text-center text-sm text-[#9aa59e]">No assignments for this section yet. Use New assignment to add one.</p>
           )}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {assignmentsOf(nav.course, nav.section).map((item) => {
-              const rows = (rowsById[item.requirement_id] ?? []).filter((row) => row.course === nav.course && row.section === nav.section);
-              const isTitle = item.kind === "Title Proposal";
+          <div className="mt-5 space-y-5">
+            {[
+              { title: "Upcoming", items: assignmentsOf(nav.course, nav.section).filter((item) => !isOverdue(item.due_date)) },
+              { title: "Past due", items: assignmentsOf(nav.course, nav.section).filter((item) => isOverdue(item.due_date)) },
+            ]
+              .filter((section) => section.items.length > 0)
+              .map((section) => (
+                <ListSection key={section.title} title={section.title} count={section.items.length}>
+                  {section.items.map((item) => {
+                    const rows = (rowsById[item.requirement_id] ?? []).filter((row) => row.course === nav.course && row.section === nav.section);
+                    const isTitle = item.kind === "Title Proposal";
+                    const toCheck = isTitle ? 0 : toReview(rows);
 
-              return (
-                <Tile
-                  key={item.requirement_id}
-                  title={item.title}
-                  note={item.due_date ? `Due ${formatDate(item.due_date)}` : "No due date"}
-                  review={isTitle ? undefined : reviewNote(toReview(rows))}
-                  showReview={!isTitle}
-                  onOpen={() => go({ ...nav, requirementId: item.requirement_id })}
-                >
-                  {isTitle ? (
-                    <p className="border-t border-[#edf2ec] pt-3 text-xs font-semibold text-[#203028]">Titles</p>
-                  ) : (
-                    <Progress done={rows.filter((row) => row.submission).length} total={rows.length} />
-                  )}
-                </Tile>
-              );
-            })}
+                    return (
+                      <li key={item.requirement_id} className="bg-white">
+                        <button
+                          type="button"
+                          onClick={() => go({ ...nav, requirementId: item.requirement_id })}
+                          className="group flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-[#fbfdfb]"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 shrink-0 text-[#59645d]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                            <path d="M14 3v5h5" />
+                            <path d="M9 13h6M9 17h4" />
+                          </svg>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-[#203028]">{item.title}</p>
+                            <p className={`mt-0.5 text-xs ${isOverdue(item.due_date) ? "text-[#b42318]" : "text-[#7b877f]"}`}>
+                              <span className="font-semibold">Due</span> {item.due_date ? formatDate(item.due_date) : "no due date"}
+                              {isTitle ? " · Titles" : ` · ${rows.filter((row) => row.submission).length} of ${rows.length} submitted`}
+                            </p>
+                          </div>
+                          <span className="w-28 shrink-0 text-xs text-[#59645d]">
+                            {isTitle ? "" : toCheck > 0 ? <span className="font-semibold text-amber-700">{toCheck} to review</span> : <span className="text-[#9aa59e]">Nothing to review</span>}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex w-24 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#cfe0d3] bg-white px-3 py-1.5 text-xs font-semibold text-[#123f2b] transition group-hover:border-[#123f2b] group-hover:bg-[#e8f1ea]"
+                          >
+                            Open
+                            <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M4.5 2.5 8 6l-3.5 3.5" />
+                            </svg>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ListSection>
+              ))}
           </div>
         </>
       )}

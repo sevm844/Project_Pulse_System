@@ -3,6 +3,7 @@
 import PulseLoader from "../PulseLoader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ConsultationFormRow from "./ConsultationFormRow";
+import ListSection from "../requirements/ListSection";
 import RemoveIconButton from "../RemoveIconButton";
 import {
   addConsultationRow,
@@ -108,19 +109,29 @@ export default function StudentConsultation() {
       {data.forms.length === 0 ? (
         <p className="rounded-xl bg-[#f8faf7] p-4 text-sm text-[#7b877f]">Your group has not been given a consultation form yet. The Dean&apos;s Secretary gives it to you; you will get a notice.</p>
       ) : (
-        <ul className="space-y-3">
-          {data.forms.map((form) => (
-            <ConsultationFormRow
-              key={form.form_id}
-              form={form}
-              title={`Consultation form no. ${form.form_no}`}
-              meta={`${formTerm(form).replace(/ · Form \d+$/, "")} · ${form.rows.length} of ${data.max_rows} lines`}
-              startOpen={focusForm === form.form_id}
-            >
-              {(full) => <FormActions data={data} form={full} reload={load} />}
-            </ConsultationFormRow>
-          ))}
-        </ul>
+        <div className="space-y-5">
+          {[
+            { title: "Needs your action", items: data.forms.filter((form) => form.status === "Given" || form.status === "Returned") },
+            { title: "Waiting for signature", items: data.forms.filter((form) => form.status === "With Adviser" || form.status === "With Dean") },
+            { title: "Noted", items: data.forms.filter((form) => form.status === "Noted") },
+          ]
+            .filter((section) => section.items.length > 0)
+            .map((section) => (
+              <ListSection key={section.title} title={section.title} count={section.items.length}>
+                {section.items.map((form) => (
+                  <ConsultationFormRow
+                    key={form.form_id}
+                    form={form}
+                    title={`Consultation form no. ${form.form_no}`}
+                    meta={`${formTerm(form).replace(/ · Form \d+$/, "")} · ${form.rows.length} of ${data.max_rows} lines`}
+                    startOpen={focusForm === form.form_id}
+                  >
+                    {(full) => <FormActions data={data} form={full} reload={load} />}
+                  </ConsultationFormRow>
+                ))}
+              </ListSection>
+            ))}
+        </div>
       )}
     </div>
   );
