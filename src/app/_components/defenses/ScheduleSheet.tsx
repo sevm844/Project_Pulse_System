@@ -102,7 +102,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
       touched.current = false;
 
       setNewRows(
-        sortedByName(eligible, (g) => g.group_name).map((g) => ({
+        sortedByName(eligible.filter((g) => g.eligible), (g) => g.group_name).map((g) => ({
           key: `p-${g.project_id}`,
           projectId: g.project_id,
           defenseId: null,
@@ -543,7 +543,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             <h2 className="text-lg font-semibold tracking-tight text-[#203028]">{tab === "new" ? `Groups for the ${type}` : `Scheduled ${type}s`}</h2>
             <p className="mt-0.5 text-xs text-[#7b877f]">
               {tab === "new"
-                ? "Untick a group to leave it out. Greyed groups cannot be scheduled yet; the reason is shown."
+                ? `Only the groups that are ready for the ${type} are listed. Untick a group to leave it out.`
                 : "Change any cell, then press Save changes. Rows you changed are highlighted."}
             </p>
           </div>
@@ -558,7 +558,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
 
         {!loading && rows.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-[#9aa59e]">
-            {tab === "new" ? "No groups to schedule yet." : `No ${type} is scheduled yet. Use the first tab to schedule your groups.`}
+            {tab === "new" ? `No group is ready for the ${type} yet.` : `No ${type} is scheduled yet. Use the first tab to schedule your groups.`}
           </p>
         )}
 
