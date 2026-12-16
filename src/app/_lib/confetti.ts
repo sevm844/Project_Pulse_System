@@ -18,7 +18,7 @@ type Piece = {
   round: boolean;
 };
 
-export function celebrate(): void {
+export function celebrate(colors: string[] = COLORS): void {
   try {
     if (typeof window === "undefined" || typeof document === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -50,7 +50,7 @@ export function celebrate(): void {
         size: 6 + Math.random() * 6,
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.4,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        color: colors[Math.floor(Math.random() * colors.length)],
         round: Math.random() < 0.3,
       };
     });

@@ -8,6 +8,7 @@ import StudentShell from "./_components/StudentShell";
 import DeadlineCalendar from "../_components/calendar/DeadlineCalendar";
 import PulseLoader from "../_components/PulseLoader";
 import TimelineStrip from "../_components/health/TimelineStrip";
+import StudentGoldenTicket from "../_components/goldenTicket/StudentGoldenTicket";
 import Card from "./_components/Card";
 import CardHeading from "../_components/CardHeading";
 import { HeroCard, greetingFor, heroEyebrowClass } from "../_components/DashboardCard";
@@ -208,6 +209,8 @@ export default function StudentDashboardPage() {
           </HeroCard>
 
           <TimelineStrip groupId={group.group_id} title="Your capstone timeline" moreHref="/student/project?tab=timeline" />
+
+          <StudentGoldenTicket />
 
           <DeadlineCalendar />
 

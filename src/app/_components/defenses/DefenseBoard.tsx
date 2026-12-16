@@ -13,7 +13,8 @@ import {
   type ApiDefense,
 } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
-import { formatDate } from "../../_lib/requirements";
+import { formatDate, formatDateTime } from "../../_lib/requirements";
+import { giveGoldenTicket } from "../../_lib/goldenTicket";
 import RowToggle from "../RowToggle";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import DefenseDocuments from "./DefenseDocuments";
@@ -263,6 +264,21 @@ function DefenseRow({
     setBusy(false);
   }
 
+  // The Dean gives the team its Golden Ticket once it passed the Omega Defense.
+  async function giveTicket() {
+    if (!window.confirm(`Give the Golden Ticket to ${defense.group_name}? The students will be told and will see it on their dashboard.`)) return;
+    setBusy(true);
+
+    try {
+      await giveGoldenTicket(defense.project_id);
+      await onChanged(`${defense.group_name}: Golden Ticket given.`);
+    } catch (err) {
+      onError(errorMessage(err, "Unable to give the Golden Ticket."));
+    }
+
+    setBusy(false);
+  }
+
   function cancel() {
     if (!window.confirm(`Cancel the ${defense.defense_type} of ${defense.group_name}?`)) return;
 
@@ -308,10 +324,36 @@ function DefenseRow({
           </p>
 
           {defense.uses_monitoring_form ? (
+            <>
             <p className="text-xs leading-5 text-[#59645d]">
               There is no panel and no score for the {defense.defense_type}. The Dean decides on the group&apos;s Capstone Monitoring Form: the adviser approves the row at least a day before, then the Dean&apos;s signature means Passed.{" "}
               {role === "Dean" && <Link href={`/dean/projects/${defense.project_id}`} className="font-semibold text-[#4f8f58] hover:underline">Open the Monitoring Form</Link>}
             </p>
+            {role === "Dean" && defense.golden_ticket && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e8d9a6] bg-[#fffaf0] px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#203028]">Golden Ticket</p>
+                  <p className="mt-0.5 text-xs leading-5 text-[#59645d]">
+                    {defense.golden_ticket.given_at
+                      ? `Given on ${formatDateTime(defense.golden_ticket.given_at)}. The students see it on their dashboard.`
+                      : defense.golden_ticket.can_give
+                        ? "This team passed its Omega Defense. Give it the Golden Ticket so it can prepare for the Final Defense."
+                        : "The Golden Ticket can be given after the team passes its Omega Defense (sign the Omega row of its Monitoring Form first)."}
+                  </p>
+                </div>
+                {!defense.golden_ticket.given_at && (
+                  <button
+                    type="button"
+                    disabled={busy || !defense.golden_ticket.can_give}
+                    onClick={() => void giveTicket()}
+                    className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324] disabled:opacity-40"
+                  >
+                    Give the Golden Ticket
+                  </button>
+                )}
+              </div>
+            )}
+            </>
           ) : (
           <div>
             <p className="text-xs font-semibold text-[#203028]">Panel</p>

@@ -52,6 +52,8 @@ export type ApiDefense = {
   panel: ApiPanelMember[];
   // Alpha, Beta and Omega: no panel and no score; the Dean's signature on the Capstone Monitoring Form is the result.
   uses_monitoring_form?: boolean;
+  // Omega Defense, for the Dean only: the Golden Ticket of the team (given date, or whether it can be given now).
+  golden_ticket?: { given_at: string | null; can_give: boolean };
   // The group's members (Surname, First), leader first. Not sent to students.
   members?: string[];
   // Dean and Adviser only.
