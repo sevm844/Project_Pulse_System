@@ -39,6 +39,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
   const [type, setType] = useState<string>(DEFENSE_TYPES[0]);
   const [tab, setTab] = useState<Tab>("new");
   const [fillOpen, setFillOpen] = useState(true);
+  const [typePicked, setTypePicked] = useState(false);
   const latest = useRef(0); // the newest load request
   const touched = useRef(false); // the user has edited the rows on screen
   const [panelists, setPanelists] = useState<ApiPanelist[]>([]);
@@ -442,9 +443,20 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             </button>
           ))}
           </div>
-          <label className="mb-2 flex items-center gap-2 text-[#59645d]">
-            Defense
-            <select value={type} onChange={(event) => setType(event.target.value)} className={`${field} min-w-48 !mt-0`}>
+          <label className="mb-2 flex items-center gap-3 rounded-xl border border-[#3a7f35] bg-[#eef9ee] px-4 py-2.5 shadow-sm ring-4 ring-[#d7f7d8]">
+            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+              {!typePicked && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ac214] opacity-75" />}
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3a7f35]" />
+            </span>
+            <span className="text-[#123f2b]">Which defense are you scheduling?</span>
+            <select
+              value={type}
+              onChange={(event) => {
+                setTypePicked(true);
+                setType(event.target.value);
+              }}
+              className={`${field} min-w-48 !mt-0 border-[#3a7f35] font-semibold text-[#123f2b]`}
+            >
               {(role === "Adviser" ? DEFENSE_TYPES.slice(0, 1) : DEFENSE_TYPES).map((item) => (
                 <option key={item}>{item}</option>
               ))}
