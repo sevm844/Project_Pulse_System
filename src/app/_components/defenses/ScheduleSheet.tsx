@@ -420,7 +420,8 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           </div>
         </div>
 
-        <div className="mt-5 flex gap-5 border-b border-[#edf2ec] text-xs font-semibold">
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 border-b border-[#edf2ec] text-xs font-semibold">
+          <div className="flex gap-5">
           {(
             [
               ["new", `Schedule groups (${newRows.filter((r) => !r.locked).length})`],
@@ -440,6 +441,15 @@ export default function ScheduleSheet({ role }: { role: Role }) {
               {label}
             </button>
           ))}
+          </div>
+          <label className="mb-2 flex items-center gap-2 text-[#59645d]">
+            Defense
+            <select value={type} onChange={(event) => setType(event.target.value)} className={`${field} min-w-48 !mt-0`}>
+              {(role === "Adviser" ? DEFENSE_TYPES.slice(0, 1) : DEFENSE_TYPES).map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </label>
         </div>
 
       {tab === "new" && (
@@ -539,14 +549,6 @@ export default function ScheduleSheet({ role }: { role: Role }) {
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="block text-xs font-semibold text-[#59645d]">
-              Defense
-              <select value={type} onChange={(event) => setType(event.target.value)} className={`${field} min-w-48`}>
-                {(role === "Adviser" ? DEFENSE_TYPES.slice(0, 1) : DEFENSE_TYPES).map((item) => (
-                  <option key={item}>{item}</option>
-                ))}
-              </select>
-            </label>
             {tab === "scheduled" && schedRows.length > 0 && (
               <button type="button" onClick={() => void printSheet()} className="rounded-lg border border-[#dfe8df] bg-white px-4 py-2 text-xs font-semibold hover:bg-[#f3f7f1]">
                 Print / Save as PDF
