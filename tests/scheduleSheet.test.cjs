@@ -8,7 +8,7 @@ const compiled = { exports: {} };
 new Function("module", "exports", ts.transpileModule(fs.readFileSync("src/app/_lib/scheduleSheet.ts", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText)(compiled, compiled.exports);
-const { autoFillSlots, findIssues, parseDateCell, parseTimeCell, endTime } = compiled.exports;
+const { autoFillSlots, findIssues, parseDateCell, parseTimeCell, endTime, suggestSchedule } = compiled.exports;
 
 const base = { startDate: "2026-11-23", startTime: "08:00", minutes: 45, dayEnd: "17:00", lunchStart: "12:00", lunchEnd: "13:00", days: [1, 2, 3, 4, 5, 6] };
 
@@ -299,3 +299,50 @@ function toMin(time) {
 
   return h * 60 + m;
 }
+
+// ---- Suggest the schedule: the system finds the day and the time itself
+const sg = { startDate: "2026-11-23", endDate: "2026-11-27", startTime: "08:00", dayEnd: "17:00", lunchStart: "12:00", lunchEnd: "13:00", venue: "Room 1", panel: [] };
+const cls = (weekly) => ({ 1: { label: "IT4-1", has_timetable: true, weekly, suspensions: [] } });
+
+test("suggest: groups follow each other in one room, never in the lunch break", () => {
+  const targets = [1, 2, 3].map((n) => ({ key: `g${n}`, projectId: null, groupName: `G${n}` }));
+  const r = suggestSchedule(targets, sg, [], {});
+  assert.equal(r.unplaced.length, 0);
+  const times = targets.map((t) => r.assigned.get(t.key).time);
+  assert.deepEqual(times, ["08:00", "08:45", "09:30"]);
+});
+
+test("suggest: a group with class on Monday morning is moved to a free time", () => {
+  const targets = [{ key: "a", projectId: 1, groupName: "A" }];
+  const r = suggestSchedule(targets, sg, [], cls([{ weekday: 1, start: "08:00", end: "12:00", subject: "Math" }]));
+  assert.deepEqual(r.assigned.get("a"), { date: "2026-11-23", time: "13:00" });
+});
+
+test("suggest: a defense already booked in the room or with the panelist is avoided", () => {
+  const busy = [{ defense_id: 9, date: "2026-11-23", time: "08:00", minutes: 60, venue: "Room 1", panelist_ids: [] }];
+  const r = suggestSchedule([{ key: "a", projectId: null, groupName: "A" }], sg, busy, {});
+  assert.equal(r.assigned.get("a").time, "09:00");
+  const busyPanel = [{ defense_id: 9, date: "2026-11-23", time: "08:00", minutes: 60, venue: "Room 2", panelist_ids: [5] }];
+  const r2 = suggestSchedule([{ key: "a", projectId: null, groupName: "A" }], { ...sg, panel: [5] }, busyPanel, {});
+  assert.equal(r2.assigned.get("a").time, "09:00");
+});
+
+test("suggest: a group that fits nowhere is reported, not forced", () => {
+  const allWeek = [1, 2, 3, 4, 5, 6].map((d) => ({ weekday: d, start: "07:00", end: "18:00", subject: "Class" }));
+  const r = suggestSchedule([{ key: "a", projectId: 1, groupName: "A" }], sg, [], cls(allWeek));
+  assert.deepEqual(r.unplaced, ["A"]);
+  assert.equal(r.assigned.size, 0);
+});
+
+test("suggest: a section with no class schedule is placed but listed as unchecked", () => {
+  const r = suggestSchedule([{ key: "a", projectId: 7, groupName: "A" }], sg, [], {});
+  assert.deepEqual(r.unchecked, ["A"]);
+});
+
+test("suggest: Alpha, Beta and Omega are the Dean alone, so an existing one in ANOTHER room still blocks the time", () => {
+  const busy = [{ defense_id: 9, date: "2026-11-23", time: "08:00", minutes: 60, venue: "Room 2", panelist_ids: [], defense_type: "Alpha Defense" }];
+  const r = suggestSchedule([{ key: "a", projectId: null, groupName: "A" }], { ...sg, type: "Beta Defense" }, busy, {});
+  assert.equal(r.assigned.get("a").time, "09:00");
+  const r2 = suggestSchedule([{ key: "a", projectId: null, groupName: "A" }], { ...sg, type: "Proposal Defense" }, busy, {});
+  assert.equal(r2.assigned.get("a").time, "08:00");
+});

@@ -94,7 +94,10 @@ export type SheetRow = {
   projectId?: number | null; // the group, so its class schedule can be looked at
 };
 
-export type BusySlot = { defense_id: number; date: string; time: string; minutes: number; venue: string | null; panelist_ids: number[] };
+export type BusySlot = { defense_id: number; date: string; time: string; minutes: number; venue: string | null; panelist_ids: number[]; defense_type?: string };
+
+// The Alpha, Beta and Omega Defense are held by the Dean alone: two of them never overlap, in any room.
+export const deanAlone = (type?: string | null) => type === "Alpha Defense" || type === "Beta Defense" || type === "Omega Defense";
 
 const overlaps = (aDate: string, aTime: string, aMin: number, bDate: string, bTime: string, bMin: number) => {
   if (aDate !== bDate) return false;
@@ -139,7 +142,7 @@ export function classTakenOn(projectId: number | null | undefined, date: string,
 
 // What is wrong with each row, by key: a date in the past, a room used twice, a panelist on two panels at the same time (with the
 // other rows of the sheet and with defenses that are already scheduled). A row that is fine has no entry.
-export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, panelistNames: Map<number, string>, classes?: ClassBusy): Map<string, string[]> {
+export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, panelistNames: Map<number, string>, classes?: ClassBusy, type?: string): Map<string, string[]> {
   const issues = new Map<string, string[]>();
   const add = (key: string, message: string) => issues.set(key, [...(issues.get(key) ?? []), message]);
   const own = new Set(rows.map((r) => r.defenseId).filter((id): id is number => id !== null));
@@ -158,12 +161,14 @@ export function findIssues(rows: SheetRow[], busy: BusySlot[], today: string, pa
     for (const o of rows) {
       if (o.key === r.key || !o.date || !o.time || !overlaps(r.date, r.time, r.minutes, o.date, o.time, o.minutes)) continue;
       if (sameRoom(r.venue, o.venue)) add(r.key, `${r.venue.trim()} is also used by ${o.groupName} at ${clock12(o.time)}.`);
+      if (deanAlone(type)) add(r.key, `The Dean is also at the defense of ${o.groupName} at ${clock12(o.time)}: he holds these alone, one at a time.`);
       for (const id of r.panel.filter((p) => o.panel.includes(p))) add(r.key, `${panelistNames.get(id) ?? "A panelist"} is also on the panel of ${o.groupName} at ${clock12(o.time)}.`);
     }
 
     for (const b of busy) {
       if (own.has(b.defense_id) || !overlaps(r.date, r.time, r.minutes, b.date, b.time, b.minutes)) continue;
       if (sameRoom(r.venue, b.venue)) add(r.key, `${r.venue.trim()} is already taken at ${clock12(b.time)}.`);
+      if (deanAlone(type) && deanAlone(b.defense_type)) add(r.key, `The Dean is already at another defense at ${clock12(b.time)}: he holds these alone, one at a time.`);
       for (const id of r.panel.filter((p) => b.panelist_ids.includes(p))) add(r.key, `${panelistNames.get(id) ?? "A panelist"} is already booked at ${clock12(b.time)}.`);
     }
   }
@@ -327,6 +332,76 @@ export function planForGroups(
   }
 
   return { assigned, minutes: base.minutes, used: [...assigned.values()] };
+}
+
+// ---- "Suggest the schedule": the system finds the day AND the time of every group
+
+const SUGGEST_STEP = 15;
+const SUGGEST_MAX_DAYS = 60;
+
+// Gives every group the first free slot inside a range of days: not in the lunch break, never over a class of the group's section (or a "no class" day it was
+// freed on), never at the same time as another group of this run (one room, defenses follow each other), and never over a defense that already exists in the same
+// room or with a panelist of the chosen panel. A group that fits nowhere in the range is left out (`unplaced`) so the sheet can say so; a group whose section has no
+// class schedule yet is placed but listed in `unchecked`. Tries 45 minutes first, then 30 when that places more groups. Returns null when the hours are too short.
+export function suggestSchedule(
+  targets: { key: string; projectId?: number | null; groupName?: string }[],
+  o: { startDate: string; endDate: string; startTime: string; dayEnd: string; lunchStart: string; lunchEnd: string; venue: string; panel: number[]; type?: string },
+  busy: BusySlot[],
+  classes?: ClassBusy,
+): { assigned: Map<string, Slot>; minutes: number; unplaced: string[]; unchecked: string[] } | null {
+  const start = toMinutes(o.startTime);
+  const end = toMinutes(o.dayEnd);
+  if (!o.startDate || end - start < SHORT_MINUTES) return null;
+
+  const lunch = o.lunchStart && o.lunchEnd ? [toMinutes(o.lunchStart), toMinutes(o.lunchEnd)] : null;
+  const first = parseDay(o.startDate);
+  const last = o.endDate ? Math.min(parseDay(o.endDate), first + (SUGGEST_MAX_DAYS - 1) * DAY) : first + 13 * DAY;
+  const dates: string[] = [];
+  for (let ms = first; ms <= last; ms += DAY) {
+    if (WORKING_DAYS.includes(new Date(ms).getUTCDay())) dates.push(formatDay(ms));
+  }
+
+  const attempt = (minutes: number) => {
+    const placed: { date: string; from: number; to: number }[] = [];
+    const assigned = new Map<string, Slot>();
+    const unplaced: string[] = [];
+
+    for (const t of targets) {
+      let found: Slot | null = null;
+
+      search: for (const date of dates) {
+        const classTaken = classTakenOn(t.projectId, date, classes);
+
+        for (let from = start; from + minutes <= end; from += SUGGEST_STEP) {
+          const to = from + minutes;
+          if (lunch && from < lunch[1] && to > lunch[0]) continue;
+          if (classTaken.some(([a, b]) => from < b && a < to)) continue;
+          if (placed.some((p) => p.date === date && from < p.to && p.from < to)) continue;
+          // With no room typed yet the room is treated as the one room everybody shares.
+          if (busy.some((b) => b.date === date && overlaps(date, fromMinutes(from), minutes, b.date, b.time, b.minutes) && (o.venue.trim() === "" || sameRoom(o.venue, b.venue) || o.panel.some((p) => b.panelist_ids.includes(p)) || (deanAlone(o.type) && deanAlone(b.defense_type))))) continue;
+
+          found = { date, time: fromMinutes(from) };
+          placed.push({ date, from, to });
+          break search;
+        }
+      }
+
+      if (found) assigned.set(t.key, found);
+      else unplaced.push(t.groupName ?? t.key);
+    }
+
+    return { assigned, minutes, unplaced };
+  };
+
+  const standard = attempt(STANDARD_MINUTES);
+  const best = standard.unplaced.length === 0 ? standard : (() => {
+    const short = attempt(SHORT_MINUTES);
+
+    return short.unplaced.length < standard.unplaced.length ? short : standard;
+  })();
+  const unchecked = targets.filter((t) => best.assigned.has(t.key) && !(t.projectId != null && classes?.[String(t.projectId)]?.has_timetable)).map((t) => t.groupName ?? t.key);
+
+  return { ...best, unchecked };
 }
 
 // Everything the adviser gives: the first day, the working hours and the lunch break. The system chooses the rest: each group gets

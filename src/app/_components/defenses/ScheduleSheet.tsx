@@ -14,7 +14,7 @@ import {
   type RowErrors,
 } from "../../_lib/defenses";
 import { errorMessage } from "../../_lib/groups";
-import { endTime, findIssues, parseDateCell, parseTimeCell, planForGroups, type BusySlot } from "../../_lib/scheduleSheet";
+import { endTime, findIssues, parseDateCell, parseTimeCell, suggestSchedule, type BusySlot } from "../../_lib/scheduleSheet";
 import { fetchClassBusy, type ClassBusy } from "../../_lib/classSchedule";
 import DashboardCard from "../DashboardCard";
 import SheetGrid, { type Column, type SheetRowModel } from "./SheetGrid";
@@ -56,6 +56,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
 
   const [fill, setFill] = useState({
     startDate: "",
+    endDate: "",
     startTime: "08:00",
     dayEnd: "17:00",
     lunchStart: "12:00",
@@ -166,7 +167,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
   const active = tab === "new" ? newRows.filter((r) => r.include && !r.locked) : schedRows;
   const dirty = useMemo(() => new Set(schedRows.filter((r) => original[r.key] !== signature(r)).map((r) => r.key)), [schedRows, original]);
 
-  const issues = useMemo(() => findIssues(active, busy, today, names, classBusy), [active, busy, today, names, classBusy]);
+  const issues = useMemo(() => findIssues(active, busy, today, names, classBusy, type), [active, busy, today, names, classBusy, type]);
   const incomplete = active.filter((r) => !r.date || !r.time || !r.venue.trim() || (!noPanel && r.panel.length === 0) || r.minutes < 10 || r.minutes > 480);
   const clashes = active.filter((r) => issues.has(r.key));
   const refused = active.filter((r) => (serverIssues[r.key] ?? []).length > 0);
@@ -259,16 +260,25 @@ export default function ScheduleSheet({ role }: { role: Role }) {
       setError("Choose the first day.");
       return;
     }
+    if (fill.endDate && fill.endDate < fill.startDate) {
+      setError("The last day cannot be before the first day.");
+      return;
+    }
 
-    // Each group takes the earliest slot that is not over one of its classes.
-    const plan = planForGroups(targets, fill, classBusy);
+    // Each group takes the first day and time that is free: no class of its section, no lunch, no other defense in the room or with the panel.
+    const plan = suggestSchedule(targets.map((r) => ({ key: r.key, projectId: r.projectId, groupName: r.groupName })), { ...fill, type }, busy, classBusy);
     if (!plan) {
       setError("These hours are too short for a defense. Check the start time, the end time and the lunch break.");
       return;
     }
 
     // Worked out before the state is set: a state update must give the same answer every time it is run.
-    const { assigned, minutes, used: slots } = plan;
+    const { assigned, minutes, unplaced, unchecked } = plan;
+    const slots = [...assigned.values()];
+    if (assigned.size === 0) {
+      setError("No group fits in these days. Give more days, longer hours, or fewer classes in the way.");
+      return;
+    }
     setNewRows((current) =>
       current.map((r) => {
         const slot = assigned.get(r.key);
@@ -288,7 +298,9 @@ export default function ScheduleSheet({ role }: { role: Role }) {
     setFillOpen(false); // the sheet is what matters now; "Change the times" opens this again
     const dates = [...new Set(slots.map((s) => s.date))];
     setNotice(
-      `${targets.length} group${targets.length === 1 ? "" : "s"} filled in: ${minutes} minutes each, ${dates.length === 1 ? "all on the same day" : `over ${dates.length} days`}. ` +
+      `${assigned.size} group${assigned.size === 1 ? "" : "s"} placed: ${minutes} minutes each, ${dates.length === 1 ? "all on the same day" : `over ${dates.length} days`}, never over a class. ` +
+        (unplaced.length > 0 ? `Not placed (no free time in these days): ${unplaced.join(", ")}. Give more days and press the button again, or pick their times yourself. ` : "") +
+        (unchecked.length > 0 ? `Their class schedule is not entered yet, so it could not be checked: ${unchecked.join(", ")}. ` : "") +
         "Change any start or end you like, then schedule them.",
     );
   }
@@ -444,9 +456,9 @@ export default function ScheduleSheet({ role }: { role: Role }) {
         <DashboardCard className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-[#203028]">Fill in the times for me</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-[#203028]">Suggest the dates and times for me</h2>
               <p className="mt-1 text-sm text-[#7b877f]">
-                Pick the first day and your hours. The sheet gives every ticked group its time and chooses the length of each defense and the next days by itself.
+                Pick the days you can use and your hours. The sheet finds a day and a time for every ticked group by itself: never over a class of its section, never in the lunch break, and one defense after the other in the room.
               </p>
             </div>
             <button
@@ -460,10 +472,14 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           </div>
 
           <div className={fillOpen ? "" : "hidden"}>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <label className="block text-xs font-semibold text-[#59645d]">
               First day
               <input type="date" min={today} value={fill.startDate} onChange={(event) => setFill({ ...fill, startDate: event.target.value })} className={field} />
+            </label>
+            <label className="block text-xs font-semibold text-[#59645d]">
+              Last day (empty = 2 weeks)
+              <input type="date" min={fill.startDate || today} value={fill.endDate} onChange={(event) => setFill({ ...fill, endDate: event.target.value })} className={field} />
             </label>
             <label className="block text-xs font-semibold text-[#59645d]">
               Start time
@@ -504,7 +520,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
           )}
 
           <button type="button" onClick={autoFill} className="mt-5 rounded-lg bg-[#123f2b] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0f3324]">
-            Fill the schedule
+            Suggest the schedule
           </button>
           </div>
         </DashboardCard>
