@@ -432,3 +432,8 @@ export async function postForBlob(path: string): Promise<Blob> {
 export async function downloadStudentListTemplate() {
   saveBlob(await fetchPrivateFile("/students/import/template"), "student-list-template.csv");
 }
+
+// The Dean's Golden Ticket picture, read with the sign-in token (an <img> cannot send it): returns an address for an <img>.
+export async function goldenTicketPictureUrl(): Promise<string> {
+  return URL.createObjectURL(await fetchPrivateFile("/golden-ticket/design"));
+}

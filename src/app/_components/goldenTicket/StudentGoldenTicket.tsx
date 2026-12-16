@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import GoldenTicketArt from "./GoldenTicketArt";
+import TicketFace from "./TicketFace";
 import { celebrate } from "../../_lib/confetti";
 import { fetchMyGoldenTicket, type MyGoldenTicket } from "../../_lib/goldenTicket";
 import { formatDateTime } from "../../_lib/requirements";
@@ -64,7 +64,7 @@ export default function StudentGoldenTicket() {
 
       <div className="mx-auto max-w-3xl">
         <div className="gt-drop" style={ticket ? { animation: "gt-drop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both" } : undefined}>
-          <GoldenTicketArt locked={!ticket} />
+          <TicketFace custom={data.design?.custom ?? false} version={data.design?.version ?? null} locked={!ticket} />
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import {
 import { errorMessage } from "../../_lib/groups";
 import { formatDate, formatDateTime } from "../../_lib/requirements";
 import { giveGoldenTicket } from "../../_lib/goldenTicket";
+import GoldenTicketDesignDialog from "../goldenTicket/GoldenTicketDesignDialog";
 import RowToggle from "../RowToggle";
 import { focusId, readFocus, scrollToFocus } from "../../_lib/focus";
 import DefenseDocuments from "./DefenseDocuments";
@@ -34,6 +35,7 @@ export default function DefenseBoard({ role }: { role: Role }) {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [openId, setOpenId] = useState<number | null>(null);
   const [dialog, setDialog] = useState<{ defense?: ApiDefense } | null>(null);
+  const [designOpen, setDesignOpen] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   // An adviser schedules only the Proposal Defense of groups she is the working AppDev adviser of; a Capstone or Technical adviser only reads (no button).
@@ -108,12 +110,23 @@ export default function DefenseBoard({ role }: { role: Role }) {
         <p className="max-w-xl text-sm leading-6 text-[#7b877f]">
           {role === "Adviser" && !canSchedule ? "You can read the defenses of your groups and their results. Only the AppDev adviser schedules the Proposal Defense, and the Dean schedules the later defenses." : blurb[role]}
         </p>
-        {canSchedule && <Link
-          href={role === "Adviser" ? "/adviser/defense/schedule" : "/dean/defense/schedule"}
-          className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324]"
-        >
-          Schedule defense
-        </Link>}
+        <div className="flex flex-wrap items-center gap-2">
+          {role === "Dean" && (
+            <button
+              type="button"
+              onClick={() => setDesignOpen(true)}
+              className="rounded-lg border border-[#e8d9a6] bg-[#fffaf0] px-4 py-2 text-xs font-semibold text-[#203028] hover:bg-[#fff3d6]"
+            >
+              Golden Ticket design
+            </button>
+          )}
+          {canSchedule && <Link
+            href={role === "Adviser" ? "/adviser/defense/schedule" : "/dean/defense/schedule"}
+            className="rounded-lg bg-[#123f2b] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0f3324]"
+          >
+            Schedule defense
+          </Link>}
+        </div>
       </div>
 
       <div className="mt-6 flex gap-5 border-b border-[#edf2ec] text-xs font-semibold">
@@ -208,6 +221,7 @@ export default function DefenseBoard({ role }: { role: Role }) {
           }}
         />
       )}
+      {designOpen && <GoldenTicketDesignDialog onClose={() => setDesignOpen(false)} />}
     </div>
   );
 }
