@@ -198,8 +198,7 @@ export default function StudentDashboardPage() {
 
           <DeadlineCalendar />
 
-          <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.8fr]">
-            <div className="space-y-5">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
               <Card className={emptyCardClass}>
                 <CardHeading title="Next Step" tone="lime" />
                 <p className="text-sm font-semibold text-[#203028]">
@@ -237,32 +236,6 @@ export default function StudentDashboardPage() {
                   ))}
                 </div>
               </Card>
-            </div>
-
-            <div className="space-y-5">
-              <Card className={emptyCardClass}>
-                <CardHeading title="Go To" tone="mint" />
-                <ul className="divide-y divide-[#edf2ec]">
-                  {[
-                    ["Requirements", "Assignments and what to hand in", "/student/requirements"],
-                    ["Manuscript", "Write and submit your paper", "/student/manuscript"],
-                    ["Documents", "Everything your group has sent", "/student/documents"],
-                    ["Defense", "Schedules and results", "/student/defense"],
-                    ["Messages", "Your adviser and your group", "/student/chat"],
-                  ].map(([label, hint, href]) => (
-                    <li key={href}>
-                      <Link href={href} className="flex items-center justify-between gap-3 px-1 py-3 transition hover:bg-[#f7fbf6]">
-                        <span className="min-w-0">
-                          <span className="block text-[13px] font-semibold text-[#203028]">{label}</span>
-                          <span className="block truncate text-xs text-[#7b877f]">{hint}</span>
-                        </span>
-                        <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-[#9aa59e]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5L10.5 8 6 12.5" /></svg>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </div>
           </div>
 
           {progress && (
