@@ -179,18 +179,21 @@ export default function StudentDashboardPage() {
                 </p>
               </div>
 
-              <dl className="flex gap-8 text-white">
-                <div>
-                  <dt className="text-[11px] font-medium text-white/65">Current phase</dt>
-                  <dd className="mt-0.5 text-sm font-semibold">{progress?.current_phase ?? stage}</dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] font-medium text-white/65">Upcoming defense</dt>
-                  <dd className="mt-0.5 text-sm font-semibold">
-                    {scheduledDefense ? `${scheduledDefense.label} · ${scheduledDefense.detail.replace("Scheduled ", "")}` : "Not scheduled yet"}
-                  </dd>
-                </div>
-              </dl>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                <dl className="flex gap-8 text-white">
+                  <div>
+                    <dt className="text-[11px] font-medium text-white/65">Current phase</dt>
+                    <dd className="mt-0.5 text-sm font-semibold">{progress?.current_phase ?? stage}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-medium text-white/65">Upcoming defense</dt>
+                    <dd className="mt-0.5 text-sm font-semibold">
+                      {scheduledDefense ? `${scheduledDefense.label} · ${scheduledDefense.detail.replace("Scheduled ", "")}` : "Not scheduled yet"}
+                    </dd>
+                  </div>
+                </dl>
+                <StudentGoldenTicket />
+              </div>
             </div>
 
             {/* The group's advisers, in the order of the capstone: AppDev adviser first, then the Capstone and Technical advisers named after the Proposal Defense. */}
@@ -209,8 +212,6 @@ export default function StudentDashboardPage() {
           </HeroCard>
 
           <TimelineStrip groupId={group.group_id} title="Your capstone timeline" moreHref="/student/project?tab=timeline" />
-
-          <StudentGoldenTicket />
 
           <DeadlineCalendar />
 
