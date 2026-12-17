@@ -6,7 +6,7 @@ import { classLabel } from "../_lib/academics";
 import { useEffect, useMemo, useState } from "react";
 import DeanShell from "./_components/DeanShell";
 import RoleCalendar from "../_components/RoleCalendar";
-import Card, { HeroCard, greetingFor, heroEyebrowClass, heroTextClass, heroTitleClass } from "../_components/DashboardCard";
+import Card, { GreetingText, HeroCard, heroEyebrowClass, heroTextClass, heroTitleClass } from "../_components/DashboardCard";
 import CardHeading from "../_components/CardHeading";
 import { getStoredUserName } from "../_utils/authStorage";
 import LatestNotices from "../_components/dashboard/LatestNotices";
@@ -89,7 +89,7 @@ export default function DeanDashboardPage() {
             <div className="p-6 sm:p-7">
               <p className={heroEyebrowClass("green")}>{loading ? "Dean" : formatDate(todayInManila())}</p>
               <h1 className={heroTitleClass}>
-                {loading ? "Welcome" : `${greetingFor()}, ${getStoredUserName() ?? "Dean"}`}
+                {loading ? "Welcome" : <GreetingText name={getStoredUserName() ?? "Dean"} />}
               </h1>
               <p className={heroTextClass}>
                 {loading

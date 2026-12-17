@@ -25,6 +25,19 @@ export function greetingFor(now = Date.now()) {
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
+// The greeting line of every dashboard's top card: the greeting in a soft tone, then the person's name in white. Put it inside the heading or the small line above it.
+export function GreetingText({ name, now }: { name?: string | null; now?: number }) {
+  return (
+    <>
+      <span className="font-normal text-white/70">
+        {greetingFor(now)}
+        {name ? "," : ""}
+      </span>
+      {name ? <> <span className="font-semibold text-white">{name}</span></> : null}
+    </>
+  );
+}
+
 // The coloured top card of a dashboard. Nothing in it is clickable unless the page puts a real link or button there.
 export function HeroCard({ tone = "green", className = "", children }: { tone?: HeroTone; className?: string; children: ReactNode }) {
   const t = TONES[tone];
@@ -51,7 +64,7 @@ export function DashboardHeader({
   stats,
   tone = "green",
 }: {
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: string;
   text: string;
   stats: { label: string; value: string | number }[];

@@ -7,7 +7,7 @@ import { formatTime, todayInManila, type ApiDefense } from "../../_lib/defenses"
 import { formatDate } from "../../_lib/requirements";
 import { hasRubric } from "../../_lib/rubric";
 import { getStoredUserName } from "../../_utils/authStorage";
-import DashboardCard, { HeroCard, heroEyebrowClass, heroTextClass, heroTitleClass } from "../DashboardCard";
+import DashboardCard, { GreetingText, HeroCard, heroEyebrowClass, heroTextClass, heroTitleClass } from "../DashboardCard";
 import CardHeading from "../CardHeading";
 
 // The panelist's landing page, made to feel alive but still plain to read: a greeting with the next defense counting down, rings
@@ -30,12 +30,6 @@ function useNow(intervalMs: number) {
   }, [intervalMs]);
 
   return now;
-}
-
-function greeting(now: number) {
-  const hour = Number(new Date(now).toLocaleString("en-US", { timeZone: "Asia/Manila", hour: "numeric", hour12: false })) % 24;
-
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
 // "01:20:35" while the defense is within a day, otherwise "in 3 days".
@@ -115,8 +109,7 @@ export default function PanelistHero({ defenses, loading, onOpen }: { defenses: 
           <div className="p-6 sm:p-7">
             <p className={heroEyebrowClass("green")}>{formatDate(today)}</p>
             <h1 className={heroTitleClass}>
-              {greeting(now)}
-              {name ? `, ${name}` : ""}
+              <GreetingText name={name} now={now} />
             </h1>
             <p className={heroTextClass}>{summary}</p>
 

@@ -7,7 +7,8 @@ import { apiFetch } from "../../_lib/api";
 import type { ApiGroup } from "../../_lib/groups";
 import { errorMessage } from "../../_lib/groups";
 import { formatDate } from "../../_lib/requirements";
-import DashboardCard, { DashboardHeader } from "../DashboardCard";
+import DashboardCard, { DashboardHeader, GreetingText } from "../DashboardCard";
+import { getStoredUserName } from "../../_utils/authStorage";
 import CardHeading from "../CardHeading";
 import RoleCalendar from "../RoleCalendar";
 import RiskList from "../health/RiskList";
@@ -53,6 +54,13 @@ export default function StaffHome({ role }: { role: HomeRole }) {
   const [groups, setGroups] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // The name is read after the page opens (it lives in the browser), so the first paint matches the server's.
+  const [name, setName] = useState<string | null>(null);
+
+  useEffect(() => {
+    queueMicrotask(() => setName(getStoredUserName()));
+  }, []);
+
   // Only advisers follow groups here; the other roles are not allowed to ask for these.
   const progress = useProgress(role === "Adviser").items;
   const risks = useRisks(role === "Adviser").items;
@@ -94,7 +102,7 @@ export default function StaffHome({ role }: { role: HomeRole }) {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0 space-y-6">
-        <DashboardHeader eyebrow={`${role} Dashboard`} title={copy[role].title} text={copy[role].text} stats={stats} />
+        <DashboardHeader eyebrow={<GreetingText name={name} />} title={copy[role].title} text={copy[role].text} stats={stats} />
 
         {error && (
           <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">

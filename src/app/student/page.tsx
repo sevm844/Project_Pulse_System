@@ -11,7 +11,7 @@ import TimelineStrip from "../_components/health/TimelineStrip";
 import StudentGoldenTicket from "../_components/goldenTicket/StudentGoldenTicket";
 import Card from "./_components/Card";
 import CardHeading from "../_components/CardHeading";
-import { HeroCard, greetingFor, heroEyebrowClass } from "../_components/DashboardCard";
+import { GreetingText, HeroCard } from "../_components/DashboardCard";
 import { getStoredUserName } from "../_utils/authStorage";
 import { ProgressTracker } from "../_components/progress/ProgressViews";
 import { useProgress } from "../_components/progress/useProgress";
@@ -167,8 +167,8 @@ export default function StudentDashboardPage() {
           <HeroCard tone="green">
             <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 px-6 py-5 sm:px-7">
               <div className="min-w-0">
-                <p className={heroEyebrowClass("green")}>
-                  {greetingFor()}, {getStoredUserName() ?? "student"}
+                <p className="text-sm">
+                  <GreetingText name={getStoredUserName()} />
                 </p>
                 <h1 className={`mt-1 text-2xl font-semibold tracking-tight ${approvedTitle ? "text-white" : "text-white/60"}`}>{approvedTitle || NO_TITLE_YET}</h1>
                 <p className="mt-1 text-xs font-semibold text-white/75">
