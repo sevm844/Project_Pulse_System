@@ -18,11 +18,11 @@ const TONES: Record<HeroTone, { card: string; shapeA: string; shapeB: string; ey
 export const heroTitleClass = "mt-2 text-3xl font-semibold tracking-tight text-white";
 export const heroTextClass = "mt-2 max-w-2xl text-sm leading-6 text-white/75";
 
-// "Good morning", "Good afternoon" or "Good evening" by the Manila clock.
+// "Good Morning", "Good Afternoon" or "Good Evening" by the Manila clock (each word with a capital letter, the user's choice).
 export function greetingFor(now = Date.now()) {
   const hour = Number(new Date(now).toLocaleString("en-US", { timeZone: "Asia/Manila", hour: "numeric", hour12: false })) % 24;
 
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  return hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
 }
 
 // The greeting line of every dashboard's top card: the greeting in a soft tone, then the person's name in white. Put it inside the heading or the small line above it.
