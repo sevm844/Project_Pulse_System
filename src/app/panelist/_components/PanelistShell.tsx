@@ -11,8 +11,10 @@ const navItems: NavEntry[] = [
     { label: "Manuscripts", icon: "/nav/manuscript.png", href: "/panelist/manuscripts" },
     { label: "Forms", icon: "/nav/documents.png", href: "/panelist/forms" },
   ] },
-  { label: "Messages", icon: "/nav/messages.png", href: "/panelist/messages" },
-  { label: "Notifications", icon: "/nav/notifications.png", href: "/panelist/notifications" },
+  { label: "Communication", icon: "/nav/messages.png", children: [
+    { label: "Messages", icon: "/nav/messages.png", href: "/panelist/messages" },
+    { label: "Notifications", icon: "/nav/notifications.png", href: "/panelist/notifications" },
+  ] },
 ];
 
 export default function PanelistShell(props: RoleShellProps) {

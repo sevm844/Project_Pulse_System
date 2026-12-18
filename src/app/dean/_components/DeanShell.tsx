@@ -17,13 +17,15 @@ const navItems: NavEntry[] = [
     { label: "Manuscripts", icon: "/nav/manuscript.png", href: "/dean/manuscripts" },
     { label: "Certificates", icon: "/nav/certificates.png", href: "/dean/certificates" },
   ] },
-  { label: "Administration", icon: "/nav/administration.png", href: "/dean/administration" },
-  { label: "Insights", icon: "/nav/reports.png", children: [
+  { label: "Management", icon: "/nav/administration.png", children: [
+    { label: "Administration", icon: "/nav/administration.png", href: "/dean/administration" },
     { label: "Reports", icon: "/nav/reports.png", href: "/dean/reports" },
     { label: "Feedback", icon: "/nav/feedback.png", href: "/dean/feedback" },
   ] },
-  { label: "Messages", icon: "/nav/messages.png", href: "/dean/messages" },
-  { label: "Notifications", icon: "/nav/notifications.png", href: "/dean/notifications" },
+  { label: "Communication", icon: "/nav/messages.png", children: [
+    { label: "Messages", icon: "/nav/messages.png", href: "/dean/messages" },
+    { label: "Notifications", icon: "/nav/notifications.png", href: "/dean/notifications" },
+  ] },
 ];
 
 export default function DeanShell(props: RoleShellProps) {

@@ -45,13 +45,12 @@ export default function SidebarNav({ entries, pathname, home, collapsed }: { ent
   return (
     <nav className="mt-5 text-[13px] font-semibold" aria-label="Main menu">
       <div className="space-y-1">
-        {entries.map((entry, index) => {
-          // a plain link right after a group gets room, so it is not mistaken for one of the group's links
-          if (!isGroup(entry)) return index > 0 && isGroup(entries[index - 1]) ? <div key={entry.href} className="pt-3">{link(entry)}</div> : link(entry);
+        {entries.map((entry) => {
+          if (!isGroup(entry)) return link(entry);
 
           return (
-            <div key={entry.label} role="group" aria-label={entry.label} className="space-y-1 pt-3">
-              <p className={`overflow-hidden whitespace-nowrap px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8a958e] transition-all duration-300 ease-in-out ${collapsed ? "max-h-0 opacity-0" : "max-h-5 pb-0.5 opacity-100"}`}>{entry.label}</p>
+            <div key={entry.label} role="group" aria-label={entry.label} className="space-y-1 pt-4">
+              <p className={`overflow-hidden whitespace-nowrap px-3 text-[11px] font-medium tracking-wide text-[#9aa59e] transition-all duration-300 ease-in-out ${collapsed ? "max-h-0 opacity-0" : "max-h-5 pb-0.5 opacity-100"}`}>{entry.label}</p>
               <div className={`mx-3 border-t border-[#dfe8df] transition-opacity duration-300 ${collapsed ? "opacity-100" : "opacity-0"}`} />
               {entry.children.map(link)}
             </div>

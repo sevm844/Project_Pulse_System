@@ -14,10 +14,12 @@ const navItems: NavEntry[] = [
   { label: "Records", icon: "/nav/archive-records.png", children: [
     { label: "Final Output Records", icon: "/nav/projects.png", href: "/secretary/group-folders" },
     { label: "Archived Capstone Projects", icon: "/nav/archive-records.png", href: "/secretary/archive-records" },
+    { label: "Reports", icon: "/nav/reports.png", href: "/secretary/reports" },
   ] },
-  { label: "Reports", icon: "/nav/reports.png", href: "/secretary/reports" },
-  { label: "Messages", icon: "/nav/messages.png", href: "/secretary/messages" },
-  { label: "Notifications", icon: "/nav/notifications.png", href: "/secretary/notifications" },
+  { label: "Communication", icon: "/nav/messages.png", children: [
+    { label: "Messages", icon: "/nav/messages.png", href: "/secretary/messages" },
+    { label: "Notifications", icon: "/nav/notifications.png", href: "/secretary/notifications" },
+  ] },
 ];
 
 export default function SecretaryShell(props: RoleShellProps) {
