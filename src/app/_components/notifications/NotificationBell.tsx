@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import NavIcon from "../NavIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -139,7 +139,7 @@ export default function NotificationBell({ href }: { href: string }) {
         title="Notifications"
         className={`relative flex h-10 w-10 items-center justify-center rounded-lg border bg-white transition hover:bg-[#f3f7f1] ${open ? "border-[#123f2b]" : "border-[#dfe8df]"}`}
       >
-        <Image src="/nav/notifications.png" alt="" width={18} height={18} />
+        <NavIcon src="/nav/notifications.png" className="h-[18px] w-[18px] text-[#4d5751]" />
 
         {unread > 0 && (
           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#123f2b] px-1 text-[9px] font-semibold text-white">
