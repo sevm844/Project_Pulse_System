@@ -81,7 +81,7 @@ export default function DeanReportsPage() {
                       <span className="mt-0.5 block text-sm leading-5 text-[#59645d]">{SHORT[report.key]}</span>
                     </span>
                     <span className="hidden shrink-0 text-xs capitalize text-[#7b877f] sm:block">{report.orientation}</span>
-                    <span className="shrink-0 text-sm font-medium text-[#2f6b3c] transition group-hover:translate-x-0.5">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#123f2b] px-4 py-1.5 text-sm font-semibold text-[#123f2b] transition group-hover:bg-[#123f2b] group-hover:text-white">
                       Open <span aria-hidden>→</span>
                     </span>
                   </Link>
