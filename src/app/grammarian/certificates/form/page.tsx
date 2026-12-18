@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import GrammarianShell from "../../_components/GrammarianShell";
 import CertificatePaper from "../../../_components/certificates/CertificatePaper";
 import { fetchCertificateTemplate, saveCertificateTemplate, type CertificateTemplate, type FieldName, type TemplateResponse } from "../../../_lib/certificates";
 import { errorMessage } from "../../../_lib/groups";
 import { formatDateTime } from "../../../_lib/requirements";
 
+import BackButton from "../../../_components/BackButton";
 const FIELD_BUTTONS: [FieldName, string][] = [
   ["title", "Project title"],
   ["authors", "Authors"],
@@ -93,9 +93,7 @@ export default function CertificateFormPage() {
   return (
     <GrammarianShell title="Certificate Form">
       <div className="space-y-5">
-        <Link href="/grammarian/certificates" className="text-xs font-semibold text-[#59645d] underline">
-          &larr; All certificates
-        </Link>
+        <BackButton href="/grammarian/certificates" label="All certificates" />
 
         <div className="rounded-2xl border border-[#dfe8df] bg-white p-5">
           <h2 className="text-lg font-semibold text-[#203028]">Certificate of Editing/Originality: the form</h2>

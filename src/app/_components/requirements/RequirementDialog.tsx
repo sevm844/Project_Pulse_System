@@ -7,6 +7,7 @@ import { errorMessage, type ApiGroup } from "../../_lib/groups";
 import { useAcademics } from "../../_lib/academics";
 import { FILE_TYPES, type ApiRequirement } from "../../_lib/requirements";
 
+import BackButton from "../BackButton";
 // A dropdown with checkboxes: pick the sections an assignment is for. Nothing picked = all of them.
 function SectionPicker({
   options,
@@ -237,14 +238,7 @@ export default function RequirementDialog({ role, requirement, onClose, onSaved 
         className="flex h-full w-full flex-col bg-white"
       >
         <header className="flex shrink-0 items-center gap-5 border-b border-[#edf2ec] px-6 py-3 sm:px-8">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="shrink-0 rounded-lg border border-[#dfe8df] px-4 py-2 text-xs font-semibold text-[#59645d] hover:bg-[#f3f7f1]"
-          >
-            ← Back
-          </button>
+          <BackButton onClick={onClose} disabled={saving} label="Back" />
           <div className="min-w-0">
             <h2 id="requirement-dialog-title" className="text-xl font-semibold text-[#203028]">
               {isTitle ? "Title Proposal" : requirement ? "Edit assignment" : "New assignment"}

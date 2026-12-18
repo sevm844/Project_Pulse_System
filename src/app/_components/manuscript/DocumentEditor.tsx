@@ -3,7 +3,6 @@
 import { isChangeOrigin } from "@tiptap/extension-collaboration";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as Y from "yjs";
@@ -29,6 +28,7 @@ import { importWordFile } from "../../_lib/manuscriptImport";
 import { formatDateTime } from "../../_lib/requirements";
 import { getStoredUserName, getStoredUserUid } from "../../_utils/authStorage";
 
+import BackButton from "../BackButton";
 type SaveState = "loading" | "saved" | "dirty" | "saving" | "error";
 
 const AUTOSAVE_MS = 1500;
@@ -56,7 +56,7 @@ export default function DocumentEditor({ documentId, fromFormId }: { documentId:
     return (
       <div className="space-y-3">
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">{fatal}</p>
-        <Link href="/student/manuscript" className="text-sm font-semibold text-[#123f2b]">← All documents</Link>
+        <BackButton href="/student/manuscript" label="All documents" />
       </div>
     );
   }
@@ -341,7 +341,7 @@ function DocumentEditorBody({ documentId, provider, collabStatus, fromFormId }: 
     return (
       <div className="space-y-3">
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">{loadError}</p>
-        <Link href="/student/manuscript" className="text-sm font-semibold text-[#123f2b]">← All documents</Link>
+        <BackButton href="/student/manuscript" label="All documents" />
       </div>
     );
   }
@@ -360,7 +360,7 @@ function DocumentEditorBody({ documentId, provider, collabStatus, fromFormId }: 
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <Link href="/student/manuscript" className="text-xs font-semibold text-[#123f2b] hover:underline">← All documents</Link>
+          <BackButton href="/student/manuscript" label="All documents" />
           <input
             value={title}
             disabled={state === "loading"}

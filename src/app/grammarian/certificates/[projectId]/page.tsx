@@ -21,6 +21,7 @@ import {
 } from "../../../_lib/certificates";
 import { errorMessage } from "../../../_lib/groups";
 
+import BackButton from "../../../_components/BackButton";
 // A certificate for one group, written on the form itself: the wording is fixed, and the bold highlighted parts (title,
 // authors, degree and the dates) are filled in for the group and can be corrected right on the page.
 export default function PrepareCertificatePage() {
@@ -99,9 +100,7 @@ export default function PrepareCertificatePage() {
   return (
     <GrammarianShell title="Certificate">
       <div className="space-y-5">
-        <Link href="/grammarian/certificates" className="text-xs font-semibold text-[#59645d] underline">
-          &larr; All certificates
-        </Link>
+        <BackButton href="/grammarian/certificates" label="All certificates" />
 
         {error && (
           <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">

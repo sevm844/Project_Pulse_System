@@ -18,6 +18,7 @@ import { downloadReportCsv, openReportPdf, warmReportPdf } from "../../../_lib/r
 import { ALL_TERMS, currentTerm, termLabel } from "../../../_lib/terms";
 import { getStoredUserName } from "../../../_utils/authStorage";
 
+import BackButton from "../../../_components/BackButton";
 const nowText = () =>
   new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -113,9 +114,7 @@ export default function DeanReportPage() {
       <div className="mx-auto flex h-full min-h-0 w-full max-w-[110rem] flex-col lg:h-[calc(100%+1.25rem)] lg:-mb-5 gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
         <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <Link href="/dean/reports" className="text-xs font-semibold text-[#4f8f58] hover:underline">
-              ← All reports
-            </Link>
+            <BackButton href="/dean/reports" label="All reports" />
             <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#203028]">{info.title}</h2>
             <p className="mt-0.5 max-w-xl text-xs leading-5 text-[#59645d]">{info.about}</p>
           </div>

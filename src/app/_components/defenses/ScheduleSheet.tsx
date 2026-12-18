@@ -2,7 +2,6 @@
 
 import { sortedByName } from "../../_lib/alphabet";
 import PulseLoader from "../PulseLoader";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, apiFetch } from "../../_lib/api";
 import {
@@ -20,6 +19,7 @@ import DashboardCard from "../DashboardCard";
 import SheetGrid, { type Column, type SheetRowModel } from "./SheetGrid";
 import PanelPicker from "./PanelPicker";
 
+import BackButton from "../BackButton";
 type Role = "Adviser" | "Dean";
 type Tab = "new" | "scheduled";
 
@@ -409,9 +409,7 @@ export default function ScheduleSheet({ role }: { role: Role }) {
       <DashboardCard className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Link href={back} className="text-xs font-semibold text-[#4f8f58] hover:underline">
-              ← Back to Defenses
-            </Link>
+            <BackButton href={back} label="Back to Defenses" />
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#203028]">Defense schedule</h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-[#59645d]">
               Schedule many groups at once. Use automatic scheduling, or set each group&apos;s date and time in the table: only free times are offered. Dates and times copied from Google Sheets or Excel can be pasted in.

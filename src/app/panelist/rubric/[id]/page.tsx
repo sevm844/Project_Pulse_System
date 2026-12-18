@@ -1,7 +1,6 @@
 "use client";
 
 import PulseLoader from "../../../_components/PulseLoader";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import PanelistShell from "../../_components/PanelistShell";
@@ -17,6 +16,7 @@ import { hasRubric, isFinalRubric, RUBRIC_MAX, rubricComplete, rubricTotal, subm
 import { FINAL_KEYS, finalComplete, finalTotal } from "../../../_lib/finalRubric";
 import FinalRubricPaper, { type FinalComments } from "../../../_components/defenses/FinalRubricPaper";
 
+import BackButton from "../../../_components/BackButton";
 // The Proposal Defense Rubric or the Final Defense Rubric, filled in by one panelist on the paper form itself: click a cell for each
 // criterion, write the comments, sign, and submit. The total is worked out by the page; the defense's score comes from it.
 export default function PanelistRubricPage() {
@@ -148,9 +148,7 @@ export default function PanelistRubricPage() {
     <PanelistShell title={final ? "Final Defense Rubric" : "Proposal Defense Rubric"} hideContentTitle>
       <div className="mx-auto max-w-4xl space-y-5">
         <div>
-          <Link href="/panelist" className="text-xs font-semibold text-[#4f8f58] hover:underline">
-            ← Back to Defenses
-          </Link>
+          <BackButton href="/panelist" label="Back to Defenses" />
         </div>
 
         {!loaded && <PulseLoader page />}

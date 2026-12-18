@@ -10,6 +10,7 @@ import { errorMessage } from "../../_lib/groups";
 import { fetchHistoryContent, fetchManuscriptHistory, type HistoryEntry } from "../../_lib/manuscript";
 import { compareDocuments, toSections } from "../../_lib/manuscriptDiff";
 
+import BackButton from "../BackButton";
 const COLORS = ["#2f7d4f", "#2563eb", "#c2410c", "#7c3aed", "#0e7490", "#be185d"];
 // The same person always gets the same colour dot.
 const colorOf = (name: string) => COLORS[[...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % COLORS.length];
@@ -137,9 +138,7 @@ export default function ManuscriptTimeline({
   return createPortal(
     <div className="fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="History">
       <div className="flex flex-wrap items-center gap-3 border-b border-[#dfe8df] px-4 py-3">
-        <button type="button" onClick={onClose} className="rounded-full border border-[#dfe8df] px-4 py-1.5 text-xs font-semibold hover:bg-[#f3f7f1]">
-          &larr; Back to the manuscript
-        </button>
+        <BackButton onClick={onClose} label="Back to the manuscript" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold text-[#203028]">{selected ? fullDate(selected.at) : "History"}</h2>
           {selected && (

@@ -1,13 +1,13 @@
 "use client";
 
 import PulseLoader from "../../../_components/PulseLoader";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import StudentShell from "../../_components/StudentShell";
 import GoogleManuscriptPanel from "../../../_components/manuscript/GoogleManuscriptPanel";
 import ManuscriptEditor from "../../../_components/manuscript/ManuscriptEditor";
 import { fetchGoogleManuscript, type GoogleManuscriptStatus } from "../../../_lib/googleManuscript";
 
+import BackButton from "../../../_components/BackButton";
 // The manuscript is written in the system's own editor, unless the school has switched on Google Docs (the server answers which).
 export default function StudentOfficialManuscriptPage() {
   const [google, setGoogle] = useState<GoogleManuscriptStatus | null | undefined>(undefined);
@@ -31,9 +31,7 @@ export default function StudentOfficialManuscriptPage() {
 
   return (
     <StudentShell title="Manuscript">
-      <Link href="/student/manuscript" className="mb-3 inline-block text-xs font-semibold text-[#123f2b] hover:underline">
-        ← All documents
-      </Link>
+      <BackButton href="/student/manuscript" label="All documents" className="mb-3" />
       {google === undefined && <PulseLoader page />}
       {google?.enabled ? <GoogleManuscriptPanel docUrl={google.doc_url} /> : google !== undefined && <ManuscriptEditor />}
     </StudentShell>
