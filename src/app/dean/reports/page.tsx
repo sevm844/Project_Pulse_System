@@ -44,7 +44,7 @@ function PaperThumb({ landscape }: { landscape: boolean }) {
 export default function DeanReportsPage() {
   return (
     <DeanShell title="Reports" fitViewport hideContentTitle>
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-6 overflow-y-auto lg:flex-row lg:overflow-hidden">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-6 overflow-y-auto lg:flex-row lg:overflow-hidden overflow-x-hidden">
         <aside className="shrink-0 rounded-2xl bg-[#154530] p-7 text-white lg:w-72 lg:self-stretch">
           <h2 className="text-2xl font-semibold tracking-tight">Reports</h2>
           <p className="mt-1.5 text-sm leading-6 text-[#cfe9d0]">Ready to print for the Dean&apos;s office.</p>
@@ -61,7 +61,7 @@ export default function DeanReportsPage() {
           </ol>
         </aside>
 
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-7 lg:overflow-y-auto lg:pr-1">
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-7 lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1">
           {CATEGORIES.map((category) => (
             <section key={category} aria-label={category}>
               <div className="flex items-baseline gap-3 border-b border-[#e3eadd] pb-2">
@@ -73,7 +73,7 @@ export default function DeanReportsPage() {
                   <Link
                     key={report.key}
                     href={`/dean/reports/${report.key}`}
-                    className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-3.5 transition hover:bg-[#f3f8ef]"
+                    className="group flex items-center gap-4 rounded-xl px-3 py-3.5 transition hover:bg-[#f3f8ef]"
                   >
                     <PaperThumb landscape={report.orientation === "landscape"} />
                     <span className="min-w-0 flex-1">
