@@ -15,50 +15,64 @@ const ICONS: Record<ReportInfo["key"], string> = {
 };
 
 const CATEGORY_TEXT: Record<(typeof CATEGORIES)[number], string> = {
-  "Program overview": "Where the program and its groups stand.",
-  Defenses: "When the defenses are, and how they went.",
+  "Program overview": "Where the groups stand.",
+  Defenses: "When defenses happen and how they went.",
   "People and workload": "Who carries how much.",
 };
+
+// Short, plain descriptions for this page (the report page itself keeps the full sentence).
+const SHORT: Record<ReportInfo["key"], string> = {
+  "program-status": "How many groups are at each stage, by course and section, and which are at risk.",
+  "group-directory": "Every group with its members, advisers, title, stage and status.",
+  "defense-schedule": "The defenses day by day, with time, venue and panel.",
+  "defense-results": "Passed, failed and waiting, by defense and by group.",
+  workload: "Groups per adviser and defenses per panelist.",
+};
+
+const STEPS = ["Choose a report", "Pick what to include", "Print or save as PDF"];
 
 export default function DeanReportsPage() {
   return (
     <DeanShell title="Reports" fitViewport hideContentTitle>
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-5 overflow-y-auto lg:overflow-hidden">
-        <div className="shrink-0 rounded-2xl bg-[#154530] px-6 py-5 text-white shadow-[0_12px_30px_rgba(18,63,43,0.25)]">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#a8e87a]">Reports</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight">Printable reports</h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#d7f7d8]">
-            Pick a report, choose what to include, check the preview, then print it or save it as a PDF. Every printed copy has a number, the date and the page count.
-          </p>
-        </div>
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-8 overflow-y-auto py-2 lg:overflow-hidden">
+        <header className="shrink-0">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#123f2b]">Reports</h2>
+          <p className="mt-1 text-sm text-[#59645d]">Open a report to see exactly how it will print.</p>
+          <ol className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#59645d]">
+            {STEPS.map((step, index) => (
+              <li key={step} className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-[#2f6b3c]">{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </header>
 
-        <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-3">
+        <div className="grid min-h-0 flex-1 gap-x-8 gap-y-8 lg:grid-cols-3">
           {CATEGORIES.map((category) => (
             <section key={category} className="flex min-h-0 flex-col gap-3" aria-label={category}>
-              <div className="shrink-0 border-b border-[#dfe8df] pb-2">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#123f2b]">{category}</h3>
+              <div className="shrink-0">
+                <h3 className="text-sm font-semibold text-[#123f2b]">{category}</h3>
                 <p className="mt-0.5 text-xs text-[#7b877f]">{CATEGORY_TEXT[category]}</p>
               </div>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-4">
+              <div className="flex min-h-0 flex-1 flex-col gap-3">
                 {REPORTS.filter((r) => r.category === category).map((report) => (
                   <Link
                     key={report.key}
                     href={`/dean/reports/${report.key}`}
-                    className="group flex min-h-[10rem] flex-1 flex-col rounded-2xl border border-[#dfe8df] bg-white p-5 shadow-[0_8px_24px_rgba(31,42,36,0.06)] transition hover:-translate-y-0.5 hover:border-[#123f2b]"
+                    className="group flex min-h-[8.5rem] flex-1 flex-col rounded-xl border border-[#e3eadd] bg-white p-5 transition hover:border-[#123f2b] hover:shadow-[0_6px_18px_rgba(18,63,43,0.08)]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#154530] text-white">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                          <path d={ICONS[report.key]} />
-                        </svg>
-                      </span>
-                      <p className="text-base font-semibold leading-snug text-[#203028]">{report.title}</p>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#2f6b3c]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={ICONS[report.key]} />
+                      </svg>
+                      <p className="text-[15px] font-semibold leading-snug text-[#203028]">{report.title}</p>
                     </div>
-                    <p className="mt-3 text-sm leading-6 text-[#59645d]">{report.about}</p>
+                    <p className="mt-2.5 text-sm leading-6 text-[#59645d]">{SHORT[report.key]}</p>
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <span className="text-[11px] text-[#7b877f]">Letter · {report.orientation}</span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2f6b3c] group-hover:underline">
+                      <span className="text-xs capitalize text-[#7b877f]">{report.orientation}</span>
+                      <span className="text-sm font-medium text-[#2f6b3c] transition group-hover:translate-x-0.5">
                         Open <span aria-hidden>→</span>
                       </span>
                     </div>
