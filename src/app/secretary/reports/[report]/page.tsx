@@ -102,7 +102,7 @@ export default function SecretaryReportPage() {
 
   return (
     <SecretaryShell title={info.title} fitViewport hideContentTitle>
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-[110rem] flex-col gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-[110rem] flex-col lg:h-[calc(100%+1.25rem)] lg:-mb-5 gap-3 overflow-y-auto rounded-2xl border border-[#dfe8df] bg-white p-4 shadow-[0_16px_42px_rgba(31,42,36,0.07)] sm:p-5 lg:overflow-hidden">
         <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
             <Link href="/secretary/reports" className="text-xs font-semibold text-[#4f8f58] hover:underline">

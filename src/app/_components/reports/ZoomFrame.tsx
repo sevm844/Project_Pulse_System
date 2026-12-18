@@ -18,7 +18,7 @@ export default function ZoomFrame({ children, caption, landscape = false }: { ch
   const BASE_WIDTH = landscape ? LANDSCAPE_WIDTH : PORTRAIT_WIDTH;
   const box = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<Mode>("width");
+  const [mode, setMode] = useState<Mode>(0.9);
   const [size, setSize] = useState({ boxW: 0, boxH: 0, paperH: 0 });
 
   // The room the paper has and the height it needs, kept up to date (the paper changes when a choice above it changes).
